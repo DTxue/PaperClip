@@ -9,6 +9,7 @@ struct VocabularyTestResultsView: View {
     var onRetryRecognition: (() -> Void)? = nil
     var onManualReview: ((UUID, Bool) -> Void)? = nil
     var continueTitle = "继续下一批"
+    var showsContinueAction = true
 
     private var score: Int {
         questions.filter { $0.item?.isCorrect == true }.count
@@ -44,7 +45,10 @@ struct VocabularyTestResultsView: View {
                     )
                     Divider()
                 }
-                if questions.contains(where: { $0.item?.comment.hasPrefix("识别失败：") == true }),
+                if questions.contains(where: {
+                    guard let comment = $0.item?.comment else { return false }
+                    return comment.hasPrefix("识别失败：") && !comment.contains("此默写类型需人工确认")
+                }),
                    let onRetryRecognition {
                     Button("重新识别保留的笔迹", systemImage: "arrow.clockwise", action: onRetryRecognition)
                         .buttonStyle(.bordered)
@@ -52,7 +56,7 @@ struct VocabularyTestResultsView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.horizontal)
                 }
-                if let onContinue {
+                if let onContinue, showsContinueAction {
                     Button(continueTitle, systemImage: continueTitle == "重试保存" ? "arrow.clockwise" : "arrow.right.circle.fill", action: onContinue)
                         .buttonStyle(.borderedProminent)
                         .controlSize(.large)

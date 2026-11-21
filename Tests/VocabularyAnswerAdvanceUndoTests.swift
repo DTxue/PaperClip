@@ -3,6 +3,8 @@ import Foundation
 @main
 struct VocabularyAnswerAdvanceUndoTests {
     static func main() {
+        expect(VocabularyAnsweringActionTitle.title(isLastInBatch: false) == "下一题")
+        expect(VocabularyAnsweringActionTitle.title(isLastInBatch: true) == "检查本批")
         let previousID = UUID(uuidString: "80000000-0000-0000-0000-000000000001")!
         let nextID = UUID(uuidString: "80000000-0000-0000-0000-000000000002")!
         let wrongID = UUID(uuidString: "80000000-0000-0000-0000-000000000003")!
@@ -39,7 +41,29 @@ struct VocabularyAnswerAdvanceUndoTests {
             questionIDs: &questionIDs, drawings: &drawings, layouts: &layouts
         )
         expect(mismatched == nil && drawings == ["wrong-stroke"] && layouts == ["wrong-layout"])
-        print("VocabularyAnswerAdvanceUndoTests: 3 passed")
+
+        var storedIDs: [UUID] = []
+        var storedDrawings: [String] = []
+        var storedLayouts: [String] = []
+        expect(VocabularyAnswerAdvancePolicy.storeAnswerPair(
+            questionID: previousID, questionIndex: 0, drawing: "first", layout: "800x600",
+            questionIDs: &storedIDs, drawings: &storedDrawings, layouts: &storedLayouts
+        ))
+        expect(VocabularyAnswerAdvancePolicy.storeAnswerPair(
+            questionID: nextID, questionIndex: 1, drawing: "second", layout: "600x800",
+            questionIDs: &storedIDs, drawings: &storedDrawings, layouts: &storedLayouts
+        ))
+        expect(VocabularyAnswerAdvancePolicy.storeAnswerPair(
+            questionID: previousID, questionIndex: 0, drawing: "revised", layout: "1024x768",
+            questionIDs: &storedIDs, drawings: &storedDrawings, layouts: &storedLayouts
+        ))
+        expect(storedIDs == [previousID, nextID])
+        expect(storedDrawings == ["revised", "second"] && storedLayouts == ["1024x768", "600x800"])
+        expect(!VocabularyAnswerAdvancePolicy.storeAnswerPair(
+            questionID: wrongID, questionIndex: 0, drawing: "gap", layout: "bad",
+            questionIDs: &storedIDs, drawings: &storedDrawings, layouts: &storedLayouts
+        ))
+        print("VocabularyAnswerAdvanceUndoTests: 4 passed")
     }
 
     private static func expect(_ condition: @autoclosure () -> Bool) {

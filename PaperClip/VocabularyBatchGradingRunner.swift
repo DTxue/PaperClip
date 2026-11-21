@@ -23,6 +23,7 @@ struct VocabularyBatchGradingRequest {
     let canvasSizes: [CGSize]
     let cards: [VocabularyHandwritingGradingCard]
     let drawings: [PKDrawing]
+    let questionIndices: [Int]
 }
 
 struct VocabularyBatchGradingCallbacks {
@@ -53,17 +54,18 @@ enum VocabularyBatchGradingRunner {
             guard await isCurrentBatch() else { return }
 
             do {
-                let result: VocabularyGradingResult
+                var result: VocabularyGradingResult
                 if request.requiresManualConfirmation {
                     result = VocabularyGradingResult(items: hasVisibleAnswers.enumerated().map { offset, hasInk in
-                        hasInk
+                        let questionIndex = request.questionIndices[offset] + 1
+                        return hasInk
                             ? VocabularyGradingItem(
-                                index: offset + 1,
+                                index: questionIndex,
                                 isCorrect: false,
                                 comment: "识别失败：此默写类型需人工确认，原笔迹已保留",
                                 recognizedText: ""
                             )
-                            : VocabularyGradingItem.unanswered(index: offset + 1)
+                            : VocabularyGradingItem.unanswered(index: questionIndex)
                     })
                 } else if hasVisibleAnswers.contains(true) {
                     let recognitionResult: VocabularyGradingResult
@@ -116,6 +118,16 @@ enum VocabularyBatchGradingRunner {
                         alternativeAnswers: request.cards.map { Self.alternatives($0.alternativeAnswersText) }
                     )
                 }
+                result = VocabularyGradingResult(items: result.items.map { item in
+                    let offset = item.index - 1
+                    guard request.questionIndices.indices.contains(offset) else { return item }
+                    return VocabularyGradingItem(
+                        index: request.questionIndices[offset] + 1,
+                        isCorrect: item.isCorrect,
+                        comment: item.comment,
+                        recognizedText: item.recognizedText
+                    )
+                })
                 await MainActor.run {
                     guard isCurrentBatch() else {
                         return

@@ -77,12 +77,17 @@ extension VocabularyTestView {
         }
 
         let completedCardIDs = completedQuestionIDs(in: batches)
+        let pendingCardIDs = pendingReviewCardIDs(in: batches)
         let completedIDs = Set(session.questions.compactMap {
             completedCardIDs.contains($0.cardID) ? $0.id : nil
+        })
+        let pendingReviewIDs = Set(session.questions.compactMap {
+            pendingCardIDs.contains($0.cardID) ? $0.id : nil
         })
         let selection = VocabularyTestBatchSelection.make(
             frozenQuestionIDs: session.questions.map(\.id),
             completedQuestionIDs: completedIDs,
+            pendingReviewQuestionIDs: pendingReviewIDs,
             percent: selectedBatchPercent
         )
         guard !selection.questionIDs.isEmpty else {
@@ -140,6 +145,43 @@ extension VocabularyTestView {
             }
         }
         return ids
+    }
+
+    func pendingReviewCardIDs(in batches: [VocabularyTestBatch]) -> Set<UUID> {
+        var ids = Set<UUID>()
+        for batch in batches {
+            for (index, card) in batch.cards.enumerated() {
+                guard batch.drawings.indices.contains(index),
+                      DrawingDataSupport.hasInk(batch.drawings[index]),
+                      let item = batch.result?.items.first(where: { $0.index == index + 1 }),
+                      item.comment.hasPrefix("识别失败：") else { continue }
+                ids.insert(card.id)
+            }
+        }
+        return ids
+    }
+
+    func pendingReviewBatchLocation(in batches: [VocabularyTestBatch]) -> (batchIndex: Int, questionIndex: Int)? {
+        let pendingCardIDs = pendingReviewCardIDs(in: batches)
+        for (batchIndex, batch) in batches.enumerated() {
+            for (questionIndex, card) in batch.cards.enumerated() {
+                guard pendingCardIDs.contains(card.id) else { continue }
+                return (batchIndex, questionIndex)
+            }
+        }
+        return nil
+    }
+
+    func showPendingReviewQuestion() {
+        guard let location = pendingReviewBatchLocation(in: batches),
+              batches.indices.contains(location.batchIndex) else { return }
+        activeDurationTracker.pause()
+        currentBatchIndex = location.batchIndex
+        currentIndex = location.questionIndex
+        isPreparingNextBatch = false
+        if batches[location.batchIndex].drawings.indices.contains(location.questionIndex) {
+            replaceCurrentDrawing(with: batches[location.batchIndex].drawings[location.questionIndex])
+        }
     }
 
     func fetchSessionData() {

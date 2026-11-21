@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		E10000000000000000000001 /* VocabularyTestBatchCheckView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000001 /* VocabularyTestBatchCheckView.swift */; };
+		E10000000000000000000002 /* VocabularyTestGradingRetryPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000002 /* VocabularyTestGradingRetryPolicy.swift */; };
 		D10000000000000000000003 /* VocabularyTestSessionCommitBoundary.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000003 /* VocabularyTestSessionCommitBoundary.swift */; };
 		D10000000000000000000002 /* VocabularyTestExitSaveFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000002 /* VocabularyTestExitSaveFlow.swift */; };
 		D10000000000000000000001 /* VocabularyTestDraftPersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000001 /* VocabularyTestDraftPersistence.swift */; };
@@ -281,6 +283,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		E20000000000000000000001 /* VocabularyTestBatchCheckView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTestBatchCheckView.swift; sourceTree = "<group>"; };
+		E20000000000000000000002 /* VocabularyTestGradingRetryPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTestGradingRetryPolicy.swift; sourceTree = "<group>"; };
 		D20000000000000000000003 /* VocabularyTestSessionCommitBoundary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTestSessionCommitBoundary.swift; sourceTree = "<group>"; };
 		D20000000000000000000002 /* VocabularyTestExitSaveFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTestExitSaveFlow.swift; sourceTree = "<group>"; };
 		D20000000000000000000001 /* VocabularyTestDraftPersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTestDraftPersistence.swift; sourceTree = "<group>"; };
@@ -756,6 +760,8 @@
 				A200000000000000000000F6 /* VocabularySessionViews.swift */,
 				A200000000000000000000F9D /* VocabularyTestSessionData.swift */,
 				A200000000000000000000F9F /* VocabularyTestGradingFlow.swift */,
+				E20000000000000000000002 /* VocabularyTestGradingRetryPolicy.swift */,
+				E20000000000000000000001 /* VocabularyTestBatchCheckView.swift */,
 				A2000000000000000000111D /* VocabularyTestGradingTaskFlow.swift */,
 				A200000000000000000000FA0 /* VocabularyTestSessionCommit.swift */,
 				A2000000000000000000119A /* VocabularyTestSessionCommitter.swift */,
@@ -1138,6 +1144,8 @@
 				A100000000000000000000F6 /* VocabularySessionViews.swift in Sources */,
 				A100000000000000000000F9D /* VocabularyTestSessionData.swift in Sources */,
 				A100000000000000000000F9F /* VocabularyTestGradingFlow.swift in Sources */,
+				E10000000000000000000002 /* VocabularyTestGradingRetryPolicy.swift in Sources */,
+				E10000000000000000000001 /* VocabularyTestBatchCheckView.swift in Sources */,
 				A1000000000000000000111D /* VocabularyTestGradingTaskFlow.swift in Sources */,
 				A100000000000000000000FA0 /* VocabularyTestSessionCommit.swift in Sources */,
 				A1000000000000000000119A /* VocabularyTestSessionCommitter.swift in Sources */,

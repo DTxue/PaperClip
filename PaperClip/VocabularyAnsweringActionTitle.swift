@@ -2,7 +2,7 @@ import Foundation
 
 enum VocabularyAnsweringActionTitle {
     static func title(isLastInBatch: Bool) -> String {
-        isLastInBatch ? "提交答卷" : "下一题"
+        isLastInBatch ? "检查本批" : "下一题"
     }
 }
 
@@ -46,6 +46,31 @@ enum VocabularyAnswerAdvancePolicy {
         drawings.removeLast()
         layouts.removeLast()
         return (drawing, layout)
+    }
+
+    static func storeAnswerPair<Drawing, Layout>(
+        questionID: UUID,
+        questionIndex: Int,
+        drawing: Drawing,
+        layout: Layout,
+        questionIDs: inout [UUID],
+        drawings: inout [Drawing],
+        layouts: inout [Layout]
+    ) -> Bool {
+        guard questionIndex >= 0,
+              questionIDs.count == drawings.count,
+              drawings.count == layouts.count else { return false }
+        if let existingIndex = questionIDs.firstIndex(of: questionID) {
+            guard existingIndex == questionIndex else { return false }
+            drawings[existingIndex] = drawing
+            layouts[existingIndex] = layout
+            return true
+        }
+        guard questionIndex == questionIDs.count else { return false }
+        questionIDs.append(questionID)
+        drawings.append(drawing)
+        layouts.append(layout)
+        return true
     }
 }
 

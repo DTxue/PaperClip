@@ -59,14 +59,18 @@ struct VocabularyTestQuestionResultRow: View {
                 Text(question.card.definition)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
-                Text(question.card.term)
-                    .font(.body.weight(.semibold))
+                if VocabularyTestGradingRetryPolicy.mayRevealReferenceAnswer(for: item) {
+                    Text(question.card.term)
+                        .font(.body.weight(.semibold))
+                }
             case .englishDefinition:
                 Text(question.card.term)
                     .font(.body.weight(.semibold))
-                Text("参考释义：\(question.card.englishDefinition)")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                if VocabularyTestGradingRetryPolicy.mayRevealReferenceAnswer(for: item) {
+                    Text("参考释义：\(question.card.englishDefinition)")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
             }
 
             if let comment = item?.comment, !comment.isEmpty, comment != "正确" {

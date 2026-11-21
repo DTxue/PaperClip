@@ -296,6 +296,16 @@ run_swift_test VocabularyTestMasteryTests \
     PaperClip/VocabularyTestMastery.swift \
     Tests/VocabularyTestMasteryTests.swift
 
+run_swift_test VocabularyTestGradingRetryPolicyTests \
+    PaperClip/AIResponseJSONValueExtractor.swift \
+    PaperClip/AIResponseJSONSanitizer.swift \
+    PaperClip/AIDecodingSupport.swift \
+    PaperClip/AIVocabularyModels.swift \
+    PaperClip/VocabularyAnswerMatchPolicy.swift \
+    PaperClip/VocabularyGradingPolicy.swift \
+    PaperClip/VocabularyTestGradingRetryPolicy.swift \
+    Tests/VocabularyTestGradingRetryPolicyTests.swift
+
 run_swift_test VocabularyTestSessionContractTests \
     PaperClip/VocabularyCoreEnums.swift \
     PaperClip/VocabularyTestQuestionCount.swift \

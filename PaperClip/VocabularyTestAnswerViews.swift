@@ -24,54 +24,38 @@ extension VocabularyTestView {
         .navigationBarBackButtonHidden(isTestNavigationLocked)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
-                if activeBatch?.status == .answering {
-                    Button("返回", systemImage: "chevron.left") {
-                        isConfirmingTestExit = true
+                if isCheckingBatch {
+                    VocabularyPencilOnlyActionButton(
+                        title: "返回作答",
+                        systemImage: "pencil",
+                        action: returnToLastQuestion
+                    )
+                } else if activeBatch?.status == .answering {
+                    HStack {
+                        if currentIndex > 0 {
+                            VocabularyPencilOnlyActionButton(
+                                title: "上一题",
+                                systemImage: "arrow.left",
+                                action: moveToPreviousQuestion
+                            )
+                        }
+                        VocabularyPencilOnlyActionButton(
+                            title: "暂停",
+                            systemImage: "pause",
+                            action: { isConfirmingTestExit = true }
+                        )
                     }
                 }
             }
             ToolbarItem(placement: .topBarTrailing) {
                 if showsAnswerAdvanceAction {
-                    if isLastQuestionInActiveBatch {
-                        Button(answerAdvanceActionTitle, systemImage: "checkmark.circle.fill") {
-                            requestAdvanceQuestion()
-                        }
-                    } else {
-                        VocabularyPencilOnlyActionButton(
-                            title: answerAdvanceActionTitle,
-                            systemImage: "arrow.right",
-                            action: requestAdvanceQuestion
-                        )
-                    }
+                    VocabularyPencilOnlyActionButton(
+                        title: answerAdvanceActionTitle,
+                        systemImage: isLastQuestionInActiveBatch ? "checkmark.circle.fill" : "arrow.right",
+                        action: requestAdvanceQuestion
+                    )
                 }
             }
-        }
-        .confirmationDialog(
-            "暂停本场测验？",
-            isPresented: $isConfirmingTestExit,
-            titleVisibility: .visible
-        ) {
-            Button("保存进度并退出") {
-                saveProgressAndExit()
-            }
-            Button("批阅本批") {
-                finishTestEarly()
-            }
-            Button("继续作答", role: .cancel) {}
-        } message: {
-            Text("保存后可以从同一场次继续。批阅本批后，空题仍可在本场补写。")
-        }
-        .confirmationDialog(
-            "当前题尚未作答",
-            isPresented: $isConfirmingEmptyAnswer,
-            titleVisibility: .visible
-        ) {
-            Button(emptyAnswerConfirmationActionTitle) {
-                advanceQuestion()
-            }
-            Button("继续作答", role: .cancel) {}
-        } message: {
-            Text("没有检测到手写内容。确认后将以空白答案继续。")
         }
         .overlay(alignment: .bottom) {
             if answerAdvanceUndoTarget != nil {
@@ -81,6 +65,31 @@ extension VocabularyTestView {
                 )
                     .padding(.bottom, 24)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .overlay {
+            if isConfirmingTestExit {
+                VocabularyTestPencilConfirmationOverlay(
+                    title: "暂停本场默写？",
+                    message: "保存后可以从同一场次继续。批阅本批后，空题仍可在本场补写。",
+                    actions: [
+                        VocabularyTestPencilAction(title: "保存进度并退出", systemImage: "square.and.arrow.down", action: saveProgressAndExit),
+                        VocabularyTestPencilAction(title: "批阅本批", systemImage: "checkmark.circle", action: finishTestEarly),
+                        VocabularyTestPencilAction(title: "继续作答", systemImage: "pencil", action: { isConfirmingTestExit = false })
+                    ]
+                )
+            } else if isConfirmingEmptyAnswer {
+                VocabularyTestPencilConfirmationOverlay(
+                    title: "当前题尚未作答",
+                    message: "没有检测到手写内容。确认后将以空白答案继续。",
+                    actions: [
+                        VocabularyTestPencilAction(title: emptyAnswerConfirmationActionTitle, systemImage: "arrow.right", action: {
+                            isConfirmingEmptyAnswer = false
+                            advanceQuestion()
+                        }),
+                        VocabularyTestPencilAction(title: "继续作答", systemImage: "pencil", action: { isConfirmingEmptyAnswer = false })
+                    ]
+                )
             }
         }
         .animation(.easeInOut(duration: 0.2), value: answerAdvanceUndoTarget)

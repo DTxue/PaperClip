@@ -3,36 +3,36 @@ import PencilKit
 extension VocabularyTestView {
     func finishTestEarly() {
         guard batches.indices.contains(currentBatchIndex),
-              batches[currentBatchIndex].status == .answering else { return }
+              batches[currentBatchIndex].status == .answering,
+              storeCurrentAnswer() else { return }
 
         dismissAnswerAdvanceUndo()
         isConfirmingEmptyAnswer = false
         isConfirmingTestExit = false
 
-        let submittedDrawing = answerCanvasSession.snapshot(fallback: currentDrawing)
-        currentDrawing = submittedDrawing
-        let drawingIndex = batches[currentBatchIndex].drawings.count
-        draftDrawingDataCache.set(
-            DrawingDataSupport.data(from: submittedDrawing),
-            for: VocabularyDraftDrawingKey(
-                batchID: batches[currentBatchIndex].id,
-                drawingIndex: drawingIndex
-            )
-        )
-        batches[currentBatchIndex].drawings = VocabularyTestEarlyFinishPolicy.completedAnswers(
-            submittedAnswers: batches[currentBatchIndex].drawings,
-            currentAnswer: submittedDrawing,
-            totalQuestionCount: batches[currentBatchIndex].cards.count,
-            blankAnswer: PKDrawing()
-        )
-        batches[currentBatchIndex].answeredQuestionIDs = batches[currentBatchIndex].cards.compactMap {
-            sessionQuestionID(for: $0.id)
-        }
+        let previousBatch = batches[currentBatchIndex]
+        var drawings: [PKDrawing] = []
+        var layouts: [VocabularyTestCanvasLayout] = []
+        var questionIDs: [UUID] = []
         let currentLayout = currentCanvasLayoutSnapshot()
-        let fallbackLayout = batches[currentBatchIndex].drawingLayouts.last ?? currentLayout
-        while batches[currentBatchIndex].drawingLayouts.count < batches[currentBatchIndex].drawings.count {
-            batches[currentBatchIndex].drawingLayouts.append(fallbackLayout)
+        for index in previousBatch.cards.indices {
+            guard let questionID = sessionQuestionID(for: previousBatch.cards[index].id) else { return }
+            questionIDs.append(questionID)
+            if previousBatch.answeredQuestionIDs.indices.contains(index),
+               previousBatch.answeredQuestionIDs[index] == questionID,
+               previousBatch.drawings.indices.contains(index) {
+                drawings.append(previousBatch.drawings[index])
+                layouts.append(previousBatch.drawingLayouts.indices.contains(index)
+                    ? previousBatch.drawingLayouts[index] : currentLayout)
+            } else {
+                drawings.append(PKDrawing())
+                layouts.append(currentLayout)
+            }
         }
+        batches[currentBatchIndex].drawings = drawings
+        batches[currentBatchIndex].drawingLayouts = layouts
+        batches[currentBatchIndex].answeredQuestionIDs = questionIDs
+        isCheckingBatch = false
         submitCurrentBatch()
     }
 
@@ -40,56 +40,45 @@ extension VocabularyTestView {
         guard batches.indices.contains(currentBatchIndex) else { return }
         dismissAnswerAdvanceUndo()
         isConfirmingEmptyAnswer = false
-        let submittedDrawing = answerCanvasSession.snapshot(fallback: currentDrawing)
-        currentDrawing = submittedDrawing
-        let drawingIndex = batches[currentBatchIndex].drawings.count
-        let isLastInBatch = currentIndex + 1 == batches[currentBatchIndex].cards.count
-        guard let questionID = sessionQuestionID(for: currentCard?.id) else {
-            alert = AppAlert(title: "无法保存当前题", message: "当前题目身份不完整，请先保留本页再重试。")
-            return
-        }
+        guard batches[currentBatchIndex].cards.indices.contains(currentIndex),
+              let questionID = sessionQuestionID(for: currentCard?.id) else { return }
+        let batchBeforeSave = batches[currentBatchIndex]
+        let isLastInBatch = currentIndex + 1 == batchBeforeSave.cards.count
         let nextQuestionID = currentIndex + 1 < batches[currentBatchIndex].cards.count
             ? sessionQuestionID(for: batches[currentBatchIndex].cards[currentIndex + 1].id)
             : nil
+        let wasSequentialAppend = currentIndex == batchBeforeSave.drawings.count
+            && nextQuestionID.map { !batchBeforeSave.answeredQuestionIDs.contains($0) } == true
         let undoTarget = VocabularyAnswerAdvancePolicy.undoTarget(
             batchIndex: currentBatchIndex,
             answeredQuestionIndex: currentIndex,
-            drawingIndex: drawingIndex,
+            drawingIndex: currentIndex,
             questionID: questionID,
             nextQuestionID: nextQuestionID,
-            isLastInBatch: isLastInBatch
+            isLastInBatch: isLastInBatch || !wasSequentialAppend
         )
-        let currentDrawingData = DrawingDataSupport.data(from: submittedDrawing)
-        batches[currentBatchIndex].answeredQuestionIDs.append(questionID)
-        batches[currentBatchIndex].drawings.append(submittedDrawing)
-        batches[currentBatchIndex].drawingLayouts.append(currentCanvasLayoutSnapshot())
-        draftDrawingDataCache.set(
-            currentDrawingData,
-            for: VocabularyDraftDrawingKey(
-                batchID: batches[currentBatchIndex].id,
-                drawingIndex: drawingIndex
-            )
-        )
-        replaceCurrentDrawing(with: PKDrawing())
+        guard storeCurrentAnswer() else { return }
         if currentIndex + 1 < batches[currentBatchIndex].cards.count {
             currentIndex += 1
             if var session = sessionSnapshot {
                 session.currentQuestionID = sessionQuestionID(for: currentCard?.id)
                 sessionSnapshot = session
             }
+            loadCurrentQuestionDrawing()
             saveTestDraft()
             drawingAutoSaveAction.cancel()
             if let undoTarget {
                 presentAnswerAdvanceUndo(undoTarget)
             }
         } else {
-            submitCurrentBatch()
+            isCheckingBatch = true
+            saveTestDraft()
         }
     }
 
     func submitCurrentBatch() {
         drawingAutoSaveAction.cancel()
-        saveTestDraft()
+        isCheckingBatch = false
         startBatchGrading(batchIndex: currentBatchIndex)
     }
 
@@ -98,7 +87,7 @@ extension VocabularyTestView {
         return sessionSnapshot?.questions.first(where: { $0.cardID == cardID })?.id
     }
 
-    private func currentCanvasLayoutSnapshot() -> VocabularyTestCanvasLayout {
+    func currentCanvasLayoutSnapshot() -> VocabularyTestCanvasLayout {
         let size = answerCanvasSession.canvasSize
         return VocabularyTestCanvasLayout(width: Double(size.width), height: Double(size.height))
     }

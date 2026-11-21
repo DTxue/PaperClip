@@ -2,6 +2,43 @@ import SwiftUI
 import PencilKit
 import UIKit
 
+struct VocabularyTestPencilAction: Identifiable {
+    let title: String
+    let systemImage: String
+    let action: () -> Void
+
+    var id: String { title }
+}
+
+struct VocabularyTestPencilConfirmationOverlay: View {
+    let title: String
+    let message: String
+    let actions: [VocabularyTestPencilAction]
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.35).ignoresSafeArea()
+            VStack(alignment: .leading, spacing: 16) {
+                Text(title).font(.title2.bold())
+                Text(message).font(.body).foregroundStyle(.secondary)
+                ForEach(actions) { action in
+                    VocabularyPencilOnlyActionButton(
+                        title: action.title,
+                        systemImage: action.systemImage,
+                        action: action.action
+                    )
+                    .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                }
+            }
+            .padding(24)
+            .frame(maxWidth: 520)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
+            .padding(24)
+        }
+        .accessibilityAddTraits(.isModal)
+    }
+}
+
 struct VocabularyTestDefinitionCard: View {
     let definition: String
 
@@ -84,8 +121,8 @@ struct VocabularyAnswerAdvanceUndoBanner: View {
             )
             Divider()
                 .frame(height: 20)
-            Button("撤销", action: undo)
-                .fontWeight(.semibold)
+            VocabularyPencilOnlyActionButton(title: "撤销", systemImage: "arrow.uturn.backward", action: undo)
+                .frame(minWidth: 44, minHeight: 44)
                 .disabled(!canUndo)
         }
         .padding(.horizontal, 18)

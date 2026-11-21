@@ -4,7 +4,14 @@ import PencilKit
 extension VocabularyTestView {
     @ViewBuilder
     func regularSessionView(_ snapshot: VocabularyTestViewSnapshot) -> some View {
-        if let batch = activeBatch {
+        if isCheckingBatch, let batch = activeBatch {
+            VocabularyTestBatchCheckView(
+                batch: batch,
+                onSelectQuestion: selectQuestionFromCheck,
+                onReturnToAnswering: returnToLastQuestion,
+                onSubmitBatch: submitCurrentBatch
+            )
+        } else if let batch = activeBatch {
             switch batch.status {
             case .grading:
                 VocabularyTestGradingView(
@@ -15,6 +22,22 @@ extension VocabularyTestView {
             case .graded:
                 let sessionIsComplete = snapshot.totalQuestionCount > 0
                     && snapshot.completedQuestionCount == snapshot.totalQuestionCount
+                let completedCardIDs = completedQuestionIDs(in: batches)
+                let pendingCardIDs = pendingReviewCardIDs(in: batches)
+                let completedIDs = Set(sessionSnapshot?.questions.compactMap {
+                    completedCardIDs.contains($0.cardID) ? $0.id : nil
+                } ?? [])
+                let pendingIDs = Set(sessionSnapshot?.questions.compactMap {
+                    pendingCardIDs.contains($0.cardID) ? $0.id : nil
+                } ?? [])
+                let hasAvailableNextBatch = sessionSnapshot.map {
+                    VocabularyTestBatchSelection.make(
+                        frozenQuestionIDs: $0.questions.map(\.id),
+                        completedQuestionIDs: completedIDs,
+                        pendingReviewQuestionIDs: pendingIDs,
+                        percent: .all
+                    ).selectableQuestionCount > 0
+                } ?? false
                 let questions = sessionIsComplete
                     ? finalGradedQuestions()
                     : VocabularyTestBatchProjection.makeGradedQuestions(from: batch)
@@ -34,16 +57,20 @@ extension VocabularyTestView {
                             isPreparingNextBatch = true
                         }
                     },
-                    onRetryRecognition: { startBatchGrading(batchIndex: currentBatchIndex) },
+                    onRetryRecognition: { startBatchGrading(batchIndex: currentBatchIndex, retryPendingOnly: true) },
                     onManualReview: { cardID, isCorrect in
                         recordManualReview(cardID: cardID, isCorrect: isCorrect)
                     },
                     continueTitle: didRecordSession ? "开始新测验"
-                        : sessionIsComplete ? "重试保存" : "继续下一批"
+                        : sessionIsComplete ? "重试保存" : "继续下一批",
+                    showsContinueAction: didRecordSession || sessionIsComplete || hasAvailableNextBatch
                 )
             case .failed:
                 VocabularyTestErrorView(message: batch.errorMessage ?? "请稍后重试。") {
-                    startBatchGrading(batchIndex: currentBatchIndex)
+                    startBatchGrading(
+                        batchIndex: currentBatchIndex,
+                        retryPendingOnly: batch.result != nil
+                    )
                 }
             case .answering:
                 answeringView()
@@ -124,6 +151,76 @@ extension VocabularyTestView {
             return
         }
         advanceQuestion()
+    }
+
+    func moveToPreviousQuestion() {
+        guard currentIndex > 0,
+              batches.indices.contains(currentBatchIndex),
+              batches[currentBatchIndex].status == .answering,
+              storeCurrentAnswer() else { return }
+        dismissAnswerAdvanceUndo()
+        currentIndex -= 1
+        loadCurrentQuestionDrawing()
+        saveTestDraft()
+    }
+
+    func selectQuestionFromCheck(_ index: Int) {
+        guard batches.indices.contains(currentBatchIndex),
+              batches[currentBatchIndex].cards.indices.contains(index) else { return }
+        isCheckingBatch = false
+        currentIndex = index
+        loadCurrentQuestionDrawing()
+        saveTestDraft()
+    }
+
+    func returnToLastQuestion() {
+        guard let batch = activeBatch, !batch.cards.isEmpty else { return }
+        isCheckingBatch = false
+        currentIndex = batch.cards.count - 1
+        loadCurrentQuestionDrawing()
+        saveTestDraft()
+    }
+
+    @discardableResult
+    func storeCurrentAnswer() -> Bool {
+        guard batches.indices.contains(currentBatchIndex),
+              let card = currentCard,
+              let questionID = sessionQuestionID(for: card.id) else { return false }
+        let drawing = answerCanvasSession.snapshot(fallback: currentDrawing)
+        currentDrawing = drawing
+        var batch = batches[currentBatchIndex]
+        let drawingIndex = currentIndex
+        guard VocabularyAnswerAdvancePolicy.storeAnswerPair(
+            questionID: questionID,
+            questionIndex: drawingIndex,
+            drawing: drawing,
+            layout: currentCanvasLayoutSnapshot(),
+            questionIDs: &batch.answeredQuestionIDs,
+            drawings: &batch.drawings,
+            layouts: &batch.drawingLayouts
+        ) else {
+            alert = AppAlert(title: "无法保存当前题", message: "题目与笔迹顺序不一致，请先保存进度再重试。")
+            return false
+        }
+        draftDrawingDataCache.set(
+            DrawingDataSupport.data(from: drawing),
+            for: VocabularyDraftDrawingKey(batchID: batch.id, drawingIndex: drawingIndex)
+        )
+        batches[currentBatchIndex] = batch
+        return true
+    }
+
+    func loadCurrentQuestionDrawing() {
+        guard let batch = activeBatch,
+              batch.cards.indices.contains(currentIndex),
+              let questionID = sessionQuestionID(for: batch.cards[currentIndex].id),
+              batch.answeredQuestionIDs.indices.contains(currentIndex),
+              batch.answeredQuestionIDs[currentIndex] == questionID,
+              batch.drawings.indices.contains(currentIndex) else {
+            replaceCurrentDrawing(with: PKDrawing())
+            return
+        }
+        replaceCurrentDrawing(with: batch.drawings[currentIndex])
     }
 
     func undoLastAnswerAdvance() {

@@ -21,26 +21,28 @@ struct VocabularyTestBatchSelection: Equatable {
     let questionIDs: [UUID]
     let totalQuestionCount: Int
     let remainingQuestionCount: Int
+    let selectableQuestionCount: Int
 
     static func make(
         frozenQuestionIDs: [UUID],
         completedQuestionIDs: Set<UUID>,
         activeBatchQuestionIDs: [UUID] = [],
+        pendingReviewQuestionIDs: Set<UUID> = [],
         percent: VocabularyTestBatchPercent
     ) -> VocabularyTestBatchSelection {
         if !activeBatchQuestionIDs.isEmpty {
             return VocabularyTestBatchSelection(
                 questionIDs: activeBatchQuestionIDs,
                 totalQuestionCount: frozenQuestionIDs.count,
-                remainingQuestionCount: frozenQuestionIDs.filter {
-                    !completedQuestionIDs.contains($0)
-                }.count
+                remainingQuestionCount: frozenQuestionIDs.filter { !completedQuestionIDs.contains($0) }.count,
+                selectableQuestionCount: activeBatchQuestionIDs.count
             )
         }
 
         let availableIDs = frozenQuestionIDs.filter {
-            !completedQuestionIDs.contains($0)
+            !completedQuestionIDs.contains($0) && !pendingReviewQuestionIDs.contains($0)
         }
+        let remainingCount = frozenQuestionIDs.filter { !completedQuestionIDs.contains($0) }.count
         let count = percent.questionCount(
             totalQuestionCount: frozenQuestionIDs.count,
             availableQuestionCount: availableIDs.count
@@ -48,7 +50,8 @@ struct VocabularyTestBatchSelection: Equatable {
         return VocabularyTestBatchSelection(
             questionIDs: Array(availableIDs.prefix(count)),
             totalQuestionCount: frozenQuestionIDs.count,
-            remainingQuestionCount: availableIDs.count
+            remainingQuestionCount: remainingCount,
+            selectableQuestionCount: availableIDs.count
         )
     }
 }

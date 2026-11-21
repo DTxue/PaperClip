@@ -7,9 +7,10 @@ struct VocabularyTestSessionContractTests {
         testFiveBatchPercentagesUseFrozenTotalAndRemainingCap()
         testRoundingAndSmallCollections()
         testBatchSelectionPreservesFrozenQueueOrderAndRestoresActiveBatch()
+        testPendingReviewQuestionsStayInTheirOriginalBatch()
         try testSessionSnapshotCodableRoundTrip()
         testActivityDurationPausesAndResumesWithoutDoubleCounting()
-        print("VocabularyTestSessionContractTests: 5 passed")
+        print("VocabularyTestSessionContractTests: 6 passed")
     }
 
     private static func testFiveBatchPercentagesUseFrozenTotalAndRemainingCap() {
@@ -46,6 +47,19 @@ struct VocabularyTestSessionContractTests {
             percent: .all
         )
         expect(resumed.questionIDs == activeBatch)
+    }
+
+    private static func testPendingReviewQuestionsStayInTheirOriginalBatch() {
+        let ids = (1...5).map { UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", $0))! }
+        let selection = VocabularyTestBatchSelection.make(
+            frozenQuestionIDs: ids,
+            completedQuestionIDs: [ids[0]],
+            pendingReviewQuestionIDs: [ids[1]],
+            percent: .all
+        )
+        expect(selection.questionIDs == [ids[2], ids[3], ids[4]])
+        expect(selection.remainingQuestionCount == 4)
+        expect(selection.selectableQuestionCount == 3)
     }
 
     private static func testSessionSnapshotCodableRoundTrip() throws {

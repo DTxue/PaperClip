@@ -14,13 +14,19 @@
 | 交接项 | 修复提交 | 回归测试 / 实测记录 | 状态 |
 | --- | --- | --- | --- |
 | 1. 保存进度成功后才退出；损坏草稿不可覆盖；撤销保持题目身份；原子、幂等正式提交 | `待提交` | `VocabularyPersistenceTests` in-memory SwiftData 回归验证：损坏草稿 ID/payload/笔迹字节保持不变，新场次新增独立草稿，同场保存更新同一条记录；`VocabularyTestExitSaveFlowTests` 保存失败不退出/不暂停路径、保存成功退出路径；`VocabularyAnswerAdvanceUndoTests` 题目 ID 匹配、笔迹与布局成对 pop、身份冲突无变更；`VocabularyTestSessionCommitBoundaryTests` 插入/草稿清理一次保存、重复提交跳过再次写入、fetch 失败不变更、save 失败回滚后重试、空提交保留草稿。Debug Generic iOS Simulator build 通过。 | 完成 |
-| 2. Pencil 操作一致；空题检查/回填；答案公布边界；批阅重试及跨批队列 | 待实现 | 待补 | 未开始 |
+| 2. Pencil 操作一致；空题检查/回填；答案公布边界；批阅重试及跨批队列 | `待提交` | `VocabularyAnswerAdvanceUndoTests` 4 项覆盖检查批次按钮状态、按稳定题目 ID 保存/改写题目笔迹及画布布局、错位拒绝不变更；`VocabularyTestGradingRetryPolicyTests` 5 项覆盖只重试仍待识别题、保留已确认判定、人工复核题不再 AI 重试、重试合并和参考答案隐藏边界；`VocabularyTestSessionContractTests` 6 项覆盖待复核题留在原批次并从可选新批中排除。Debug Generic iOS Simulator build 通过。 | 完成，UI Pencil/手指实测待设备 |
 | 3. 可证完整场次、活动时长/批数、可比趋势/错误证据、历史笔迹订正、提示词及报告 UI | 待实现 | 待补 | 未开始 |
 | 4. 全套回归、FSRS 清单、旧库/外部笔迹与 iPad 实测 | 待实现 | 待补 | 未开始 |
 
 ## 阶段结果
 
 本节随各阶段提交逐项追加验证命令、退出码、覆盖范围和无法实测的原因。真实设备数据验证必须说明使用的备份副本、设备型号与系统版本；不得把 fixture 结果表述为真实旧库/外部笔迹验证。
+
+### 阶段 2 验证
+
+- `bash Tests/run-pure-swift-tests.sh`：全量通过，新增批次/识别回归覆盖；Schema V1 fixture 通过，伴随已知 CoreData staged migration recovery 日志。
+- Debug Generic iOS Simulator build：通过（Xcode 27.2）；`git diff --check`：通过。
+- 本阶段 UI 仅完成静态构建验证；Pencil-only 命中、手指误触、跳题/末题流程尚未在设备实测。
 
 ### 阶段 1 验证
 

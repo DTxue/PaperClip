@@ -5,8 +5,21 @@ extension VocabularyTestView {
         let total = sessionSnapshot?.questions.count ?? snapshot.totalQuestionCount
         let completed = completedQuestionIDs(in: batches).count
         let remaining = max(0, total - completed)
+        let pendingCardIDs = pendingReviewCardIDs(in: batches)
+        let pendingQuestionIDs = Set(sessionSnapshot?.questions.compactMap {
+            pendingCardIDs.contains($0.cardID) ? $0.id : nil
+        } ?? [])
+        let available = VocabularyTestBatchSelection.make(
+            frozenQuestionIDs: sessionSnapshot?.questions.map(\.id) ?? allCards.map(\.id),
+            completedQuestionIDs: Set(sessionSnapshot?.questions.compactMap {
+                completedQuestionIDs(in: batches).contains($0.cardID) ? $0.id : nil
+            } ?? []),
+            pendingReviewQuestionIDs: pendingQuestionIDs,
+            percent: selectedBatchPercent ?? .all
+        ).selectableQuestionCount
         let title = handwritingTestKind == .englishDefinition ? "英文释义手写" : "默写"
-        let actionTitle = remaining == 0 ? "查看待确认题" : (sessionSnapshot == nil ? "开始测验" : "继续测验")
+        let showsPendingReview = !pendingCardIDs.isEmpty && available == 0
+        let actionTitle = showsPendingReview ? "查看待确认题" : (sessionSnapshot == nil ? "开始测验" : "继续测验")
 
         return Form {
             Section {
@@ -33,7 +46,7 @@ extension VocabularyTestView {
                 .padding(.vertical, 6)
 
                 ForEach(VocabularyTestBatchPercent.allCases) { percent in
-                    let count = percent.questionCount(totalQuestionCount: total, availableQuestionCount: remaining)
+                    let count = percent.questionCount(totalQuestionCount: total, availableQuestionCount: available)
                     let isSelected = selectedBatchPercent == percent
                     Button {
                         selectedBatchPercent = percent
@@ -66,17 +79,20 @@ extension VocabularyTestView {
 
             Section {
                 Button {
-                    if remaining == 0 {
+                    if showsPendingReview {
+                        showPendingReviewQuestion()
+                    } else if remaining == 0 {
                         isPreparingNextBatch = false
+                    } else {
+                        startTest()
                     }
-                    startTest()
                 } label: {
-                    Label(actionTitle, systemImage: remaining == 0 ? "checkmark.circle" : "play.fill")
+                    Label(actionTitle, systemImage: showsPendingReview ? "eye" : "play.fill")
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
-                .disabled(remaining == 0 || selectedBatchPercent == nil)
+                .disabled(!showsPendingReview && (available == 0 || selectedBatchPercent == nil))
             }
         }
         .controlSize(.large)

@@ -127,7 +127,7 @@ extension VocabularyTestView {
             currentBatchIndex: currentBatchIndex,
             currentQuestionIndex: currentIndex,
             currentDrawingData: DrawingDataSupport.data(from: drawing),
-            didFinishAnswering: activeBatch?.status == .grading,
+            didFinishAnswering: isCheckingBatch || activeBatch?.status == .grading,
             startedAt: session.startedAt,
             batches: batchSnapshots,
             sessionSnapshot: sessionSnapshot
@@ -222,6 +222,8 @@ extension VocabularyTestView {
             didRecordSession = false
             currentBatchIndex = min(max(0, draft.currentBatchIndex), max(0, batches.count - 1))
             currentIndex = max(0, draft.currentQuestionIndex)
+            isCheckingBatch = draft.didFinishAnswering && batches.indices.contains(currentBatchIndex)
+                && batches[currentBatchIndex].status == .answering
             if batches.indices.contains(currentBatchIndex) {
                 currentIndex = min(currentIndex, max(0, batches[currentBatchIndex].cards.count - 1))
                 if batches[currentBatchIndex].status == .answering {
