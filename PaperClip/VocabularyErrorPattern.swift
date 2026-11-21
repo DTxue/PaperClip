@@ -25,6 +25,9 @@ enum VocabularyErrorPatternExtractor {
         }
         if reference.count == actual.count + 1 {
             let index = firstDifference(actual, reference)
+            var candidate = reference
+            candidate.remove(at: index)
+            guard candidate == actual else { return [] }
             return [VocabularyErrorPattern(
                 key: "missing:\(reference[index])", position: index + 1,
                 description: "漏写“\(reference[index])”"
@@ -32,6 +35,9 @@ enum VocabularyErrorPatternExtractor {
         }
         if actual.count == reference.count + 1 {
             let index = firstDifference(actual, reference)
+            var candidate = actual
+            candidate.remove(at: index)
+            guard candidate == reference else { return [] }
             return [VocabularyErrorPattern(
                 key: "extra:\(actual[index])", position: index + 1,
                 description: "多写“\(actual[index])”"
@@ -41,6 +47,6 @@ enum VocabularyErrorPatternExtractor {
     }
 
     private static func firstDifference(_ lhs: [Character], _ rhs: [Character]) -> Int {
-        lhs.indices.first(where: { lhs[$0] != rhs[$0] }) ?? min(lhs.count, rhs.count)
+        (0..<min(lhs.count, rhs.count)).first(where: { lhs[$0] != rhs[$0] }) ?? min(lhs.count, rhs.count)
     }
 }

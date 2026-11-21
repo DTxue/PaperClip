@@ -60,8 +60,7 @@ private struct VocabularyStudySessionDetailView: View {
                 LabeledContent("学习时长", value: VocabularyStudySessionFormat.duration(session.duration))
                 LabeledContent("错误率", value: VocabularyStudySessionFormat.percent(session.errorRate))
                 LabeledContent("错误题数", value: "\(snapshot.incorrectItems.count) / \(session.totalCount)")
-                if session.completionEvidence != nil,
-                   session.kind == "测验" || session.kind == "英文释义手写" {
+                if session.kind == "测验" || session.kind == "英文释义手写" {
                     Button("查看完整测验报告") { isShowingReport = true }
                 }
             }

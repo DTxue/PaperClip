@@ -3,6 +3,7 @@ import Foundation
 struct VocabularyPendingReviewSubmission {
     let batchIndex: Int
     let questionIndex: Int
+    let submissionVersion: Int
     let hasInk: Bool
     let comment: String?
 }

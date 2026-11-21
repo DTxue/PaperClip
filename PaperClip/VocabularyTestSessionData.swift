@@ -167,6 +167,7 @@ extension VocabularyTestView {
                 VocabularyPendingReviewSubmission(
                     batchIndex: batchIndex,
                     questionIndex: questionIndex,
+                    submissionVersion: batch.submissionVersion,
                     hasInk: batch.drawings.indices.contains(questionIndex)
                         && DrawingDataSupport.hasInk(batch.drawings[questionIndex]),
                     comment: batch.result?.items.first(where: { $0.index == questionIndex + 1 })?.comment

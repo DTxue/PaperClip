@@ -29,6 +29,7 @@ struct VocabularyTestAIReportLoader: View {
 
     @State private var sources: [VocabularyTestAIReportSource] = []
     @State private var storedSessions: [VocabularyStudySession] = []
+    @State private var historicalSession: VocabularyStudySession?
     @State private var request: VocabularyTestAIReportRequest?
     @State private var localEvidenceRequest: VocabularyTestAIReportRequest?
     @State private var response: VocabularyTestAIReportResponse?
@@ -45,6 +46,17 @@ struct VocabularyTestAIReportLoader: View {
     var body: some View {
         NavigationStack {
             List {
+                if let historicalSession {
+                    Section("历史单场统计") {
+                        Text("答对 \(historicalSession.correctCount) / \(historicalSession.totalCount) · 错误率 \(VocabularyStudySessionFormat.percent(historicalSession.errorRate))")
+                        Text("用时：\(historicalSession.completionEvidence?.durationMeasured == true ? VocabularyStudySessionFormat.duration(historicalSession.duration) : "未记录")")
+                        if historicalSession.completionEvidence == nil {
+                            Text("这场旧记录缺少完整覆盖凭据，仅显示已保存的单场成绩；不参与最近三场趋势。")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
                 Section("本地核验统计") {
                     if sources.isEmpty {
                         ContentUnavailableView("暂无可核验的完整场次", systemImage: "checklist")
@@ -158,8 +170,13 @@ struct VocabularyTestAIReportLoader: View {
             storedSessions = try modelContext.fetch(descriptor)
             if let throughSessionID {
                 if let selected = storedSessions.first(where: { $0.id == throughSessionID }) {
-                    storedSessions = storedSessions.filter { $0.endedAt <= selected.endedAt }
+                    historicalSession = selected
+                    storedSessions = storedSessions.filter {
+                        $0.endedAt < selected.endedAt
+                            || ($0.endedAt == selected.endedAt && $0.id.uuidString <= selected.id.uuidString)
+                    }
                 } else {
+                    historicalSession = nil
                     storedSessions = []
                 }
             }
@@ -176,6 +193,11 @@ struct VocabularyTestAIReportLoader: View {
                     completionEvidence: session.completionEvidence
                 )
             }.filter { VocabularyTestAIReportBuilder.isProvablyComplete($0, deckID: deckID, kind: testKind) }
+            if let throughSessionID {
+                sources = VocabularyTestAIReportBuilder.eligibleHistoricalSources(
+                    sources, through: throughSessionID, deckID: deckID, kind: testKind
+                )
+            }
             request = nil
             localEvidenceRequest = VocabularyTestAIReportBuilder.request(
                 deckID: deckID, kind: testKind, sources: sources, includeAnswerText: true

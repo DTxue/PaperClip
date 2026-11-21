@@ -115,7 +115,7 @@ extension VocabularyTestView {
                 cardIDs: batch.cards.map(\.id),
                 drawingsData: batch.drawings.map(DrawingDataSupport.data(from:)),
                 status: batch.status.rawValue,
-                gradingAttempts: 0,
+                gradingAttempts: batch.submissionVersion,
                 drawingLayouts: batch.drawingLayouts,
                 drawingQuestionIDs: batch.answeredQuestionIDs,
                 result: batch.result,
@@ -202,6 +202,7 @@ extension VocabularyTestView {
                     answeredQuestionIDs: restoredQuestionIDs,
                     drawingLayouts: restoredLayouts,
                     drawings: restoredDrawings,
+                    submissionVersion: savedBatch.gradingAttempts,
                     status: restoredStatus == .grading ? .failed : restoredStatus,
                     result: savedBatch.result,
                     errorMessage: restoredStatus == .grading

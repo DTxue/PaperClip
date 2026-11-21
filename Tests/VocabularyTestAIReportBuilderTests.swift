@@ -10,6 +10,9 @@ struct VocabularyTestAIReportBuilderTests {
         let twoEdits = VocabularyErrorPatternExtractor.extract(observed: "己坏", expected: "已好")
         expect(twoEdits.count == 2 && Set(twoEdits.map(\.key)).count == 2)
         expect(VocabularyErrorPatternExtractor.extract(observed: "", expected: "已").isEmpty)
+        expect(VocabularyErrorPatternExtractor.extract(observed: "abc", expected: "xyzq").isEmpty)
+        expect(VocabularyErrorPatternExtractor.extract(observed: "abcd", expected: "abc").first?.key == "extra:d")
+        expect(VocabularyErrorPatternExtractor.extract(observed: "abc", expected: "abcd").first?.key == "missing:d")
         let deckID = UUID()
         let cards = [UUID(), UUID()]
         let dates = [Date(timeIntervalSince1970: 1), Date(timeIntervalSince1970: 2), Date(timeIntervalSince1970: 3)]
@@ -26,6 +29,7 @@ struct VocabularyTestAIReportBuilderTests {
         expect(request.evidence.contains { $0.category == .repeatedError && $0.cardID == cards[1] })
         expect(!request.evidence.contains { $0.category == .repeatedError && $0.cardID == cards[0] })
         expect(request.evidence.contains { $0.category == .repeatedPattern })
+        expect(Set(request.evidence.filter { $0.category == .repeatedPattern }.map(\.sessionID)).count >= 2)
         expect(request.evidence.contains { $0.category == .localErrorPattern })
         expect(request.evidence.allSatisfy { $0.observed == nil && $0.expected == nil })
         expect(Set(request.evidence.map(\.id)).count == request.evidence.count)
@@ -61,6 +65,12 @@ struct VocabularyTestAIReportBuilderTests {
             )], completionEvidence: nil
         )
         expect(!VocabularyTestAIReportBuilder.isProvablyComplete(legacy, deckID: deckID, kind: .spelling))
+        expect(VocabularyTestAIReportBuilder.eligibleHistoricalSources(
+            sessions + [legacy], through: legacy.id, deckID: deckID, kind: .spelling
+        ).isEmpty)
+        expect(VocabularyTestAIReportBuilder.eligibleHistoricalSources(
+            sessions, through: sessions[1].id, deckID: deckID, kind: .spelling
+        ).map(\.id) == [sessions[0].id, sessions[1].id])
         let nonconsecutiveRepeat = [
             makeSource(deckID: deckID, cards: cards, id: UUID(), date: dates[0], results: [false, true]),
             makeSource(deckID: deckID, cards: cards, id: UUID(), date: dates[1], results: [true, false]),

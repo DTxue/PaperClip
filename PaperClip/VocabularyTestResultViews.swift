@@ -10,7 +10,7 @@ struct VocabularyTestResultsView: View {
     var onShowPendingReview: (() -> Void)? = nil
     var onAIReport: (() -> Void)? = nil
     var reviewVersion = 0
-    var onManualReview: ((Int, UUID, Int, Bool) -> Void)? = nil
+    var onManualReview: ((Int, Int, UUID, Int, Bool) -> Void)? = nil
     @State private var manualReviewQuestion: VocabularyGradedQuestion?
     var continueTitle = "继续下一批"
     var showsContinueAction = true
@@ -89,8 +89,8 @@ struct VocabularyTestResultsView: View {
             }
         }
         .sheet(item: $manualReviewQuestion) { question in
-            VocabularyTestAdultReviewSheet(question: question) { isCorrect in
-                onManualReview?(question.batchID, question.card.id, reviewVersion, isCorrect)
+            VocabularyTestAdultReviewSheet(question: question, handwritingTestKind: handwritingTestKind) { isCorrect in
+                onManualReview?(question.batchID, question.submissionVersion, question.card.id, reviewVersion, isCorrect)
                 manualReviewQuestion = nil
             }
         }
@@ -126,6 +126,7 @@ struct VocabularyTestResultsView: View {
 
 private struct VocabularyTestAdultReviewSheet: View {
     let question: VocabularyGradedQuestion
+    let handwritingTestKind: VocabularyHandwritingTestKind
     let onDecision: (Bool) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var originalInk: UIImage?
@@ -149,7 +150,8 @@ private struct VocabularyTestAdultReviewSheet: View {
                     }
                 }
                 Section("参考答案与复核") {
-                    Text(question.card.term)
+                    Text(handwritingTestKind == .englishDefinition
+                        ? question.card.englishDefinition : question.card.term)
                     Text("请由成人核对原笔迹后确认。当前版本没有成人身份验证。")
                         .font(.footnote)
                         .foregroundStyle(.secondary)

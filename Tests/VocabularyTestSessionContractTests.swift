@@ -65,12 +65,12 @@ struct VocabularyTestSessionContractTests {
 
     private static func testPendingReviewLocatesSubmittedInkAcrossBatches() {
         let submissions = [
-            VocabularyPendingReviewSubmission(batchIndex: 0, questionIndex: 6, hasInk: false, comment: "未作答"),
-            VocabularyPendingReviewSubmission(batchIndex: 1, questionIndex: 2, hasInk: true, comment: "识别失败：未识别到答案"),
-            VocabularyPendingReviewSubmission(batchIndex: 1, questionIndex: 3, hasInk: true, comment: "正确")
+            VocabularyPendingReviewSubmission(batchIndex: 0, questionIndex: 6, submissionVersion: 1, hasInk: false, comment: "未作答"),
+            VocabularyPendingReviewSubmission(batchIndex: 1, questionIndex: 2, submissionVersion: 2, hasInk: true, comment: "识别失败：未识别到答案"),
+            VocabularyPendingReviewSubmission(batchIndex: 1, questionIndex: 3, submissionVersion: 2, hasInk: true, comment: "正确")
         ]
         let target = VocabularyPendingReviewLocator.first(in: submissions)
-        expect(target?.batchIndex == 1 && target?.questionIndex == 2)
+        expect(target?.batchIndex == 1 && target?.questionIndex == 2 && target?.submissionVersion == 2)
     }
 
     private static func testSessionSnapshotCodableRoundTrip() throws {

@@ -17,6 +17,7 @@ struct VocabularyTestBatch: Identifiable {
     var drawingLayouts: [VocabularyTestCanvasLayout] = []
     var drawings: [PKDrawing] = []
     var renderedImages: [UIImage?] = []
+    var submissionVersion = 0
     var status: VocabularyTestBatchStatus = .answering
     var result: VocabularyGradingResult?
     var errorMessage: String?
@@ -25,6 +26,7 @@ struct VocabularyTestBatch: Identifiable {
 
 struct VocabularyGradedQuestion: Identifiable {
     let batchID: Int
+    let submissionVersion: Int
     let globalIndex: Int
     let card: VocabularyCard
     let drawing: PKDrawing

@@ -35,7 +35,7 @@ struct VocabularyTestQuestionResultRow: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 14)
-        .task(id: "\(question.id):\(question.drawing.strokes.count)") {
+        .task(id: question.drawing.dataRepresentation()) {
             if question.image == nil && DrawingDataSupport.hasInk(question.drawing) {
                 await renderRestoredPreview()
             }
@@ -123,6 +123,8 @@ struct VocabularyTestQuestionResultRow: View {
 
     @MainActor
     private func renderRestoredPreview() async {
+        restoredPreview = nil
+        previewFailed = false
         let image = await VocabularyHandwritingImageRenderer.render([question.drawing]).first ?? nil
         restoredPreview = image
         previewFailed = image == nil

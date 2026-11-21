@@ -13,6 +13,21 @@ struct VocabularyTestAIReportSource {
 }
 
 enum VocabularyTestAIReportBuilder {
+    static func eligibleHistoricalSources(
+        _ sources: [VocabularyTestAIReportSource],
+        through sessionID: UUID,
+        deckID: UUID,
+        kind: VocabularyFormalTestKind
+    ) -> [VocabularyTestAIReportSource] {
+        guard let selected = sources.first(where: { $0.id == sessionID }),
+              isProvablyComplete(selected, deckID: deckID, kind: kind) else { return [] }
+        return sources.filter {
+            isProvablyComplete($0, deckID: deckID, kind: kind)
+                && ($0.completedAt < selected.completedAt
+                    || ($0.completedAt == selected.completedAt && $0.id.uuidString <= selected.id.uuidString))
+        }
+    }
+
     static func request(
         deckID: UUID,
         kind: VocabularyFormalTestKind,
@@ -83,6 +98,23 @@ enum VocabularyTestAIReportBuilder {
                                 }
                             }.count
                             if matchingSessions >= 2 {
+                                for priorOffset in 0..<2 {
+                                    for (priorQuestionNumber, priorItem) in maps[priorOffset].values {
+                                        guard priorItem.resolvedTestJudgement == .incorrect,
+                                              let priorPatternOrdinal = errorPatterns(priorItem).firstIndex(where: { $0.key == pattern.key }),
+                                              source.items.contains(where: { $0.cardID == priorItem.cardID }),
+                                              fingerprint(for: priorItem.cardID, in: selected[priorOffset])
+                                                == fingerprint(for: priorItem.cardID, in: source) else { continue }
+                                        let support = makeEvidence(
+                                            category: .repeatedPattern, source: selected[priorOffset], item: priorItem,
+                                            questionNumber: priorQuestionNumber, priorID: nil,
+                                            includeAnswerText: includeAnswerText,
+                                            note: includeAnswerText ? pattern.description : "同类本地错因的历史题",
+                                            patternOrdinal: priorPatternOrdinal
+                                        )
+                                        if !evidence.contains(where: { $0.id == support.id }) { evidence.append(support) }
+                                    }
+                                }
                                 evidence.append(makeEvidence(
                                     category: .repeatedPattern, source: source, item: item,
                                     questionNumber: questionNumber, priorID: nil,

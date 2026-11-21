@@ -138,18 +138,29 @@ struct VocabularyAnswerCanvas: View {
     let session: VocabularyAnswerCanvasSession
     let usesChineseCharacterByCharacterRecognition: Bool
     let reloadToken: Int
+    @State private var logicalCanvasSize = CGSize.zero
 
     var body: some View {
         GeometryReader { viewport in
             ScrollView([.horizontal, .vertical]) {
                 canvasContent
                     .frame(
-                        width: max(viewport.size.width, session.canvasSize.width),
-                        height: max(viewport.size.height, session.canvasSize.height)
+                        width: max(viewport.size.width, logicalCanvasSize.width),
+                        height: max(viewport.size.height, logicalCanvasSize.height)
                     )
             }
-            .onAppear { session.updateCanvasSize(viewport.size) }
-            .onChange(of: viewport.size) { _, size in session.updateCanvasSize(size) }
+            .onAppear {
+                session.updateCanvasSize(viewport.size)
+                logicalCanvasSize = session.canvasSize
+            }
+            .onChange(of: viewport.size) { _, size in
+                session.updateCanvasSize(size)
+                logicalCanvasSize = session.canvasSize
+            }
+            .onChange(of: reloadToken) { _, _ in
+                session.updateCanvasSize(viewport.size)
+                logicalCanvasSize = session.canvasSize
+            }
         }
         .frame(minHeight: 200)
         .clipShape(RoundedRectangle(cornerRadius: 16))

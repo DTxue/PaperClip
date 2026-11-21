@@ -62,8 +62,9 @@ extension VocabularyTestView {
                         ? nil : { showPendingReviewQuestion() },
                     onAIReport: didRecordSession ? { isShowingAIReport = true } : nil,
                     reviewVersion: sessionSnapshot?.resultVersion ?? 0,
-                    onManualReview: { batchID, cardID, version, isCorrect in
-                        recordManualReview(batchID: batchID, cardID: cardID, expectedVersion: version, isCorrect: isCorrect)
+                    onManualReview: { batchID, submissionVersion, cardID, version, isCorrect in
+                        recordManualReview(batchID: batchID, submissionVersion: submissionVersion,
+                                           cardID: cardID, expectedVersion: version, isCorrect: isCorrect)
                     },
                     continueTitle: didRecordSession ? "开始新测验"
                         : sessionIsComplete ? "重试保存" : "继续下一批",
@@ -99,9 +100,10 @@ extension VocabularyTestView {
         return latestByCardID.values.sorted { $0.globalIndex < $1.globalIndex }
     }
 
-    func recordManualReview(batchID: Int, cardID: UUID, expectedVersion: Int, isCorrect: Bool) {
+    func recordManualReview(batchID: Int, submissionVersion: Int, cardID: UUID, expectedVersion: Int, isCorrect: Bool) {
         guard sessionSnapshot?.resultVersion == expectedVersion,
               let batchIndex = batches.firstIndex(where: { $0.id == batchID && $0.status == .graded }),
+              batches[batchIndex].submissionVersion == submissionVersion,
               let localIndex = batches[batchIndex].cards.firstIndex(where: { $0.id == cardID }),
               batches[batchIndex].drawings.indices.contains(localIndex),
               DrawingDataSupport.hasInk(batches[batchIndex].drawings[localIndex]),

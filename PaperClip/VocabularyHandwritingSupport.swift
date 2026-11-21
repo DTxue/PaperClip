@@ -134,9 +134,16 @@ final class VocabularyAnswerCanvasSession {
         loadedToken = nil
     }
 
-    func drawingDidChange(_ drawing: PKDrawing, reloadToken: Int? = nil) {
-        guard reloadToken == nil || reloadToken == expectedToken else { return }
+    @discardableResult
+    func drawingDidChange(_ drawing: PKDrawing, from sourceCanvas: PKCanvasView, reloadToken: Int? = nil) -> Bool {
+        guard canvas === sourceCanvas,
+              reloadToken == nil || reloadToken.map({
+                  HandwritingRenderGeometry.canReadLiveCanvas(
+                      loadedToken: loadedToken, expectedToken: expectedToken, requestedToken: $0
+                  )
+              }) == true else { return false }
         latestDrawing = drawing
+        return true
     }
 
     func snapshot(fallback: PKDrawing, reloadToken: Int? = nil) -> PKDrawing {
@@ -234,7 +241,7 @@ struct VocabularyHandwritingCanvas: UIViewRepresentable {
 
         func canvasViewDrawingDidChange(_ canvasView: PKCanvasView) {
             let liveDrawing = canvasView.drawing
-            session.drawingDidChange(liveDrawing, reloadToken: lastReloadToken)
+            guard session.drawingDidChange(liveDrawing, from: canvasView, reloadToken: lastReloadToken) else { return }
             drawing.wrappedValue = liveDrawing
         }
     }

@@ -21,6 +21,7 @@ extension VocabularyTestView {
         guard !selectedQuestionOffsets.isEmpty else { return }
 
         batches[batchIndex].status = .grading
+        batches[batchIndex].submissionVersion += 1
         batches[batchIndex].errorMessage = nil
         isCheckingBatch = false
         guard saveTestDraft() else {
