@@ -31,6 +31,7 @@
 - iOS Simulator 列表为空；当前只有已连接 iPad/iPhone。已提醒真机操作前须完整备份，并等待确认；因此本轮未安装/启动 App、未碰设备数据，也未执行 Pencil、手指误触、旋转、分屏、100 题分批闭环或真实旧库升级。审核需在安全备份/副本上补做这些门槛项。
 - FSRS 检索范围：`PaperClip`、`PaperClip.xcodeproj`、`Tests`。运行时代码未命中 `FSRS`、`VocabularyMemoryScheduler`、`VocabularyWeightedMastery`、`VocabularyScheduling*` 调度实现/调用；保留 `VocabularyDeck.desiredRetention/fsrsParametersJSON/schedulerVersion`、`VocabularyMemoryState.dueDate/retrievability/lapseCount`、`VocabularyReviewLog.retrievability` 仅为 SwiftData 历史模型兼容身份；测试 fixture / schema 断言仅确认这些旧值可迁移读取。生产配置/设置/学习流程不读写它们做调度。
 - AI 联调为固定样例 + mock transport，未调用 live AI。三个审核定稿 prompt 原文由 catalog 字面接入；回归测试与 `Docs/Dictation-AI-Prompts.md` 对照。输入输出字段及调用路径见 `Docs/Dictation-AI-Contract-Handoff.md`。
+- 原规格复审发现重复错误证据未要求最新场次判错；已修正 `VocabularyTestAIReportBuilder` 并追加回归：错/错/对不产生反复出错，最近两场不产生三场反复出错，只有最近三场里最新仍错且至少两场同题同内容指纹判错才生成证据。复验 `VocabularyTestAIReportBuilderTests: 11 passed`，全量纯 Swift suite 退出码 0；独立 Debug 和 Release Generic iOS Simulator build 均 `BUILD SUCCEEDED`；最终 `git diff --check` 通过。修复已追加为阶段 3 后续提交，复审需读取新 HEAD。
 
 ### 阶段 2 验证
 
