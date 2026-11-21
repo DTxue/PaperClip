@@ -111,16 +111,19 @@ final class VocabularyAnswerCanvasSession {
     private weak var canvas: PKCanvasView?
     private var latestDrawing = PKDrawing()
     private var latestCanvasSize = CGSize.zero
+    private var loadedToken: Int?
+    private var expectedToken: Int?
     var canvasSize: CGSize { latestCanvasSize }
 
     func updateCanvasSize(_ size: CGSize) {
         guard size.width > 0, size.height > 0 else { return }
-        latestCanvasSize = size
+        if latestCanvasSize == .zero { latestCanvasSize = size }
     }
 
-    func attach(_ canvas: PKCanvasView) {
+    func attach(_ canvas: PKCanvasView, reloadToken: Int? = nil) {
         self.canvas = canvas
         latestDrawing = canvas.drawing
+        loadedToken = reloadToken
         updateCanvasSize(canvas.bounds.size)
     }
 
@@ -128,22 +131,32 @@ final class VocabularyAnswerCanvasSession {
         guard self.canvas === canvas else { return }
         latestDrawing = canvas.drawing
         self.canvas = nil
+        loadedToken = nil
     }
 
-    func drawingDidChange(_ drawing: PKDrawing) {
+    func drawingDidChange(_ drawing: PKDrawing, reloadToken: Int? = nil) {
+        guard reloadToken == nil || reloadToken == expectedToken else { return }
         latestDrawing = drawing
     }
 
-    func snapshot(fallback: PKDrawing) -> PKDrawing {
-        if let canvas {
+    func snapshot(fallback: PKDrawing, reloadToken: Int? = nil) -> PKDrawing {
+        if let canvas, reloadToken == nil || reloadToken.map({
+            HandwritingRenderGeometry.canReadLiveCanvas(
+                loadedToken: loadedToken, expectedToken: expectedToken, requestedToken: $0
+            )
+        }) == true {
             latestDrawing = canvas.drawing
             return canvas.drawing
         }
+        if reloadToken != nil { return fallback }
         return DrawingDataSupport.hasInk(latestDrawing) ? latestDrawing : fallback
     }
 
-    func prepare(_ drawing: PKDrawing) {
+    func prepare(_ drawing: PKDrawing, reloadToken: Int? = nil, canvasSize: CGSize = .zero) {
         latestDrawing = drawing
+        expectedToken = reloadToken
+        loadedToken = nil
+        latestCanvasSize = canvasSize
     }
 }
 
@@ -167,7 +180,7 @@ struct VocabularyHandwritingCanvas: UIViewRepresentable {
         canvas.accessibilityLabel = "手写答案画布"
         context.coordinator.lastReloadToken = reloadToken
         context.coordinator.toolPickerController.register(canvas)
-        session.attach(canvas)
+        session.attach(canvas, reloadToken: reloadToken)
         return canvas
     }
 
@@ -181,14 +194,12 @@ struct VocabularyHandwritingCanvas: UIViewRepresentable {
             isEnabled: isEnabled,
             for: canvas
         )
-        session.attach(canvas)
-
         guard context.coordinator.lastReloadToken != reloadToken else { return }
         canvas.delegate = nil
         canvas.drawing = drawing
         canvas.delegate = context.coordinator
-        session.prepare(drawing)
         context.coordinator.lastReloadToken = reloadToken
+        session.attach(canvas, reloadToken: reloadToken)
     }
 
     func makeCoordinator() -> Coordinator {
@@ -223,7 +234,7 @@ struct VocabularyHandwritingCanvas: UIViewRepresentable {
 
         func canvasViewDrawingDidChange(_ canvasView: PKCanvasView) {
             let liveDrawing = canvasView.drawing
-            session.drawingDidChange(liveDrawing)
+            session.drawingDidChange(liveDrawing, reloadToken: lastReloadToken)
             drawing.wrappedValue = liveDrawing
         }
     }

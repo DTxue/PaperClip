@@ -140,6 +140,23 @@ struct VocabularyAnswerCanvas: View {
     let reloadToken: Int
 
     var body: some View {
+        GeometryReader { viewport in
+            ScrollView([.horizontal, .vertical]) {
+                canvasContent
+                    .frame(
+                        width: max(viewport.size.width, session.canvasSize.width),
+                        height: max(viewport.size.height, session.canvasSize.height)
+                    )
+            }
+            .onAppear { session.updateCanvasSize(viewport.size) }
+            .onChange(of: viewport.size) { _, size in session.updateCanvasSize(size) }
+        }
+        .frame(minHeight: 200)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .overlay { RoundedRectangle(cornerRadius: 16).stroke(.quaternary) }
+    }
+
+    private var canvasContent: some View {
         ZStack {
             if usesChineseCharacterByCharacterRecognition {
                 VocabularyChineseGridPaper()
@@ -163,20 +180,6 @@ struct VocabularyAnswerCanvas: View {
                         .frame(height: 1)
                         .offset(y: geo.size.height * 0.76)
                 }
-            }
-        }
-        .frame(maxWidth: .infinity, minHeight: 200)
-        .clipShape(RoundedRectangle(cornerRadius: 16))
-        .overlay { RoundedRectangle(cornerRadius: 16).stroke(.quaternary) }
-        .background {
-            GeometryReader { geometry in
-                Color.clear
-                    .onAppear {
-                        session.updateCanvasSize(geometry.size)
-                    }
-                    .onChange(of: geometry.size) { _, newSize in
-                        session.updateCanvasSize(newSize)
-                    }
             }
         }
     }

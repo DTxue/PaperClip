@@ -196,10 +196,11 @@ extension VocabularyTestView {
         }
     }
 
-    func replaceCurrentDrawing(with drawing: PKDrawing) {
-        answerCanvasSession.prepare(drawing)
-        currentDrawing = drawing
+    func replaceCurrentDrawing(with drawing: PKDrawing, layout: VocabularyTestCanvasLayout? = nil) {
         currentDrawingReloadToken &+= 1
+        let size = layout.map { CGSize(width: $0.width, height: $0.height) } ?? .zero
+        answerCanvasSession.prepare(drawing, reloadToken: currentDrawingReloadToken, canvasSize: size)
+        currentDrawing = drawing
     }
 
 }

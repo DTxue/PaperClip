@@ -213,7 +213,11 @@ private enum VocabularyChineseHandwritingRecognizer {
         items.reserveCapacity(drawings.count)
 
         for (drawingIndex, drawing) in drawings.enumerated() {
-            let canvasSize = canvasSizes[drawingIndex]
+            // A restored drawing may contain strokes beyond an older or
+            // untrusted layout. Never discard those strokes at the edge.
+            let canvasSize = HandwritingRenderGeometry.canvasSize(
+                recorded: canvasSizes[drawingIndex], inkBounds: drawing.bounds
+            )
             let columns = Int(ceil(canvasSize.width / cellSide))
             let rows = Int(ceil(canvasSize.height / cellSide))
             var occupiedCells = Set<Int>()

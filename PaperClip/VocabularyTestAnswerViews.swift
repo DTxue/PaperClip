@@ -143,7 +143,7 @@ extension VocabularyTestView {
             if activeBatch?.status == .answering { activeDurationTracker.resume() }
         } else {
             activeDurationTracker.pause()
-            let drawing = answerCanvasSession.snapshot(fallback: currentDrawing)
+            let drawing = answerCanvasSession.snapshot(fallback: currentDrawing, reloadToken: currentDrawingReloadToken)
             currentDrawing = drawing
             saveTestDraft()
         }

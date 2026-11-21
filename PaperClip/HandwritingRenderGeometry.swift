@@ -11,6 +11,18 @@ enum HandwritingRenderGeometry {
     static let defaultInkPadding: CGFloat = 20
     static let defaultDrawingScale: CGFloat = 2
 
+    static func canvasSize(recorded: CGSize, inkBounds: CGRect) -> CGSize {
+        guard !inkBounds.isNull else { return recorded }
+        return CGSize(
+            width: max(recorded.width, inkBounds.maxX),
+            height: max(recorded.height, inkBounds.maxY)
+        )
+    }
+
+    static func canReadLiveCanvas(loadedToken: Int?, expectedToken: Int?, requestedToken: Int) -> Bool {
+        loadedToken == requestedToken && expectedToken == requestedToken
+    }
+
     static func inkCropSpec(
         inkBounds: CGRect,
         padding: CGFloat = defaultInkPadding,

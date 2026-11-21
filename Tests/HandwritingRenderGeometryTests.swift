@@ -51,11 +51,23 @@ func testInkCropSpecRejectsInvalidInput() {
     )
 }
 
+func testQuestionCanvasVersionAndInkBounds() {
+    expect(!HandwritingRenderGeometry.canReadLiveCanvas(loadedToken: 1, expectedToken: 2, requestedToken: 2), "old question canvas must not be saved for new question")
+    expect(HandwritingRenderGeometry.canReadLiveCanvas(loadedToken: 2, expectedToken: 2, requestedToken: 2), "loaded question canvas may be read")
+    let logical = HandwritingRenderGeometry.canvasSize(
+        recorded: CGSize(width: 320, height: 200),
+        inkBounds: CGRect(x: 300, y: 180, width: 90, height: 80)
+    )
+    expect(logical == CGSize(width: 390, height: 260), "right-edge and last-row ink must remain in recognition range")
+    expect(HandwritingRenderGeometry.canvasSize(recorded: logical, inkBounds: .null) == logical, "empty drawing keeps recorded layout")
+}
+
 @main
 enum HandwritingRenderGeometryTestRunner {
     static func main() {
         testInkCropSpecAppliesPaddingAndScale()
         testInkCropSpecRejectsInvalidInput()
-        print("HandwritingRenderGeometryTests: 2 passed")
+        testQuestionCanvasVersionAndInkBounds()
+        print("HandwritingRenderGeometryTests: 3 passed")
     }
 }

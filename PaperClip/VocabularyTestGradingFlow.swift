@@ -89,6 +89,10 @@ extension VocabularyTestView {
 
     func currentCanvasLayoutSnapshot() -> VocabularyTestCanvasLayout {
         let size = answerCanvasSession.canvasSize
-        return VocabularyTestCanvasLayout(width: Double(size.width), height: Double(size.height))
+        let safeSize = HandwritingRenderGeometry.canvasSize(recorded: size, inkBounds: currentDrawing.bounds)
+        return VocabularyTestCanvasLayout(
+            width: Double(safeSize.width),
+            height: Double(safeSize.height)
+        )
     }
 }

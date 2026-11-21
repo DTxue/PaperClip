@@ -5,6 +5,8 @@ struct VocabularyTestQuestionResultRow: View {
     let handwritingTestKind: VocabularyHandwritingTestKind
     @Binding var enlargedImage: IdentifiableImage?
     var onManualReview: ((UUID, Bool) -> Void)? = nil
+    @State private var restoredPreview: UIImage?
+    @State private var previewFailed = false
 
     private var item: VocabularyGradingItem? {
         question.item
@@ -19,7 +21,7 @@ struct VocabularyTestQuestionResultRow: View {
     }
 
     private var isUnanswered: Bool {
-        item?.comment == "未作答" || (item == nil && question.image == nil)
+        item?.comment == "未作答" || (item == nil && !DrawingDataSupport.hasInk(question.drawing))
     }
 
     private var isSuspectedPunctuation: Bool {
@@ -33,6 +35,11 @@ struct VocabularyTestQuestionResultRow: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 14)
+        .task(id: "\(question.id):\(question.drawing.strokes.count)") {
+            if question.image == nil && DrawingDataSupport.hasInk(question.drawing) {
+                await renderRestoredPreview()
+            }
+        }
     }
 
     private var resultText: some View {
@@ -100,10 +107,16 @@ struct VocabularyTestQuestionResultRow: View {
 
     @ViewBuilder
     private var answerImage: some View {
-        if let image = question.image {
+        if let image = question.image ?? restoredPreview {
             VocabularyAnswerThumbnail(image: image) {
                 enlargedImage = IdentifiableImage(image)
             }
+        } else if DrawingDataSupport.hasInk(question.drawing) {
+            Button(previewFailed ? "原笔迹预览失败，重试" : "正在生成原笔迹预览…") {
+                Task { await renderRestoredPreview() }
+            }
+            .disabled(!previewFailed)
+            .frame(width: 180, height: 60)
         } else {
             Text(isRecognitionFailure ? "识别失败，笔迹已保留" : "未作答")
                 .font(.caption)
@@ -111,6 +124,13 @@ struct VocabularyTestQuestionResultRow: View {
                 .frame(width: 180, height: 60)
                 .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 8))
         }
+    }
+
+    @MainActor
+    private func renderRestoredPreview() async {
+        let image = await VocabularyHandwritingImageRenderer.render([question.drawing]).first ?? nil
+        restoredPreview = image
+        previewFailed = image == nil
     }
 
     private var resultLabel: String {

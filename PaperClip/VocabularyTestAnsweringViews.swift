@@ -143,7 +143,7 @@ extension VocabularyTestView {
     }
 
     func requestAdvanceQuestion() {
-        let drawing = answerCanvasSession.snapshot(fallback: currentDrawing)
+        let drawing = answerCanvasSession.snapshot(fallback: currentDrawing, reloadToken: currentDrawingReloadToken)
         currentDrawing = drawing
         guard !VocabularyAnswerAdvancePolicy.requiresConfirmation(
             hasInk: DrawingDataSupport.hasInk(drawing)
@@ -187,7 +187,7 @@ extension VocabularyTestView {
         guard batches.indices.contains(currentBatchIndex),
               let card = currentCard,
               let questionID = sessionQuestionID(for: card.id) else { return false }
-        let drawing = answerCanvasSession.snapshot(fallback: currentDrawing)
+        let drawing = answerCanvasSession.snapshot(fallback: currentDrawing, reloadToken: currentDrawingReloadToken)
         currentDrawing = drawing
         var batch = batches[currentBatchIndex]
         let drawingIndex = currentIndex
@@ -221,7 +221,8 @@ extension VocabularyTestView {
             replaceCurrentDrawing(with: PKDrawing())
             return
         }
-        replaceCurrentDrawing(with: batch.drawings[currentIndex])
+        let layout = batch.drawingLayouts.indices.contains(currentIndex) ? batch.drawingLayouts[currentIndex] : nil
+        replaceCurrentDrawing(with: batch.drawings[currentIndex], layout: layout)
     }
 
     func undoLastAnswerAdvance() {
@@ -232,7 +233,7 @@ extension VocabularyTestView {
             return
         }
 
-        let currentAnswer = answerCanvasSession.snapshot(fallback: currentDrawing)
+        let currentAnswer = answerCanvasSession.snapshot(fallback: currentDrawing, reloadToken: currentDrawingReloadToken)
         currentDrawing = currentAnswer
         guard target.canRestore(
             currentBatchIndex: currentBatchIndex,
@@ -266,7 +267,7 @@ extension VocabularyTestView {
             session.currentCanvasLayout = restored.layout
             sessionSnapshot = session
         }
-        replaceCurrentDrawing(with: restored.drawing)
+        replaceCurrentDrawing(with: restored.drawing, layout: restored.layout)
     }
 
     func dismissAnswerAdvanceUndo() {

@@ -106,7 +106,7 @@ extension VocabularyTestView {
             sessionSnapshot = updated
         }
 
-        let drawing = answerCanvasSession.snapshot(fallback: currentDrawing)
+        let drawing = answerCanvasSession.snapshot(fallback: currentDrawing, reloadToken: currentDrawingReloadToken)
         currentDrawing = drawing
         let batchSnapshots = batches.map { batch in
             VocabularyTestDraftBatchSnapshot(
@@ -230,7 +230,7 @@ extension VocabularyTestView {
                     activeDurationTracker.resume()
                 }
             }
-            replaceCurrentDrawing(with: activeDrawing)
+            replaceCurrentDrawing(with: activeDrawing, layout: session.currentCanvasLayout)
             let complete = completedQuestionIDs(in: batches).count >= session.questions.count
             isPreparingNextBatch = !complete && batches.last?.status == .graded
         } catch {
