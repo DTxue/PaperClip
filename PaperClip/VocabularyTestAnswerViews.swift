@@ -108,7 +108,7 @@ extension VocabularyTestView {
         )
 
         Group {
-            if batches.isEmpty {
+            if batches.isEmpty || isPreparingNextBatch {
                 setupView(snapshot)
             } else {
                 regularSessionView(snapshot)
@@ -141,16 +141,20 @@ extension VocabularyTestView {
             }
         }
         .confirmationDialog(
-            "结束本次测验？",
+            "暂停本场测验？",
             isPresented: $isConfirmingTestExit,
             titleVisibility: .visible
         ) {
-            Button("结束并批阅", role: .destructive) {
+            Button("保存进度并退出") {
+                saveTestDraft()
+                dismiss()
+            }
+            Button("批阅本批") {
                 finishTestEarly()
             }
-            Button("继续测验", role: .cancel) {}
+            Button("继续作答", role: .cancel) {}
         } message: {
-            Text("已作答内容将提交，所有未作答题目将按错误计入结果。")
+            Text("保存后可以从同一场次继续。批阅本批后，空题仍可在本场补写。")
         }
         .confirmationDialog(
             "当前题尚未作答",
@@ -178,10 +182,47 @@ extension VocabularyTestView {
         .appAlert($alert)
         .task(id: deck.id) {
             fetchSessionData()
+            restoreTestDraft()
+        }
+        .task(id: sessionSnapshot?.sessionID) {
+            guard sessionSnapshot != nil else { return }
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(15))
+                guard !Task.isCancelled else { return }
+                if scenePhase == .active, activeBatch?.status == .answering {
+                    saveTestDraft()
+                }
+            }
         }
         .onDisappear {
             dismissAnswerAdvanceUndo()
+            if !didRecordSession {
+                activeDurationTracker.pause()
+                if batches.indices.contains(currentBatchIndex), batches[currentBatchIndex].status == .grading {
+                    batches[currentBatchIndex].status = .failed
+                    batches[currentBatchIndex].errorMessage = "批阅已中断，请重试。"
+                }
+                saveTestDraft()
+            }
+            drawingAutoSaveAction.cancel()
             cancelGradingTasks()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            guard !didRecordSession else { return }
+            if phase == .active {
+                if activeBatch?.status == .answering { activeDurationTracker.resume() }
+            } else {
+                activeDurationTracker.pause()
+                let drawing = answerCanvasSession.snapshot(fallback: currentDrawing)
+                currentDrawing = drawing
+                saveTestDraft()
+            }
+        }
+        .onChange(of: currentDrawing.dataRepresentation()) { _, _ in
+            guard !didRecordSession, activeBatch?.status == .answering else { return }
+            drawingAutoSaveAction.schedule(after: .seconds(1)) {
+                saveTestDraft()
+            }
         }
     }
 

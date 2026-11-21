@@ -25,6 +25,11 @@ extension VocabularyTestView {
             totalQuestionCount: batches[currentBatchIndex].cards.count,
             blankAnswer: PKDrawing()
         )
+        let currentLayout = currentCanvasLayoutSnapshot()
+        let fallbackLayout = batches[currentBatchIndex].drawingLayouts.last ?? currentLayout
+        while batches[currentBatchIndex].drawingLayouts.count < batches[currentBatchIndex].drawings.count {
+            batches[currentBatchIndex].drawingLayouts.append(fallbackLayout)
+        }
         submitCurrentBatch()
     }
 
@@ -44,6 +49,7 @@ extension VocabularyTestView {
         )
         let currentDrawingData = DrawingDataSupport.data(from: submittedDrawing)
         batches[currentBatchIndex].drawings.append(submittedDrawing)
+        batches[currentBatchIndex].drawingLayouts.append(currentCanvasLayoutSnapshot())
         draftDrawingDataCache.set(
             currentDrawingData,
             for: VocabularyDraftDrawingKey(
@@ -54,6 +60,12 @@ extension VocabularyTestView {
         replaceCurrentDrawing(with: PKDrawing())
         if currentIndex + 1 < batches[currentBatchIndex].cards.count {
             currentIndex += 1
+            if var session = sessionSnapshot {
+                session.currentQuestionID = sessionQuestionID(for: currentCard?.id)
+                sessionSnapshot = session
+            }
+            saveTestDraft()
+            drawingAutoSaveAction.cancel()
             if let undoTarget {
                 presentAnswerAdvanceUndo(undoTarget)
             }
@@ -63,6 +75,18 @@ extension VocabularyTestView {
     }
 
     func submitCurrentBatch() {
+        drawingAutoSaveAction.cancel()
+        saveTestDraft()
         startBatchGrading(batchIndex: currentBatchIndex)
+    }
+
+    private func sessionQuestionID(for cardID: UUID?) -> UUID? {
+        guard let cardID else { return nil }
+        return sessionSnapshot?.questions.first(where: { $0.cardID == cardID })?.id
+    }
+
+    private func currentCanvasLayoutSnapshot() -> VocabularyTestCanvasLayout {
+        let size = answerCanvasSession.canvasSize
+        return VocabularyTestCanvasLayout(width: Double(size.width), height: Double(size.height))
     }
 }

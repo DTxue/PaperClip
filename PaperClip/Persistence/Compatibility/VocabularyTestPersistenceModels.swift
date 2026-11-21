@@ -8,6 +8,7 @@ struct VocabularyTestDraftBatchSnapshot: Codable {
     var drawingsData: [Data]
     var status: String
     var gradingAttempts: Int
+    var drawingLayouts: [VocabularyTestCanvasLayout]? = nil
     var result: VocabularyGradingResult?
     var errorMessage: String?
 }
@@ -20,6 +21,27 @@ struct VocabularyTestDraftSavePayload {
     let didFinishAnswering: Bool
     let startedAt: Date
     let batches: [VocabularyTestDraftBatchSnapshot]
+    let sessionSnapshot: VocabularyTestSessionSnapshot?
+
+    init(
+        batchSize: Int,
+        currentBatchIndex: Int,
+        currentQuestionIndex: Int,
+        currentDrawingData: Data,
+        didFinishAnswering: Bool,
+        startedAt: Date,
+        batches: [VocabularyTestDraftBatchSnapshot],
+        sessionSnapshot: VocabularyTestSessionSnapshot? = nil
+    ) {
+        self.batchSize = batchSize
+        self.currentBatchIndex = currentBatchIndex
+        self.currentQuestionIndex = currentQuestionIndex
+        self.currentDrawingData = currentDrawingData
+        self.didFinishAnswering = didFinishAnswering
+        self.startedAt = startedAt
+        self.batches = batches
+        self.sessionSnapshot = sessionSnapshot
+    }
 }
 
 // Dormant draft records remain in V1–V5 for existing stores and explicit deck deletion.
@@ -60,15 +82,22 @@ final class VocabularyTestDraft {
         self.didFinishAnswering = payload.didFinishAnswering
         self.startedAt = payload.startedAt
         self.updatedAt = updatedAt
-        self.batchesJSON = VocabularyJSONStorage.encode(payload.batches)
+        if let sessionSnapshot = payload.sessionSnapshot {
+            self.batchesJSON = VocabularyTestSessionDraftCodec.encode(
+                session: sessionSnapshot,
+                batches: payload.batches
+            )
+        } else {
+            self.batchesJSON = VocabularyJSONStorage.encode(payload.batches)
+        }
     }
 
     var batches: [VocabularyTestDraftBatchSnapshot] {
-        VocabularyJSONStorage.decode(
-            [VocabularyTestDraftBatchSnapshot].self,
-            from: batchesJSON,
-            fallback: []
-        )
+        VocabularyTestSessionDraftCodec.decodeBatches(from: batchesJSON)
+    }
+
+    var sessionSnapshot: VocabularyTestSessionSnapshot? {
+        VocabularyTestSessionDraftCodec.decodeSession(from: batchesJSON)
     }
 
 }

@@ -6,6 +6,8 @@ struct VocabularyTestAnsweringContentView: View {
     let usesChineseCharacterByCharacterRecognition: Bool
     let activeBatch: VocabularyTestBatch?
     let currentIndex: Int
+    let completedQuestionCount: Int
+    let totalQuestionCount: Int
     let currentCard: VocabularyCard?
     @Binding var currentDrawing: PKDrawing
     let answerCanvasSession: VocabularyAnswerCanvasSession
@@ -15,6 +17,9 @@ struct VocabularyTestAnsweringContentView: View {
         VStack(spacing: 20) {
             if let batch = activeBatch {
                 VocabularyProgressHeader(index: currentIndex, total: batch.cards.count)
+                Text("全场已完成 \(completedQuestionCount) / \(totalQuestionCount) 题")
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(.secondary)
             }
 
             if let card = currentCard {

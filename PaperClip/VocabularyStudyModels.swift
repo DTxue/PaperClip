@@ -52,6 +52,7 @@ final class VocabularyStudySession {
     }
 
     convenience init(
+        id: UUID = UUID(),
         deckID: UUID,
         kind: String,
         startedAt: Date,
@@ -61,6 +62,7 @@ final class VocabularyStudySession {
     ) {
         let metrics = VocabularyStudySessionMetrics(correctness: items.map(\.isCorrect))
         self.init(
+            id: id,
             deckID: deckID,
             kind: kind,
             startedAt: startedAt,

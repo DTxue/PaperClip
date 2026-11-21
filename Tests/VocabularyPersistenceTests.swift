@@ -214,6 +214,23 @@ struct VocabularyPersistenceTests {
             startedAt: .now,
             items: []
         )
+        let questionSnapshot = VocabularyTestQuestionSnapshot(
+            cardID: card.id,
+            questionNumber: 1,
+            term: card.term,
+            definition: card.definition,
+            englishDefinition: card.englishDefinition,
+            alternativeAnswersText: card.alternativeAnswersText
+        )
+        let sessionSnapshot = VocabularyTestSessionSnapshot(
+            sessionID: UUID(uuidString: "40000000-0000-0000-0000-000000000001")!,
+            deckID: deck.id,
+            testKind: .spelling,
+            questions: [questionSnapshot],
+            selectedBatchPercent: .thirty,
+            currentBatchID: 1,
+            currentQuestionID: questionSnapshot.id
+        )
         let draft = VocabularyTestDraft(
             deckID: deck.id,
             mode: "regular",
@@ -232,15 +249,19 @@ struct VocabularyPersistenceTests {
                         drawingsData: [Data([1, 2, 3])],
                         status: "pending",
                         gradingAttempts: 2,
+                        drawingLayouts: [VocabularyTestCanvasLayout(width: 800, height: 600)],
                         result: nil,
                         errorMessage: "retry"
                     )
-                ]
+                ],
+                sessionSnapshot: sessionSnapshot
             )
         )
+        expect(draft.sessionSnapshot == sessionSnapshot)
         expect(draft.batches.count == 1)
         expect(draft.batches.first?.cardIDs == [card.id])
         expect(draft.batches.first?.drawingsData == [Data([1, 2, 3])])
+        expect(draft.batches.first?.drawingLayouts == [VocabularyTestCanvasLayout(width: 800, height: 600)])
         expect(draft.batches.first?.errorMessage == "retry")
         draft.batchesJSON = "not-json"
         expect(draft.batches.isEmpty)

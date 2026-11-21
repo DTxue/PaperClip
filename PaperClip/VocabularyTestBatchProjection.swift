@@ -26,7 +26,9 @@ enum VocabularyTestBatchProjection {
         for localIndex in batch.cards.indices {
             questions.append(
                 VocabularyGradedQuestion(
-                    globalIndex: batch.startIndex + localIndex,
+                    globalIndex: batch.questionNumbers.indices.contains(localIndex)
+                        ? batch.questionNumbers[localIndex] - 1
+                        : batch.startIndex + localIndex,
                     card: batch.cards[localIndex],
                     drawing: batch.drawings.indices.contains(localIndex) ? batch.drawings[localIndex] : PKDrawing(),
                     image: batch.renderedImages.indices.contains(localIndex) ? batch.renderedImages[localIndex] : nil,

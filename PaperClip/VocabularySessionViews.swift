@@ -7,6 +7,8 @@ struct VocabularyTestView: View {
     let handwritingTestKind: VocabularyHandwritingTestKind
 
     @Environment(\.modelContext) var modelContext
+    @Environment(\.dismiss) var dismiss
+    @Environment(\.scenePhase) var scenePhase
     @AppStorage var usesChineseCharacterByCharacterRecognition: Bool
     @AppStorage var usesLocalChineseRecognition: Bool
 
@@ -19,6 +21,10 @@ struct VocabularyTestView: View {
     @State var orderedStartQuestionText = "1"
     @State var orderedQuestionCountText = "1"
     @State var activeTestSelectionDescription: String?
+    @State var sessionSnapshot: VocabularyTestSessionSnapshot?
+    @State var selectedBatchPercent: VocabularyTestBatchPercent?
+    @State var isPreparingNextBatch = false
+    @State var activeDurationTracker = VocabularyTestActiveDurationTracker()
     @State var sessionMode: VocabularyTestMode?
     @State var questionCount = 5
     @State var batches: [VocabularyTestBatch] = []
@@ -34,6 +40,7 @@ struct VocabularyTestView: View {
     @State var gradingTaskStore = VocabularyTestGradingTaskStore()
     @State var answerAdvanceUndoTarget: VocabularyAnswerAdvanceUndoTarget?
     @State var answerAdvanceUndoDismissAction = DebouncedAction()
+    @State var drawingAutoSaveAction = DebouncedAction()
     @State var isConfirmingEmptyAnswer = false
     @State var isConfirmingTestExit = false
     @State var alert: AppAlert?

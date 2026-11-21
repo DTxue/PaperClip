@@ -17,7 +17,8 @@ struct VocabularyBatchGradingRequest {
     let isChinese: Bool
     let usesChineseCharacterByCharacterRecognition: Bool
     let usesLocalChineseRecognition: Bool
-    let canvasSize: CGSize
+    let matchPolicy: VocabularyAnswerMatchPolicy
+    let canvasSizes: [CGSize]
     let cards: [VocabularyHandwritingGradingCard]
     let drawings: [PKDrawing]
 }
@@ -57,7 +58,7 @@ enum VocabularyBatchGradingRunner {
                         if request.usesChineseCharacterByCharacterRecognition {
                             recognitionResult = try await VocabularyChineseHandwritingRecognizer.recognizeGrid(
                                 drawings: request.drawings,
-                                canvasSize: request.canvasSize,
+                                canvasSizes: request.canvasSizes,
                                 engine: request.usesLocalChineseRecognition ? .localVision : .ai
                             )
                         } else if request.usesLocalChineseRecognition {
@@ -85,9 +86,7 @@ enum VocabularyBatchGradingRunner {
                             )
                         },
                         hasVisibleAnswers: hasVisibleAnswers,
-                        matchPolicy: request.kind == .englishDefinition
-                            ? .englishDefinition
-                            : request.isChinese ? .chineseDictation : .spelling
+                        matchPolicy: request.matchPolicy
                     )
                 } else {
                     result = VocabularyGradingPolicy.validated(
@@ -99,9 +98,7 @@ enum VocabularyBatchGradingRunner {
                             )
                         },
                         hasVisibleAnswers: hasVisibleAnswers,
-                        matchPolicy: request.kind == .englishDefinition
-                            ? .englishDefinition
-                            : request.isChinese ? .chineseDictation : .spelling
+                        matchPolicy: request.matchPolicy
                     )
                 }
                 await MainActor.run {
@@ -166,10 +163,11 @@ private enum VocabularyChineseHandwritingRecognizer {
 
     static func recognizeGrid(
         drawings: [PKDrawing],
-        canvasSize: CGSize,
+        canvasSizes: [CGSize],
         engine: Engine
     ) async throws -> VocabularyGradingResult {
-        guard canvasSize.width > 0, canvasSize.height > 0 else {
+        guard canvasSizes.count == drawings.count,
+              canvasSizes.allSatisfy({ $0.width > 0 && $0.height > 0 }) else {
             throw NSError(
                 domain: "VocabularyChineseGridRecognition",
                 code: 1,
@@ -178,12 +176,13 @@ private enum VocabularyChineseHandwritingRecognizer {
         }
 
         let cellSide = VocabularyChineseGridLayout.cellSide
-        let columns = Int(ceil(canvasSize.width / cellSide))
-        let rows = Int(ceil(canvasSize.height / cellSide))
         var items: [VocabularyGradingItem] = []
         items.reserveCapacity(drawings.count)
 
         for (drawingIndex, drawing) in drawings.enumerated() {
+            let canvasSize = canvasSizes[drawingIndex]
+            let columns = Int(ceil(canvasSize.width / cellSide))
+            let rows = Int(ceil(canvasSize.height / cellSide))
             var occupiedCells = Set<Int>()
             for stroke in drawing.strokes {
                 let bounds = stroke.renderBounds

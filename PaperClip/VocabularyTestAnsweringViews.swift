@@ -4,7 +4,7 @@ import PencilKit
 extension VocabularyTestView {
     @ViewBuilder
     func regularSessionView(_ snapshot: VocabularyTestViewSnapshot) -> some View {
-        if let batch = batches.first {
+        if let batch = activeBatch {
             switch batch.status {
             case .grading:
                 VocabularyTestGradingView(
@@ -13,15 +13,33 @@ extension VocabularyTestView {
                         : handwritingTestKind.gradingMessage
                 )
             case .graded:
+                let sessionIsComplete = snapshot.totalQuestionCount > 0
+                    && snapshot.completedQuestionCount == snapshot.totalQuestionCount
+                let questions = sessionIsComplete
+                    ? finalGradedQuestions()
+                    : VocabularyTestBatchProjection.makeGradedQuestions(from: batch)
                 VocabularyTestResultsView(
-                    title: sessionMode == .debug ? "调试完成" : handwritingTestKind.completionTitle,
+                    title: didRecordSession ? handwritingTestKind.completionTitle
+                        : sessionIsComplete ? "成绩待保存" : "本批批阅结果",
                     handwritingTestKind: handwritingTestKind,
-                    questions: snapshot.gradedQuestions,
-                    enlargedImage: $enlargedImage
+                    questions: questions,
+                    enlargedImage: $enlargedImage,
+                    onContinue: {
+                        if didRecordSession {
+                            startNewTestSession()
+                        } else if sessionIsComplete {
+                            commitToScheduler(kind: handwritingTestKind.sessionKind)
+                        } else {
+                            selectedBatchPercent = nil
+                            isPreparingNextBatch = true
+                        }
+                    },
+                    continueTitle: didRecordSession ? "开始新测验"
+                        : sessionIsComplete ? "重试保存" : "继续下一批"
                 )
             case .failed:
                 VocabularyTestErrorView(message: batch.errorMessage ?? "请稍后重试。") {
-                    startBatchGrading(batchIndex: 0)
+                    startBatchGrading(batchIndex: currentBatchIndex)
                 }
             case .answering:
                 answeringView()
@@ -31,12 +49,29 @@ extension VocabularyTestView {
         }
     }
 
+    func finalGradedQuestions() -> [VocabularyGradedQuestion] {
+        var latestByCardID: [UUID: VocabularyGradedQuestion] = [:]
+        for batch in batches where batch.status == .graded {
+            for question in VocabularyTestBatchProjection.makeGradedQuestions(from: batch) {
+                guard let item = question.item else { continue }
+                let unresolvedComment = ["未作答", "未识别到答案", "批改结果缺失", "标准答案缺失"]
+                    .contains(item.comment)
+                guard item.isCorrect || (!unresolvedComment && !item.recognizedText.isEmpty) else { continue }
+                latestByCardID[question.card.id] = question
+            }
+        }
+        return latestByCardID.values.sorted { $0.globalIndex < $1.globalIndex }
+    }
+
     func answeringView() -> some View {
         VocabularyTestAnsweringContentView(
             handwritingTestKind: handwritingTestKind,
-            usesChineseCharacterByCharacterRecognition: usesChineseCharacterByCharacterRecognition,
+            usesChineseCharacterByCharacterRecognition: sessionSnapshot?.usesChineseCharacterByCharacterRecognition
+                ?? usesChineseCharacterByCharacterRecognition,
             activeBatch: activeBatch,
             currentIndex: currentIndex,
+            completedQuestionCount: completedQuestionIDs(in: batches).count,
+            totalQuestionCount: sessionSnapshot?.questions.count ?? 0,
             currentCard: currentCard,
             currentDrawing: $currentDrawing,
             answerCanvasSession: answerCanvasSession,

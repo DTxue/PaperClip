@@ -2,124 +2,148 @@ import Foundation
 import PencilKit
 
 extension VocabularyTestView {
+    func startNewTestSession() {
+        sessionSnapshot = nil
+        selectedBatchPercent = nil
+        isPreparingNextBatch = false
+        batches = []
+        currentBatchIndex = 0
+        currentIndex = 0
+        sessionMode = nil
+        didRecordSession = false
+        questionCount = 5
+        startedAt = .now
+        activeDurationTracker.reset()
+        draftDrawingDataCache.removeAll()
+        replaceCurrentDrawing(with: PKDrawing())
+    }
+
     func startTest() {
         dismissAnswerAdvanceUndo()
         isConfirmingEmptyAnswer = false
-        fetchSessionData()
-
-        let selectionStrategy: VocabularyTestQuestionSelectionStrategy
-        if handwritingTestKind == .englishDefinition {
-            guard VocabularyEnglishDefinitionQuestionCount.canStart(
-                availableQuestionCount: allCards.count
-            ) else {
-                if alert == nil {
-                    alert = AppAlert(
-                        title: "无法开始英文释义手写",
-                        message: "至少需要 5 个已保存英文释义的词语。"
-                    )
-                }
-                return
-            }
-
-            switch englishDefinitionTestMode {
-            case .custom:
-                let availableCardIDs = Set(allCards.map(\.id))
-                let selectedCardIDs = selectedEnglishDefinitionCardIDs.intersection(availableCardIDs)
-                guard VocabularyEnglishDefinitionQuestionCount.canStart(
-                    availableQuestionCount: selectedCardIDs.count
-                ) else {
-                    alert = AppAlert(
-                        title: "请选择更多词语",
-                        message: "自定义选择至少需要 5 个词语。"
-                    )
-                    return
-                }
-                selectionStrategy = .custom(cardIDs: selectedCardIDs)
-            case .random:
-                selectionStrategy = .random
-            }
-        } else {
-            guard selectedMode.canStart(cardCount: allCards.count) else {
-                if alert == nil {
-                    if selectedMode == .debug {
-                        alert = AppAlert(
-                            title: "无法开始调试",
-                            message: "调试模式需要至少 5 个\(deck.kind.itemName)。"
-                        )
-                    } else {
-                        alert = AppAlert(
-                            title: "无法开始测验",
-                            message: "\(deck.kind.collectionName)中没有可用\(deck.kind.itemName)。"
-                        )
-                    }
-                }
-                return
-            }
-            if selectedMode == .debug {
-                selectionStrategy = .prioritized
-            } else {
-                switch selectedQuestionSelectionMode {
-                case .ordered:
-                    guard let range = VocabularyTestQuestionRange.validated(
-                        startQuestion: Int(orderedStartQuestionText) ?? 0,
-                        questionCount: Int(orderedQuestionCountText) ?? 0,
-                        maximumQuestionCount: allCards.count
-                    ) else {
-                        alert = AppAlert(
-                            title: "选题范围无效",
-                            message: "当前 \(deck.kind.collectionName)共有 \(allCards.count) 题，请输入有效的起始题号和测验题数。"
-                        )
-                        return
-                    }
-                    selectionStrategy = .orderedRange(
-                        startQuestion: range.lowerBound,
-                        endQuestion: range.upperBound
-                    )
-                case .random:
-                    selectionStrategy = .randomStandard
-                }
-            }
+        if sessionSnapshot == nil {
+            fetchSessionData()
+        }
+        let eligibleQuestionCount = sessionSnapshot?.questions.count ?? allCards.count
+        guard eligibleQuestionCount > 0 else {
+            alert = AppAlert(
+                title: "无法开始测验",
+                message: handwritingTestKind == .englishDefinition
+                    ? "当前词集中没有已保存英文释义的词卡。"
+                    : "\(deck.kind.collectionName)中没有可用\(deck.kind.itemName)。"
+            )
+            return
+        }
+        guard let selectedBatchPercent else {
+            alert = AppAlert(title: "请选择本批题量", message: "请选择 10%、30%、50%、70% 或 100%。")
+            return
         }
 
-        restartGradingSession()
-        let recentLogs = selectionStrategy.usesReviewPriority
-            ? fetchRecentReviewLogs(
-                limit: VocabularyTestQuestionSelector.recentReviewLogLimit(cardCount: allCards.count)
+        if sessionSnapshot == nil {
+            restartGradingSession()
+            let orderedCards = allCards.shuffled()
+            let questions = orderedCards.enumerated().map { index, card in
+                VocabularyTestQuestionSnapshot(
+                    cardID: card.id,
+                    questionNumber: index + 1,
+                    term: card.term,
+                    definition: card.definition,
+                    englishDefinition: card.englishDefinition,
+                    alternativeAnswersText: card.alternativeAnswersText
+                )
+            }
+            sessionSnapshot = VocabularyTestSessionSnapshot(
+                deckID: deck.id,
+                deckKind: deck.kind.rawValue,
+                testKind: handwritingTestKind,
+                matchPolicy: handwritingTestKind == .englishDefinition
+                    ? .englishDefinition
+                    : deck.kind == .dictationChinese ? .chineseDictation : .spelling,
+                usesChineseCharacterByCharacterRecognition: usesChineseCharacterByCharacterRecognition,
+                usesLocalChineseRecognition: usesLocalChineseRecognition,
+                questions: questions,
+                selectedBatchPercent: selectedBatchPercent
             )
-            : []
-        let plan = VocabularyTestSessionPlanner.makePlan(
-            deck: deck,
-            deckCards: allCards,
-            states: states,
-            recentLogs: recentLogs,
-            mode: selectedMode,
-            requestedQuestionCount: questionCount,
-            selectionStrategy: selectionStrategy
+            activeDurationTracker.reset()
+            startedAt = sessionSnapshot?.startedAt ?? .now
+            batches = []
+            didRecordSession = false
+            draftDrawingDataCache.removeAll()
+        }
+
+        guard var session = sessionSnapshot,
+              session.deckID == deck.id,
+              session.testKind == handwritingTestKind else {
+            alert = AppAlert(title: "无法恢复测验", message: "保存的测验与当前词集或题型不匹配。")
+            return
+        }
+
+        let completedCardIDs = completedQuestionIDs(in: batches)
+        let completedIDs = Set(session.questions.compactMap {
+            completedCardIDs.contains($0.cardID) ? $0.id : nil
+        })
+        let selection = VocabularyTestBatchSelection.make(
+            frozenQuestionIDs: session.questions.map(\.id),
+            completedQuestionIDs: completedIDs,
+            percent: selectedBatchPercent
         )
-        questionCount = plan.questionCount
-        batches = plan.batches
-        activeTestSelectionDescription = testSelectionDescription(for: selectionStrategy)
-        draftDrawingDataCache.removeAll()
-        sessionMode = plan.mode
-        currentBatchIndex = 0
+        guard !selection.questionIDs.isEmpty else {
+            alert = AppAlert(title: "本场已经完成", message: "所有题目都已获得有效判定。")
+            return
+        }
+
+        let questionByID = Dictionary(uniqueKeysWithValues: session.questions.map { ($0.id, $0) })
+        let selectedQuestions = selection.questionIDs.compactMap { questionByID[$0] }
+        let cards = selectedQuestions.map { question in
+            VocabularyCard(
+                id: question.cardID,
+                deckID: session.deckID,
+                term: question.term,
+                definition: question.definition,
+                englishDefinition: question.englishDefinition,
+                alternativeAnswersText: question.alternativeAnswersText
+            )
+        }
+        let batchID = (batches.map(\.id).max() ?? -1) + 1
+        batches.append(
+            VocabularyTestBatch(
+                id: batchID,
+                startIndex: (selectedQuestions.first?.questionNumber ?? 1) - 1,
+                cards: cards,
+                questionNumbers: selectedQuestions.map(\.questionNumber)
+            )
+        )
+        currentBatchIndex = batches.count - 1
         currentIndex = 0
+        questionCount = cards.count
+        session.selectedBatchPercent = selectedBatchPercent
+        session.currentBatchID = batchID
+        session.currentQuestionID = selectedQuestions.first?.id
+        session.lastActivityCheckpointAt = .now
+        sessionSnapshot = session
+        sessionMode = .regular
+        isPreparingNextBatch = false
+        activeTestSelectionDescription = nil
+        activeDurationTracker.resume()
         replaceCurrentDrawing(with: PKDrawing())
-        startedAt = .now
-        didRecordSession = false
+        saveTestDraft()
     }
 
-    private func testSelectionDescription(
-        for strategy: VocabularyTestQuestionSelectionStrategy
-    ) -> String? {
-        guard handwritingTestKind == .spelling, selectedMode != .debug else { return nil }
-        switch strategy {
-        case .randomStandard:
-            return "随机"
-        case let .orderedRange(startQuestion, endQuestion):
-            return "按顺序 · 第 \(startQuestion)–\(endQuestion) 题"
-        default:
-            return nil
+    func completedQuestionIDs(in batches: [VocabularyTestBatch]) -> Set<UUID> {
+        var ids = Set<UUID>()
+        for batch in batches {
+            for (index, card) in batch.cards.enumerated() {
+                guard let item = batch.result?.items.first(where: { $0.index == index + 1 }) else { continue }
+                if item.isCorrect || (!item.recognizedText.isEmpty
+                    && item.comment != "未作答"
+                    && item.comment != "未识别到答案"
+                    && item.comment != "批改结果缺失"
+                    && item.comment != "标准答案缺失") {
+                    ids.insert(card.id)
+                }
+            }
         }
+        return ids
     }
 
     func fetchSessionData() {
@@ -138,20 +162,6 @@ extension VocabularyTestView {
             allCards = []
             states = []
             alert = AppAlert(title: "无法读取测验题库", error: error)
-        }
-    }
-
-    func fetchRecentReviewLogs(limit: Int) -> [VocabularyReviewLog] {
-        do {
-            return try modelContext.fetchVocabularyReviewLogs(
-                deckID: deck.id,
-                direction: handwritingTestKind.reviewDirection,
-                limit: limit,
-                propertiesToFetch: VocabularyReviewLog.testSelectionPropertiesToFetch
-            )
-        } catch {
-            alert = AppAlert(title: "无法读取复习记录", error: error)
-            return []
         }
     }
 

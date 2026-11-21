@@ -5,6 +5,8 @@ struct VocabularyTestResultsView: View {
     let handwritingTestKind: VocabularyHandwritingTestKind
     let questions: [VocabularyGradedQuestion]
     @Binding var enlargedImage: IdentifiableImage?
+    var onContinue: (() -> Void)? = nil
+    var continueTitle = "继续下一批"
 
     private var score: Int {
         questions.filter { $0.item?.isCorrect == true }.count
@@ -22,6 +24,13 @@ struct VocabularyTestResultsView: View {
                         enlargedImage: $enlargedImage
                     )
                     Divider()
+                }
+                if let onContinue {
+                    Button(continueTitle, systemImage: continueTitle == "重试保存" ? "arrow.clockwise" : "arrow.right.circle.fill", action: onContinue)
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
+                        .frame(maxWidth: .infinity)
+                        .padding()
                 }
             }
         }

@@ -5,8 +5,9 @@ enum VocabularyStudySessionDraftTests {
     static func main() {
         testEmptyDraftIsNotRecordable()
         testMakesSessionFromItems()
+        testExplicitActivityDurationOverridesWallClock()
         testSelectionDescriptionRoundTripsAndKeepsLegacyItems()
-        print("VocabularyStudySessionDraftTests: 3 passed")
+        print("VocabularyStudySessionDraftTests: 4 passed")
     }
 
     private static func testEmptyDraftIsNotRecordable() {
@@ -76,6 +77,27 @@ enum VocabularyStudySessionDraftTests {
         expect(session.items.count == 1)
         expect(session.items.first?.id == item.id)
         expect(session.testSelectionDescription == nil)
+    }
+
+    private static func testExplicitActivityDurationOverridesWallClock() {
+        let sessionID = UUID(uuidString: "50000000-0000-0000-0000-000000000001")!
+        let draft = VocabularyStudySessionDraft(
+            id: sessionID,
+            deckID: UUID(),
+            kind: "测验",
+            startedAt: Date(timeIntervalSince1970: 100),
+            endedAt: Date(timeIntervalSince1970: 1_000),
+            items: [VocabularyStudySessionItem(
+                cardID: UUID(),
+                prompt: "提示",
+                expectedAnswer: "答案",
+                isCorrect: true
+            )],
+            duration: 12.5
+        )
+        let session = draft.makeSession()
+        expect(session?.id == sessionID)
+        expect(session?.duration == 12.5)
     }
 
     private static func expect(

@@ -1,6 +1,6 @@
 import Foundation
 
-enum VocabularyHandwritingTestKind: String, CaseIterable, Identifiable, Sendable {
+enum VocabularyHandwritingTestKind: String, CaseIterable, Codable, Hashable, Identifiable, Sendable {
     case spelling
     case englishDefinition
 

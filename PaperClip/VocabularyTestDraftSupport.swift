@@ -12,6 +12,8 @@ struct VocabularyTestBatch: Identifiable {
     let id: Int
     let startIndex: Int
     var cards: [VocabularyCard]
+    var questionNumbers: [Int] = []
+    var drawingLayouts: [VocabularyTestCanvasLayout] = []
     var drawings: [PKDrawing] = []
     var renderedImages: [UIImage?] = []
     var status: VocabularyTestBatchStatus = .answering
@@ -34,6 +36,8 @@ struct VocabularyTestViewSnapshot {
     let deckCards: [VocabularyCard]
     let gradedQuestions: [VocabularyGradedQuestion]
     let maximumQuestionCount: Int
+    let totalQuestionCount: Int
+    let completedQuestionCount: Int
 
     init(
         deckCards: [VocabularyCard],
@@ -43,5 +47,18 @@ struct VocabularyTestViewSnapshot {
 
         gradedQuestions = VocabularyTestBatchProjection.gradedQuestions(from: batches)
         maximumQuestionCount = VocabularyTestQuestionCount.clamped(deckCards.count)
+        totalQuestionCount = deckCards.count
+        completedQuestionCount = batches.reduce(into: Set<UUID>()) { completed, batch in
+            for (index, card) in batch.cards.enumerated() {
+                guard let result = batch.result?.items.first(where: { $0.index == index + 1 }),
+                      result.comment != "未作答",
+                      result.comment != "未识别到答案",
+                      result.comment != "批改结果缺失",
+                      result.comment != "标准答案缺失",
+                      result.isCorrect || !result.recognizedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                else { continue }
+                completed.insert(card.id)
+            }
+        }.count
     }
 }

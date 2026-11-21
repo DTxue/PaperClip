@@ -124,8 +124,12 @@ run_swift_test PaperClipSchemaMigrationTests \
     PaperClip/VocabularyModels.swift \
     PaperClip/VocabularyMemoryModels.swift \
     PaperClip/VocabularyReviewModels.swift \
+    PaperClip/VocabularyTestQuestionCount.swift \
+    PaperClip/VocabularyAnswerMatchPolicy.swift \
     PaperClip/VocabularyStudyModels.swift \
     PaperClip/Persistence/Compatibility/VocabularyTestPersistenceModels.swift \
+    PaperClip/VocabularyTestSessionContract.swift \
+    PaperClip/VocabularyTestSessionDraftCodec.swift \
     PaperClip/VocabularyHandwritingAttempt.swift \
     PaperClip/VocabularyImportModels.swift \
     PaperClip/VocabularyDistractorCache.swift \
@@ -297,6 +301,7 @@ run_swift_test VocabularyGradingPolicyTests \
     PaperClip/AIResponseJSONSanitizer.swift \
     PaperClip/AIDecodingSupport.swift \
     PaperClip/AIVocabularyModels.swift \
+    PaperClip/VocabularyAnswerMatchPolicy.swift \
     PaperClip/VocabularyGradingPolicy.swift \
     Tests/VocabularyGradingPolicyTests.swift
 
@@ -375,6 +380,13 @@ run_swift_test VocabularyTestMasteryTests \
     PaperClip/VocabularyTestMastery.swift \
     Tests/VocabularyTestMasteryTests.swift
 
+run_swift_test VocabularyTestSessionContractTests \
+    PaperClip/VocabularyCoreEnums.swift \
+    PaperClip/VocabularyTestQuestionCount.swift \
+    PaperClip/VocabularyAnswerMatchPolicy.swift \
+    PaperClip/VocabularyTestSessionContract.swift \
+    Tests/VocabularyTestSessionContractTests.swift
+
 run_swift_test VocabularyPersistenceTests \
     PaperClip/AIResponseJSONValueExtractor.swift \
     PaperClip/AIResponseJSONSanitizer.swift \
@@ -384,6 +396,7 @@ run_swift_test VocabularyPersistenceTests \
     PaperClip/VocabularyModels.swift \
     PaperClip/VocabularyCardDerivedProperties.swift \
     PaperClip/VocabularyCoreEnums.swift \
+    PaperClip/VocabularyTestQuestionCount.swift \
     PaperClip/VocabularyMemoryModels.swift \
     PaperClip/VocabularyReviewRating.swift \
     PaperClip/VocabularyReviewModels.swift \
@@ -403,6 +416,9 @@ run_swift_test VocabularyPersistenceTests \
     PaperClip/VocabularyStudyModels.swift \
     PaperClip/VocabularyStudySessionDraft.swift \
     PaperClip/Persistence/Compatibility/VocabularyTestPersistenceModels.swift \
+    PaperClip/VocabularyAnswerMatchPolicy.swift \
+    PaperClip/VocabularyTestSessionContract.swift \
+    PaperClip/VocabularyTestSessionDraftCodec.swift \
     PaperClip/VocabularyHandwritingAttempt.swift \
     PaperClip/VocabularyDistractorCache.swift \
     PaperClip/VocabularyImportModels.swift \

@@ -26,21 +26,25 @@ enum VocabularyStudySessionItemFactory {
 
     static func makeHandwritingTestAnswer(
         card: VocabularyCard,
+        id: UUID = UUID(),
         prompt: String? = nil,
         expectedAnswer: String? = nil,
         isCorrect: Bool,
         recognizedText: String,
         comment: String,
-        judgement: VocabularyTestJudgement? = nil
+        judgement: VocabularyTestJudgement? = nil,
+        handwritingAttemptID: UUID? = nil
     ) -> VocabularyStudySessionItem {
         VocabularyStudySessionItem(
+            id: id,
             cardID: card.id,
             prompt: prompt ?? card.definition,
             expectedAnswer: expectedAnswer ?? card.term,
             isCorrect: isCorrect,
             recognizedText: recognizedText,
             comment: comment,
-            judgement: judgement
+            judgement: judgement,
+            handwritingAttemptID: handwritingAttemptID
         )
     }
 }
