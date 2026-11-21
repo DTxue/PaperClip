@@ -8,6 +8,18 @@ struct VocabularyTestAIReportContractTests {
         let roundTrip = try JSONDecoder().decode(VocabularyTestAIReportResponse.self, from: JSONEncoder().encode(mockResponse))
         expect(roundTrip == mockResponse)
         try VocabularyTestAIReportValidator.validate(roundTrip, for: request)
+        let emptyEvidenceRequest = VocabularyTestAIReportRequest(
+            deckID: request.deckID, testKind: request.testKind, promptVersion: request.promptVersion,
+            resultVersion: request.resultVersion, sessions: request.sessions,
+            comparableQuestionCount: 0, evidence: []
+        )
+        let emptyEvidenceResponse = VocabularyTestAIReportResponse(
+            schemaVersion: 1, promptVersion: request.promptVersion,
+            sections: VocabularyTestAIReportResponse.Kind.allCases.map {
+                .init(kind: $0, summary: "目前没有可引用的逐题证据。", claims: [])
+            }
+        )
+        try VocabularyTestAIReportValidator.validate(emptyEvidenceResponse, for: emptyEvidenceRequest)
         try expectError(.unknownEvidenceReference) {
             try VocabularyTestAIReportValidator.validate(makeResponse(evidenceID: "missing"), for: request)
         }
@@ -28,15 +40,16 @@ struct VocabularyTestAIReportContractTests {
         _ = try await VocabularyTestAIReportClient(transport: retryTransport).evaluate(request, maxAttempts: 2)
         let retryCount = await retryTransport.callCount
         expect(retryCount == 2)
-        print("VocabularyTestAIReportContractTests: 5 passed")
+        print("VocabularyTestAIReportContractTests: 6 passed")
     }
 
     private static func makeRequest() -> VocabularyTestAIReportRequest {
         VocabularyTestAIReportRequest(
             deckID: UUID(uuidString: "00000000-0000-0000-0000-000000000001")!,
-            testKind: .spelling, promptVersion: "reviewer-owned-v1", resultVersion: 1,
+            testKind: .spelling, promptVersion: DictationAIPromptCatalog.completedReportVersion, resultVersion: 1,
             sessions: [.init(id: UUID(uuidString: "00000000-0000-0000-0000-000000000002")!, completedAt: .now,
-                             questionCount: 1, correctCount: 0, incorrectCount: 1, durationSeconds: 42, batchCount: 1)],
+                             questionCount: 1, correctCount: 0, incorrectCount: 1, durationSeconds: 42, batchCount: 1,
+                             resultVersion: 4)],
             comparableQuestionCount: 1,
             evidence: [.init(id: "e1", category: .localErrorPattern,
                              sessionID: UUID(uuidString: "00000000-0000-0000-0000-000000000002")!,
@@ -46,7 +59,7 @@ struct VocabularyTestAIReportContractTests {
     }
 
     private static func makeResponse(evidenceID: String) -> VocabularyTestAIReportResponse {
-        .init(schemaVersion: 1, promptVersion: "reviewer-owned-v1", sections: VocabularyTestAIReportResponse.Kind.allCases.map {
+        .init(schemaVersion: 1, promptVersion: DictationAIPromptCatalog.completedReportVersion, sections: VocabularyTestAIReportResponse.Kind.allCases.map {
             .init(kind: $0, summary: "本地模拟报告", claims: [.init(text: "题目需要复练", evidenceIDs: [evidenceID])])
         })
     }

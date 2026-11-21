@@ -1,15 +1,44 @@
-# 默写 AI 接口交接（提示词待审核负责人定稿）
+# 默写 AI 接口交接（审核负责人提示词定稿已接入）
 
-此交接只定义数据契约和调用边界，不包含或改写任何 AI 提示词。审核负责人需提供最终提示词原文与版本标识后，再由集成者把版本值及契约接入正式调用。
+本交接保留接口与模拟联调样例。审核负责人提供的提示词原文和版本标识在 `Docs/Dictation-AI-Prompts.md`，代码逐字镜像到 `PaperClip/DictationAIPromptCatalog.swift`，测试逐段核对源文档。提示词如需调整，交原审核负责人定稿。
 
 ## 调用点
 
 | 调用点 | 现状/职责 | 后续接入 |
 | --- | --- | --- |
-| `PaperClip/AIServiceVocabularyProcessing.swift`（批量识别和逐字识别） | 现有手写识别请求。提示词由 `PaperClip/VocabularyAIPrompts.swift` 生成，原始图片仅在当前识别路径内使用。 | 提示词负责人定稿识别 prompt 后核对其 JSON 字段；保留原有 `recognizedText`/逐字结果解码结构。报告请求不上传笔迹图片。 |
+| `PaperClip/AIServiceVocabularyProcessing.swift`（批量识别和逐字识别） | 整图识别发送题号/图片配对，单格识别发送一个方格图片。 | 接入 `dictation-handwriting-v1` 和 `dictation-grid-character-v1` 原文，prompt version 随 `AIRequestConfiguration` 记录；保留既有 JSON 解码结构。报告请求不上传笔迹图片。 |
 | `PaperClip/VocabularyBatchGradingRunner.swift` | 将识别文本与冻结题目送入 `VocabularyGradingPolicy`，产出确定性逐题判定。 | 本地报告构建器应在正式场次已保存且完整后取数据；不可将草稿/批次中间结果发给 AI。 |
-| `PaperClip/VocabularyTestSessionCommitter.swift`、`PaperClip/VocabularyStudyPersistence.swift` | 正式结果写入与读取边界。 | UI 在报告页触发评估时组装 `VocabularyTestAIReportRequest`，调用 `VocabularyTestAIReportClient`；待 reviewer prompt 确定后由 transport 转成现有 AIService 请求。 |
-| `PaperClip/VocabularyTestAIReportContract.swift` | 本次新增的请求/响应 Codable 契约、证据引用校验、传输协议与缓存键。 | `VocabularyTestAIReportTransport` 的生产 adapter 尚待提示词定稿；模拟 adapter 已由纯 Swift 测试验证。 |
+| `PaperClip/VocabularyTestSessionCommitter.swift`、`PaperClip/VocabularyStudyModels.swift` | 新正式场次一次保存逐题快照与完成凭据：冻结卡 ID、测验类型、批数、结果版本、活动时长是否可用。历史旧场次缺凭据时不进入“最近三次完整测验”。 | 报告页从成功保存的正式场次构造请求；只有用户选择发送识别文字/标准答案后才把这些字段放入请求。 |
+| `PaperClip/VocabularyTestAIReportBuilder.swift`、`PaperClip/VocabularyTestAIReportContract.swift`、`PaperClip/VocabularyTestAIReportViews.swift` | 本地完整场次/趋势/错误证据构造；Codable 契约、证据引用验证、生产 adapter、2 次有界重试与按每场结果版本和文本选择缓存。 | 报告页先呈现本地统计，可离线查看；模拟 transport 覆盖合法响应、空证据、非法引用和重试。报告响应仅补充解释，不改变成绩。 |
+
+## 笔迹识别接口样例
+
+整图识别调用 `AIService.recognizeVocabularyHandwriting(handwritingImages:isChinese:)`。题号文字和相应图片按顺序成对追加；以下以一个中文答案为例，图片数据以多模态图片内容发送，不经过报告请求。
+
+```json
+{
+  "promptVersion": "dictation-handwriting-v1",
+  "count": 1,
+  "language": "简体中文",
+  "content": [
+    {"type":"text","text":"第1题"},
+    {"type":"image","data":"<本地笔迹图片>"},
+    {"type":"text","text":"DictationAIPromptCatalog.handwritingPrompt(count: 1, language: 简体中文)"}
+  ]
+}
+```
+
+识别响应示例（解码后由 `VocabularyGradingPolicy` 本地匹配参考答案）：
+
+```json
+{"items":[{"index":1,"isCorrect":false,"recognizedText":"苹�","comment":""}]}
+```
+
+单格识别调用 `AIService.recognizeChineseHandwrittenCharacter(image:)`，请求使用版本 `dictation-grid-character-v1`，附一张当前格图片和定稿 prompt；无可辨识字符时响应如下：
+
+```json
+{"items":[{"index":1,"isCorrect":false,"recognizedText":"�","comment":""}]}
+```
 
 ## 请求样例
 
@@ -17,7 +46,7 @@
 {
   "deckID": "00000000-0000-0000-0000-000000000001",
   "testKind": "spelling",
-  "promptVersion": "reviewer-owned-v1",
+  "promptVersion": "dictation-completed-report-v1",
   "resultVersion": 1,
   "sessions": [{
     "id": "00000000-0000-0000-0000-000000000002",
@@ -26,7 +55,8 @@
     "correctCount": 0,
     "incorrectCount": 1,
     "durationSeconds": 42,
-    "batchCount": 1
+    "batchCount": 1,
+    "resultVersion": 4
   }],
   "comparableQuestionCount": 1,
   "evidence": [{
@@ -49,10 +79,10 @@
 ```json
 {
   "schemaVersion": 1,
-  "promptVersion": "reviewer-owned-v1",
+  "promptVersion": "dictation-completed-report-v1",
   "sections": [
-    {"kind":"currentPerformance","summary":"本次有 1 题需要订正。","claims":[{"text":"第 1 题有一处字形差异。","evidenceIDs":["e1"]}]},
-    {"kind":"trend","summary":"目前只有一场完整记录，暂不比较趋势。","claims":[{"text":"趋势样本只有一场。","evidenceIDs":["e1"]}]},
+  {"kind":"currentPerformance","summary":"本次有 1 题需要订正。","claims":[{"text":"第 1 题有一处字形差异。","evidenceIDs":["e1"]}]},
+  {"kind":"trend","summary":"目前只有一场完整记录，暂不比较趋势。","claims":[]},
     {"kind":"repeatedErrors","summary":"本场有一个可核对的错误样例。","claims":[{"text":"第 1 题可作为本场错误样例。","evidenceIDs":["e1"]}]},
     {"kind":"nextPractice","summary":"建议先重练第 1 题。","claims":[{"text":"重写第 1 题并对照参考答案。","evidenceIDs":["e1"]}]}
   ]
@@ -67,10 +97,4 @@
 - 缓存键包含词集、方向、提示词版本、参与场次 ID 和结果版本。正式判定更正后增加 `resultVersion`，旧结果不再命中。
 - `VocabularyTestAIReportClient` 校验成功/失败边界；超时重试策略由调用者决定，避免重复触发时意外并发请求。正式接入应对同一缓存键做 single-flight。
 
-## 尚待审核负责人提供
-
-1. 笔迹识别（整图及逐字）提示词原文与版本，以及所需严格 JSON 响应字段。
-2. 整场表现、趋势、重复错误、下一次练习四个报告段落的提示词原文与版本。
-3. 是否发送 `observed`/`expected` 文本的产品文案与授权时机。
-
-当前未连接生产 AI transport，也未接入报告 UI；这是有意保留的提示词审核边界。输入/输出固定样例、模拟 transport、解析和证据引用校验已可独立联调。
+提示词版本、调用点与输入/输出样例已接入。此交接不代表审核负责人已完成本轮复审；任何提示词文案修改须由其提供定稿。产品页发送识别文字/标准答案的明确开关保留在请求前，默认关闭。

@@ -9,10 +9,13 @@ struct VocabularyTestGradingRetryPolicyTests {
             item(3, correct: false, comment: "人工复核错误", text: "C"),
             item(4, correct: false, comment: "未作答", text: "")
         ])
-        expect(VocabularyTestGradingRetryPolicy.pendingQuestionIndices(
+        // Question offsets are zero-based because the grading request indexes
+        // the selected cards and drawings using Array indices.
+        let pendingOffsets = VocabularyTestGradingRetryPolicy.pendingQuestionOffsets(
             existingResult: prior, hasVisibleAnswers: [true, true, true, false, true]
-        ) == [2, 5])
-        expect(VocabularyTestGradingRetryPolicy.pendingQuestionIndices(
+        )
+        expect(pendingOffsets == [1, 4])
+        expect(VocabularyTestGradingRetryPolicy.pendingQuestionOffsets(
             existingResult: prior, hasVisibleAnswers: [true, true, true, false], supportsRecognitionRetry: false
         ).isEmpty)
 
@@ -20,7 +23,7 @@ struct VocabularyTestGradingRetryPolicyTests {
             existingResult: prior,
             retriedItems: [item(2, correct: false, comment: "识别失败：含有无法辨认字符", text: "�"),
                            item(5, correct: true, comment: "正确", text: "E")],
-            targetQuestionIndices: [2, 5], totalQuestionCount: 5
+            targetQuestionOffsets: pendingOffsets, totalQuestionCount: 5
         )
         expect(merged.items.map(\.index) == [1, 2, 3, 4, 5])
         expect(merged.items[0].isCorrect && merged.items[0].recognizedText == "A")

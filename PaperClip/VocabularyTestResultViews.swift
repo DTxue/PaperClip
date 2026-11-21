@@ -7,6 +7,7 @@ struct VocabularyTestResultsView: View {
     @Binding var enlargedImage: IdentifiableImage?
     var onContinue: (() -> Void)? = nil
     var onRetryRecognition: (() -> Void)? = nil
+    var onAIReport: (() -> Void)? = nil
     var onManualReview: ((UUID, Bool) -> Void)? = nil
     var continueTitle = "继续下一批"
     var showsContinueAction = true
@@ -51,6 +52,13 @@ struct VocabularyTestResultsView: View {
                 }),
                    let onRetryRecognition {
                     Button("重新识别保留的笔迹", systemImage: "arrow.clockwise", action: onRetryRecognition)
+                        .buttonStyle(.bordered)
+                        .controlSize(.large)
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal)
+                }
+                if let onAIReport {
+                    Button("AI 评估", systemImage: "sparkles", action: onAIReport)
                         .buttonStyle(.bordered)
                         .controlSize(.large)
                         .frame(maxWidth: .infinity)

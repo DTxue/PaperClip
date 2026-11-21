@@ -17,6 +17,7 @@ struct VocabularyStudySessionItem: Codable, Identifiable {
     var comment: String
     var judgement: VocabularyTestJudgement?
     var handwritingAttemptID: UUID?
+    var correctionAttemptIDs: [UUID]?
 
     init(
         id: UUID = UUID(),
@@ -27,7 +28,8 @@ struct VocabularyStudySessionItem: Codable, Identifiable {
         recognizedText: String = "",
         comment: String = "",
         judgement: VocabularyTestJudgement? = nil,
-        handwritingAttemptID: UUID? = nil
+        handwritingAttemptID: UUID? = nil,
+        correctionAttemptIDs: [UUID]? = nil
     ) {
         self.id = id
         self.cardID = cardID
@@ -38,6 +40,7 @@ struct VocabularyStudySessionItem: Codable, Identifiable {
         self.comment = comment
         self.judgement = judgement
         self.handwritingAttemptID = handwritingAttemptID
+        self.correctionAttemptIDs = correctionAttemptIDs
     }
 
     /// Resolves new explicit outcomes first, then only the legacy cases whose

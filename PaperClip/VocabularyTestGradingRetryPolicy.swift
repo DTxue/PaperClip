@@ -1,7 +1,7 @@
 import Foundation
 
 enum VocabularyTestGradingRetryPolicy {
-    static func pendingQuestionIndices(
+    static func pendingQuestionOffsets(
         existingResult: VocabularyGradingResult?,
         hasVisibleAnswers: [Bool],
         supportsRecognitionRetry: Bool = true
@@ -11,11 +11,11 @@ enum VocabularyTestGradingRetryPolicy {
         return hasVisibleAnswers.indices.compactMap { offset in
             guard hasVisibleAnswers[offset] else { return nil }
             let questionIndex = offset + 1
-            guard let item = itemsByIndex[questionIndex] else { return questionIndex }
+            guard let item = itemsByIndex[questionIndex] else { return offset }
             if item.comment.hasPrefix("识别失败：") {
-                return item.comment.contains("此默写类型需人工确认") ? nil : questionIndex
+                return item.comment.contains("此默写类型需人工确认") ? nil : offset
             }
-            if item.comment == "批改结果缺失" { return questionIndex }
+            if item.comment == "批改结果缺失" { return offset }
             return nil
         }
     }
@@ -23,11 +23,11 @@ enum VocabularyTestGradingRetryPolicy {
     static func merge(
         existingResult: VocabularyGradingResult?,
         retriedItems: [VocabularyGradingItem],
-        targetQuestionIndices: [Int],
+        targetQuestionOffsets: [Int],
         totalQuestionCount: Int
     ) -> VocabularyGradingResult {
         var itemsByIndex = Dictionary(existingResult?.items.map { ($0.index, $0) } ?? [], uniquingKeysWith: { first, _ in first })
-        let targets = Set(targetQuestionIndices)
+        let targets = Set(targetQuestionOffsets.map { $0 + 1 })
         for item in retriedItems where targets.contains(item.index)
             && item.index > 0 && item.index <= totalQuestionCount {
             itemsByIndex[item.index] = item

@@ -1,8 +1,15 @@
 import SwiftUI
+import SwiftData
+import PencilKit
+import UIKit
 
 struct VocabularyStudySessionItemRow: View {
     let item: VocabularyStudySessionItem
     let showsRecognizedText: Bool
+    var sessionID: UUID? = nil
+    @Environment(\.modelContext) private var modelContext
+    @State private var handwritingImages: [UIImage] = []
+    @State private var isCorrecting = false
 
     private var isSuspectedPunctuation: Bool {
         item.comment.hasPrefix(VocabularyGradingPolicy.suspectedPunctuationCommentPrefix)
@@ -36,8 +43,57 @@ struct VocabularyStudySessionItemRow: View {
                     .font(.subheadline)
                     .foregroundStyle(isSuspectedPunctuation ? Color.orange : (item.isCorrect ? Color.secondary : Color.red))
             }
+            if item.handwritingAttemptID != nil {
+                if !handwritingImages.isEmpty {
+                    ScrollView(.horizontal) {
+                        HStack {
+                            ForEach(handwritingImages.indices, id: \.self) { index in
+                                VStack(spacing: 4) {
+                                    Image(uiImage: handwritingImages[index])
+                                        .resizable()
+                                        .scaledToFit()
+                                        .frame(maxWidth: 260, maxHeight: 110)
+                                        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 8))
+                                    Text(index == 0 ? "原笔迹" : "订正 \(index)")
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    }
+                    .accessibilityLabel("本题原始笔迹与订正笔迹")
+                }
+                if let sessionID {
+                    Button("重写这一题", systemImage: "pencil.tip.crop.circle") { isCorrecting = true }
+                        .buttonStyle(.bordered)
+                        .sheet(isPresented: $isCorrecting) {
+                            VocabularyHandwritingCorrectionView(sessionID: sessionID, item: item)
+                        }
+                }
+            }
         }
         .padding(.vertical, 6)
+        .task(id: "\(item.handwritingAttemptID?.uuidString ?? ""):\(item.correctionAttemptIDs?.count ?? 0)") {
+            loadHandwriting()
+        }
+    }
+
+    private func loadHandwriting() {
+        guard let originalID = item.handwritingAttemptID else { handwritingImages = []; return }
+        let correctionIDs = item.correctionAttemptIDs ?? []
+        let IDs = [originalID] + correctionIDs
+        var images: [UIImage] = []
+        for ID in IDs {
+            let descriptor = FetchDescriptor<VocabularyHandwritingAttempt>(
+                predicate: #Predicate<VocabularyHandwritingAttempt> { $0.id == ID }
+            )
+            guard let attempt = try? modelContext.fetch(descriptor).first,
+                  attempt.cardID == item.cardID,
+                  let drawing = try? PKDrawing(data: attempt.drawingData),
+                  !drawing.bounds.isNull, drawing.bounds.width > 0, drawing.bounds.height > 0 else { continue }
+            images.append(drawing.image(from: drawing.bounds, scale: 1))
+        }
+        handwritingImages = images
     }
 
     private var recognizedText: String? {

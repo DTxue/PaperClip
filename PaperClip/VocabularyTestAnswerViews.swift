@@ -94,6 +94,13 @@ extension VocabularyTestView {
         }
         .animation(.easeInOut(duration: 0.2), value: answerAdvanceUndoTarget)
         .appAlert($alert)
+        .sheet(isPresented: $isShowingAIReport) {
+            VocabularyTestAIReportLoader(
+                deckID: deck.id,
+                testKind: handwritingTestKind == .spelling ? .spelling : .englishDefinition,
+                onDismiss: { isShowingAIReport = false }
+            )
+        }
         .task(id: deck.id) {
             fetchSessionData()
             restoreTestDraft()
@@ -121,22 +128,24 @@ extension VocabularyTestView {
             drawingAutoSaveAction.cancel()
             cancelGradingTasks()
         }
-        .onChange(of: scenePhase) { _, phase in
-            guard !didRecordSession else { return }
-            if phase == .active {
-                if activeBatch?.status == .answering { activeDurationTracker.resume() }
-            } else {
-                activeDurationTracker.pause()
-                let drawing = answerCanvasSession.snapshot(fallback: currentDrawing)
-                currentDrawing = drawing
-                saveTestDraft()
-            }
-        }
+        .onChange(of: scenePhase) { _, phase in handleScenePhaseChange(phase) }
         .onChange(of: currentDrawing.dataRepresentation()) { _, _ in
             guard !didRecordSession, activeBatch?.status == .answering else { return }
             drawingAutoSaveAction.schedule(after: .seconds(1)) {
                 saveTestDraft()
             }
+        }
+    }
+
+    func handleScenePhaseChange(_ phase: ScenePhase) {
+        guard !didRecordSession else { return }
+        if phase == .active {
+            if activeBatch?.status == .answering { activeDurationTracker.resume() }
+        } else {
+            activeDurationTracker.pause()
+            let drawing = answerCanvasSession.snapshot(fallback: currentDrawing)
+            currentDrawing = drawing
+            saveTestDraft()
         }
     }
 

@@ -14,6 +14,7 @@ enum VocabularyTestSessionCommitTransaction {
         questionIDByCardID: [UUID: UUID],
         startedAt: Date,
         activeDuration: TimeInterval,
+        completionEvidence: VocabularyStudySessionCompletionEvidence? = nil,
         modelContext: ModelContext,
         drawingData: (VocabularyTestBatch, Int) -> Data
     ) throws -> Bool {
@@ -32,6 +33,7 @@ enum VocabularyTestSessionCommitTransaction {
                     questionIDByCardID: questionIDByCardID,
                     startedAt: startedAt,
                     activeDuration: activeDuration,
+                    completionEvidence: completionEvidence,
                     modelContext: modelContext,
                     drawingData: drawingData
                 )

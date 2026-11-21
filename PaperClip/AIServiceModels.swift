@@ -40,6 +40,7 @@ struct AIRequestConfiguration: Equatable {
     let thinking: String
     let maxOutputTokens: Int
     let modelName: String
+    let promptVersion: String?
 
     var usesDeepThinking: Bool {
         thinking == "enabled"
@@ -50,25 +51,28 @@ struct AIRequestConfiguration: Equatable {
             model: model,
             thinking: "disabled",
             maxOutputTokens: 2_048,
-            modelName: "\(model.shortTitle)\(taskName)"
+            modelName: "\(model.shortTitle)\(taskName)",
+            promptVersion: nil
         )
     }
 
-    static func deepSeek(modelName: String, maxOutputTokens: Int) -> AIRequestConfiguration {
+    static func deepSeek(modelName: String, maxOutputTokens: Int, promptVersion: String? = nil) -> AIRequestConfiguration {
         AIRequestConfiguration(
             model: .deepSeek,
             thinking: "enabled",
             maxOutputTokens: maxOutputTokens,
-            modelName: modelName
+            modelName: modelName,
+            promptVersion: promptVersion
         )
     }
 
-    static func doubao(modelName: String, maxOutputTokens: Int) -> AIRequestConfiguration {
+    static func doubao(modelName: String, maxOutputTokens: Int, promptVersion: String? = nil) -> AIRequestConfiguration {
         AIRequestConfiguration(
             model: .doubao,
             thinking: "disabled",
             maxOutputTokens: maxOutputTokens,
-            modelName: modelName
+            modelName: modelName,
+            promptVersion: promptVersion
         )
     }
 }

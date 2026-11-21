@@ -5,6 +5,8 @@ extension PaperClipSchemaV1 {
 private struct VocabularyStudySessionPayload: Codable {
     let items: [VocabularyStudySessionItem]
     let testSelectionDescription: String?
+    let completionEvidence: VocabularyStudySessionCompletionEvidence?
+    let aiReportCache: [VocabularyStudySessionAICacheEntry]?
 }
 
 @Model
@@ -33,7 +35,8 @@ final class VocabularyStudySession {
         totalCount: Int,
         correctCount: Int,
         items: [VocabularyStudySessionItem],
-        testSelectionDescription: String? = nil
+        testSelectionDescription: String? = nil,
+        completionEvidence: VocabularyStudySessionCompletionEvidence? = nil
     ) {
         self.id = id
         self.deckID = deckID
@@ -46,7 +49,9 @@ final class VocabularyStudySession {
         self.itemsJSON = VocabularyJSONStorage.encode(
             VocabularyStudySessionPayload(
                 items: items,
-                testSelectionDescription: testSelectionDescription
+                testSelectionDescription: testSelectionDescription,
+                completionEvidence: completionEvidence,
+                aiReportCache: []
             )
         )
     }
@@ -58,7 +63,8 @@ final class VocabularyStudySession {
         startedAt: Date,
         endedAt: Date = .now,
         items: [VocabularyStudySessionItem],
-        testSelectionDescription: String? = nil
+        testSelectionDescription: String? = nil,
+        completionEvidence: VocabularyStudySessionCompletionEvidence? = nil
     ) {
         let metrics = VocabularyStudySessionMetrics(correctness: items.map(\.isCorrect))
         self.init(
@@ -71,7 +77,8 @@ final class VocabularyStudySession {
             totalCount: metrics.totalCount,
             correctCount: metrics.correctCount,
             items: items,
-            testSelectionDescription: testSelectionDescription
+            testSelectionDescription: testSelectionDescription,
+            completionEvidence: completionEvidence
         )
     }
 
@@ -94,6 +101,46 @@ final class VocabularyStudySession {
             VocabularyStudySessionPayload.self,
             from: itemsJSON
         )?.testSelectionDescription
+    }
+
+    var completionEvidence: VocabularyStudySessionCompletionEvidence? {
+        VocabularyJSONStorage.decodeOptional(
+            VocabularyStudySessionPayload.self,
+            from: itemsJSON
+        )?.completionEvidence
+    }
+
+    var aiReportCache: [VocabularyStudySessionAICacheEntry] {
+        VocabularyJSONStorage.decodeOptional(VocabularyStudySessionPayload.self, from: itemsJSON)?.aiReportCache ?? []
+    }
+
+    func storeAIReportJSON(_ responseJSON: String, for key: String) {
+        var caches = aiReportCache.filter { $0.key != key }
+        caches.append(VocabularyStudySessionAICacheEntry(key: key, responseJSON: responseJSON))
+        if caches.count > 12 { caches.removeFirst(caches.count - 12) }
+        itemsJSON = VocabularyJSONStorage.encode(VocabularyStudySessionPayload(
+            items: items,
+            testSelectionDescription: testSelectionDescription,
+            completionEvidence: completionEvidence,
+            aiReportCache: caches
+        ))
+    }
+
+    @discardableResult
+    func appendCorrectionAttempt(_ attemptID: UUID, for itemID: UUID) -> Bool {
+        var updatedItems = items
+        guard let index = updatedItems.firstIndex(where: { $0.id == itemID }) else { return false }
+        var correctionIDs = updatedItems[index].correctionAttemptIDs ?? []
+        guard !correctionIDs.contains(attemptID) else { return true }
+        correctionIDs.append(attemptID)
+        updatedItems[index].correctionAttemptIDs = correctionIDs
+        itemsJSON = VocabularyJSONStorage.encode(VocabularyStudySessionPayload(
+            items: updatedItems,
+            testSelectionDescription: testSelectionDescription,
+            completionEvidence: completionEvidence,
+            aiReportCache: aiReportCache
+        ))
+        return true
     }
 
     var accuracy: Double {

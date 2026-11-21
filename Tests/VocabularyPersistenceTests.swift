@@ -22,6 +22,7 @@ struct VocabularyPersistenceTests {
         let context = container.mainContext
 
         try testNewSessionDoesNotReplaceDamagedDraft(in: context, deckID: UUID())
+        try testHistoryCorrectionPreservesFormalRecord(in: context, deckID: UUID())
 
         let deck = VocabularyDeck(title: "Vocabulary Test")
         let card = VocabularyCard(deckID: deck.id, term: "memory", definition: "记忆")
@@ -416,6 +417,70 @@ struct VocabularyPersistenceTests {
         expect(finalDamaged?.batchesJSON == "damaged-original-payload")
         context.delete(original)
         context.delete(savedActive)
+        try context.save()
+    }
+
+    @MainActor
+    private static func testHistoryCorrectionPreservesFormalRecord(
+        in context: ModelContext,
+        deckID: UUID
+    ) throws {
+        let cardID = UUID()
+        let originalAttemptID = UUID()
+        let itemID = UUID()
+        let item = VocabularyStudySessionItem(
+            id: itemID, cardID: cardID, prompt: "提示", expectedAnswer: "答案",
+            isCorrect: false, recognizedText: "錯字", judgement: .incorrect,
+            handwritingAttemptID: originalAttemptID
+        )
+        let evidence = VocabularyStudySessionCompletionEvidence(
+            testKind: VocabularyFormalTestKind.spelling.rawValue, frozenCardIDs: [cardID],
+            questionFingerprints: ["spelling\u{0}spelling\u{0}提示\u{0}答案\u{0}"], batchCount: 1, resultVersion: 1
+        )
+        let session = VocabularyStudySession(
+            id: UUID(), deckID: deckID, kind: "测验", startedAt: .now,
+            items: [item], completionEvidence: evidence
+        )
+        let originalAttempt = VocabularyHandwritingAttempt(
+            id: originalAttemptID, cardID: cardID, deckID: deckID,
+            drawingData: Data([1, 2, 3]), isCorrect: false
+        )
+        context.insert(session)
+        context.insert(originalAttempt)
+        try context.save()
+
+        let response = VocabularyTestAIReportResponse(
+            schemaVersion: 1, promptVersion: DictationAIPromptCatalog.completedReportVersion,
+            sections: VocabularyTestAIReportResponse.Kind.allCases.map {
+                .init(kind: $0, summary: "无可引用证据", claims: [])
+            }
+        )
+        let responseJSON = String(decoding: try JSONEncoder().encode(response), as: UTF8.self)
+        session.storeAIReportJSON(responseJSON, for: "cache-v1")
+        try context.save()
+
+        let correctionID = UUID()
+        context.insert(VocabularyHandwritingAttempt(
+            id: correctionID, cardID: cardID, deckID: deckID,
+            drawingData: Data([9, 8, 7]), isCorrect: false
+        ))
+        expect(session.appendCorrectionAttempt(correctionID, for: itemID))
+        try context.save()
+
+        let restored = try context.fetchVocabularyStudySession(id: session.id)!
+        expect(restored.items.first?.id == itemID)
+        expect(restored.items.first?.handwritingAttemptID == originalAttemptID)
+        expect(restored.items.first?.correctionAttemptIDs == [correctionID])
+        expect(restored.completionEvidence == evidence)
+        expect(restored.aiReportCache.first?.key == "cache-v1")
+        let cachedData = Data((restored.aiReportCache.first?.responseJSON ?? "").utf8)
+        expect((try? JSONDecoder().decode(VocabularyTestAIReportResponse.self, from: cachedData)) == response)
+        let savedAttempts = try context.fetch(FetchDescriptor<VocabularyHandwritingAttempt>())
+        expect(savedAttempts.first { $0.id == originalAttemptID }?.drawingData == Data([1, 2, 3]))
+        let savedSessions = try context.fetch(FetchDescriptor<VocabularyStudySession>())
+        expect(savedSessions.first { $0.id == session.id }?.items.first?.judgement == .incorrect)
+        context.delete(restored)
+        for attempt in savedAttempts where attempt.cardID == cardID { context.delete(attempt) }
         try context.save()
     }
 }

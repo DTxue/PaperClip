@@ -19,6 +19,7 @@ struct VocabularyTestAIReportRequest: Codable, Equatable {
         let incorrectCount: Int
         let durationSeconds: Int?
         let batchCount: Int
+        let resultVersion: Int?
     }
 
     struct Evidence: Codable, Equatable, Identifiable {
@@ -31,7 +32,7 @@ struct VocabularyTestAIReportRequest: Codable, Equatable {
         let expected: String?
         let note: String?
 
-        enum Category: String, Codable { case improved, regressed, repeatedError, stable, localErrorPattern }
+        enum Category: String, Codable { case improved, regressed, repeatedError, repeatedPattern, stable, localErrorPattern, singleSessionError }
     }
 }
 
@@ -76,7 +77,7 @@ enum VocabularyTestAIReportValidator {
               request.sessions.allSatisfy({
                   $0.questionCount > 0 && $0.correctCount >= 0 && $0.incorrectCount >= 0
                       && $0.correctCount + $0.incorrectCount == $0.questionCount
-                      && $0.batchCount > 0
+                      && $0.batchCount > 0 && ($0.resultVersion ?? 1) > 0
               }) else { throw VocabularyTestAIReportValidationError.invalidRequest }
         let sessionsByID = Dictionary(uniqueKeysWithValues: request.sessions.map { ($0.id, $0) })
         guard Set(request.evidence.map(\.id)).count == request.evidence.count,
@@ -89,11 +90,13 @@ enum VocabularyTestAIReportValidator {
             throw VocabularyTestAIReportValidationError.promptVersionMismatch
         }
         let kinds = response.sections.map(\.kind)
-        guard Set(kinds) == Set(VocabularyTestAIReportResponse.Kind.allCases),
-              kinds.count == VocabularyTestAIReportResponse.Kind.allCases.count else {
+        guard kinds == VocabularyTestAIReportResponse.Kind.allCases else {
             throw VocabularyTestAIReportValidationError.duplicateOrMissingSection
         }
         let evidenceIDs = Set(request.evidence.map(\.id))
+        for section in response.sections where section.claims.count > 3 {
+            throw VocabularyTestAIReportValidationError.invalidRequest
+        }
         for claim in response.sections.flatMap(\.claims) {
             guard !claim.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
                 throw VocabularyTestAIReportValidationError.emptyClaim
@@ -136,8 +139,9 @@ enum VocabularyTestAIReportCacheKey {
     static func make(request: VocabularyTestAIReportRequest) -> String {
         let sessionKeys = request.sessions
             .sorted { $0.id.uuidString < $1.id.uuidString }
-            .map { "\($0.id.uuidString):\(request.resultVersion)" }
+            .map { "\($0.id.uuidString):\($0.resultVersion ?? request.resultVersion)" }
             .joined(separator: ",")
-        return "dictation-report:v1:\(request.deckID.uuidString):\(request.testKind.rawValue):\(request.promptVersion):\(sessionKeys)"
+        let answerTextMode = request.evidence.contains { $0.observed != nil || $0.expected != nil }
+        return "dictation-report:v1:\(request.deckID.uuidString):\(request.testKind.rawValue):\(request.promptVersion):\(sessionKeys):text=\(answerTextMode)"
     }
 }

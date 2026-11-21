@@ -30,11 +30,16 @@ run_swift_test AIModelRoutingTests \
     PaperClip/AIModelRouting.swift \
     Tests/AIModelRoutingTests.swift
 
+run_swift_test DictationAIPromptCatalogTests \
+    PaperClip/DictationAIPromptCatalog.swift \
+    Tests/DictationAIPromptCatalogTests.swift
+
 run_swift_test VocabularyAIPromptsTests \
     PaperClip/AIResponseJSONValueExtractor.swift \
     PaperClip/AIResponseJSONSanitizer.swift \
     PaperClip/AIDecodingSupport.swift \
     PaperClip/AIVocabularyModels.swift \
+    PaperClip/DictationAIPromptCatalog.swift \
     PaperClip/VocabularyAIPrompts.swift \
     Tests/VocabularyAIPromptsTests.swift
 
@@ -126,6 +131,8 @@ run_swift_test PaperClipSchemaMigrationTests \
     PaperClip/VocabularyReviewModels.swift \
     PaperClip/VocabularyTestQuestionCount.swift \
     PaperClip/VocabularyAnswerMatchPolicy.swift \
+    PaperClip/VocabularyStudySessionCompletionEvidence.swift \
+    PaperClip/VocabularyStudySessionAICacheEntry.swift \
     PaperClip/VocabularyStudyModels.swift \
     PaperClip/Persistence/Compatibility/VocabularyTestPersistenceModels.swift \
     PaperClip/VocabularyTestSessionContract.swift \
@@ -264,6 +271,8 @@ run_swift_test VocabularyStudySessionDraftTests \
     PaperClip/VocabularyStudySessionMetrics.swift \
     PaperClip/VocabularyStudySessionItem.swift \
     PaperClip/VocabularyTestMastery.swift \
+    PaperClip/VocabularyStudySessionCompletionEvidence.swift \
+    PaperClip/VocabularyStudySessionAICacheEntry.swift \
     PaperClip/VocabularyStudyModels.swift \
     PaperClip/VocabularyStudySessionDraft.swift \
     Tests/VocabularyStudySessionDraftTests.swift
@@ -272,6 +281,8 @@ run_swift_test VocabularyStudySessionSnapshotsTests \
     PaperClip/VocabularyJSONStorage.swift \
     PaperClip/VocabularyStudySessionMetrics.swift \
     PaperClip/VocabularyStudySessionItem.swift \
+    PaperClip/VocabularyStudySessionCompletionEvidence.swift \
+    PaperClip/VocabularyStudySessionAICacheEntry.swift \
     PaperClip/VocabularyStudyModels.swift \
     PaperClip/VocabularyStudySessionSnapshots.swift \
     PaperClip/VocabularyStudySessionFormat.swift \
@@ -286,6 +297,8 @@ run_swift_test VocabularyStudySessionItemFactoryTests \
     PaperClip/VocabularyJSONStorage.swift \
     PaperClip/VocabularyStudySessionMetrics.swift \
     PaperClip/VocabularyStudySessionItem.swift \
+    PaperClip/VocabularyStudySessionCompletionEvidence.swift \
+    PaperClip/VocabularyStudySessionAICacheEntry.swift \
     PaperClip/VocabularyStudyModels.swift \
     PaperClip/VocabularyStudySessionDraft.swift \
     PaperClip/VocabularyStudySessionItemFactory.swift \
@@ -342,6 +355,10 @@ run_swift_test VocabularyPersistenceTests \
     PaperClip/VocabularyStudySessionMetrics.swift \
     PaperClip/VocabularyStudySessionItem.swift \
     PaperClip/VocabularyTestMastery.swift \
+    PaperClip/VocabularyStudySessionCompletionEvidence.swift \
+    PaperClip/VocabularyStudySessionAICacheEntry.swift \
+    PaperClip/DictationAIPromptCatalog.swift \
+    PaperClip/VocabularyTestAIReportContract.swift \
     PaperClip/VocabularyStudyModels.swift \
     PaperClip/VocabularyStudySessionDraft.swift \
     PaperClip/Persistence/Compatibility/VocabularyTestPersistenceModels.swift \
@@ -381,15 +398,27 @@ run_swift_test StatisticsSnapshotTests \
     PaperClip/VocabularyPersistence.swift \
     PaperClip/VocabularyStudySessionItem.swift \
     PaperClip/VocabularyStudySessionMetrics.swift \
+    PaperClip/VocabularyStudySessionCompletionEvidence.swift \
+    PaperClip/VocabularyStudySessionAICacheEntry.swift \
     PaperClip/VocabularyStudyModels.swift \
     PaperClip/VocabularyStudySessionDraft.swift \
     PaperClip/VocabularyStudySessionTransaction.swift \
     PaperClip/StatisticsModels.swift \
     Tests/StatisticsSnapshotTests.swift
 
+run_swift_test VocabularyTestAIReportBuilderTests \
+    PaperClip/VocabularyStudySessionItem.swift \
+    PaperClip/VocabularyTestMastery.swift \
+    PaperClip/VocabularyStudySessionCompletionEvidence.swift \
+    PaperClip/DictationAIPromptCatalog.swift \
+    PaperClip/VocabularyTestAIReportContract.swift \
+    PaperClip/VocabularyTestAIReportBuilder.swift \
+    Tests/VocabularyTestAIReportBuilderTests.swift
+
 run_swift_test VocabularyTestAIReportContractTests \
     PaperClip/VocabularyStudySessionItem.swift \
     PaperClip/VocabularyTestMastery.swift \
+    PaperClip/DictationAIPromptCatalog.swift \
     PaperClip/VocabularyTestAIReportContract.swift \
     Tests/VocabularyTestAIReportContractTests.swift
 

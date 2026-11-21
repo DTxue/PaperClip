@@ -9,6 +9,7 @@ struct VocabularyStudySessionDraft {
     let duration: TimeInterval
     let items: [VocabularyStudySessionItem]
     let testSelectionDescription: String?
+    let completionEvidence: VocabularyStudySessionCompletionEvidence?
 
     init(
         id: UUID = UUID(),
@@ -18,7 +19,8 @@ struct VocabularyStudySessionDraft {
         endedAt: Date = .now,
         items: [VocabularyStudySessionItem],
         testSelectionDescription: String? = nil,
-        duration: TimeInterval? = nil
+        duration: TimeInterval? = nil,
+        completionEvidence: VocabularyStudySessionCompletionEvidence? = nil
     ) {
         self.id = id
         self.deckID = deckID
@@ -28,6 +30,7 @@ struct VocabularyStudySessionDraft {
         self.duration = max(0, duration ?? endedAt.timeIntervalSince(startedAt))
         self.items = items
         self.testSelectionDescription = testSelectionDescription
+        self.completionEvidence = completionEvidence
     }
 
     var isRecordable: Bool {
@@ -47,7 +50,8 @@ struct VocabularyStudySessionDraft {
             totalCount: metrics.totalCount,
             correctCount: metrics.correctCount,
             items: items,
-            testSelectionDescription: testSelectionDescription
+            testSelectionDescription: testSelectionDescription,
+            completionEvidence: completionEvidence
         )
     }
 }

@@ -1,0 +1,235 @@
+import SwiftUI
+import SwiftData
+
+@MainActor
+private enum VocabularyTestAIReportResponseCache {
+    static var values: [String: VocabularyTestAIReportResponse] = [:]
+    static var tasks: [String: Task<VocabularyTestAIReportResponse, Error>] = [:]
+
+    static func evaluate(_ request: VocabularyTestAIReportRequest, key: String) async throws -> VocabularyTestAIReportResponse {
+        if let cached = values[key] { return cached }
+        if let task = tasks[key] { return try await task.value }
+        let task = Task {
+            try await VocabularyTestAIReportClient(transport: VocabularyAIReportTransport()).evaluate(request, maxAttempts: 2)
+        }
+        tasks[key] = task
+        defer { tasks[key] = nil }
+        let result = try await task.value
+        values[key] = result
+        return result
+    }
+}
+
+struct VocabularyTestAIReportLoader: View {
+    @Environment(\.modelContext) private var modelContext
+    let deckID: UUID
+    let testKind: VocabularyFormalTestKind
+    let onDismiss: () -> Void
+
+    @State private var sources: [VocabularyTestAIReportSource] = []
+    @State private var storedSessions: [VocabularyStudySession] = []
+    @State private var request: VocabularyTestAIReportRequest?
+    @State private var localEvidenceRequest: VocabularyTestAIReportRequest?
+    @State private var response: VocabularyTestAIReportResponse?
+    @State private var isLoading = false
+    @State private var includesAnswerText = false
+    @State private var errorMessage: String?
+    @State private var selectedSessionID: UUID?
+
+    private var kindTitle: String {
+        testKind == .spelling ? "默写" : "英文释义手写"
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section("本地核验统计") {
+                    if sources.isEmpty {
+                        ContentUnavailableView("暂无可核验的完整场次", systemImage: "checklist")
+                    } else {
+                        ForEach(sources.sorted { $0.completedAt > $1.completedAt }, id: \.id) { source in
+                            VStack(alignment: .leading, spacing: 5) {
+                                Text(source.completedAt, format: .dateTime.year().month().day().hour().minute())
+                                    .font(.headline)
+                                Text("答对 \(source.correctCount) / \(source.totalCount) · 错误率 \(VocabularyStudySessionFormat.percent(Double(source.totalCount - source.correctCount) / Double(source.totalCount)))")
+                                Text("用时：\(source.duration.map(VocabularyStudySessionFormat.duration) ?? "未记录") · 批数：\(source.completionEvidence?.batchCount ?? 0)")
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+
+                if !sources.isEmpty {
+                    Section("AI 评估") {
+                        Text("默认只发送本地统计和不含题目/作答文本的证据。你可以选择同时发送逐题识别文字、标准答案和本地错因描述；原始笔迹和个人身份信息不会发送。")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                        Toggle("发送识别文字与标准答案", isOn: $includesAnswerText)
+                        Button(isLoading ? "正在生成…" : response == nil ? "生成 AI 评估" : "重新生成 AI 评估") {
+                            Task { await evaluate() }
+                        }
+                        .disabled(isLoading)
+                        if let errorMessage {
+                            Text("AI 评估暂不可用：\(errorMessage)。上方本地统计仍可使用。")
+                                .font(.footnote)
+                                .foregroundStyle(.orange)
+                        }
+                    }
+                }
+
+                if let localEvidenceRequest {
+                    Section("本地趋势和错因线索") {
+                        Text("最近可比题：\(localEvidenceRequest.comparableQuestionCount) 题。以下由本地逐题正式判定计算。")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                        if localEvidenceRequest.evidence.isEmpty {
+                            Text("目前没有足够的逐题证据比较。")
+                                .foregroundStyle(.secondary)
+                        } else {
+                            ForEach(localEvidenceRequest.evidence, id: \.id) { evidence in
+                                VStack(alignment: .leading, spacing: 4) {
+                                    Text("\(evidenceTitle(evidence.category)) · 第 \(evidence.questionNumber) 题")
+                                        .font(.subheadline.weight(.medium))
+                                    if let note = evidence.note { Text(note).font(.footnote).foregroundStyle(.secondary) }
+                                    if let observed = evidence.observed, let expected = evidence.expected {
+                                        Text("识别：\(observed)　答案：\(expected)")
+                                            .font(.footnote)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    Button("查看这场记录") { selectedSessionID = evidence.sessionID }
+                                        .font(.caption)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if let response, let request {
+                    ForEach(response.sections, id: \.kind) { section in
+                        Section(sectionTitle(section.kind)) {
+                            Text(section.summary)
+                            ForEach(Array(section.claims.enumerated()), id: \.offset) { _, claim in
+                                VStack(alignment: .leading, spacing: 8) {
+                                    Text(claim.text)
+                                    ForEach(claim.evidenceIDs, id: \.self) { evidenceID in
+                                        if let evidence = request.evidence.first(where: { $0.id == evidenceID }) {
+                                            Button("查看第 \(evidence.questionNumber) 题") {
+                                                selectedSessionID = evidence.sessionID
+                                            }
+                                            .font(.caption)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            .navigationTitle("\(kindTitle)报告")
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("完成", action: onDismiss) } }
+            .task(id: deckID) { loadSources() }
+            .sheet(isPresented: Binding(
+                get: { selectedSessionID != nil },
+                set: { if !$0 { selectedSessionID = nil } }
+            )) {
+                if let selectedSessionID {
+                    VocabularyStudySessionDetailLoader(sessionID: selectedSessionID, onDismiss: { self.selectedSessionID = nil })
+                }
+            }
+        }
+    }
+
+    private func loadSources() {
+        let sessionKind = testKind == .spelling ? "测验" : "英文释义手写"
+        do {
+            let descriptor = FetchDescriptor<VocabularyStudySession>(
+                predicate: #Predicate<VocabularyStudySession> { $0.deckID == deckID && $0.kind == sessionKind },
+                sortBy: [SortDescriptor(\.endedAt, order: .reverse)]
+            )
+            storedSessions = try modelContext.fetch(descriptor)
+            sources = storedSessions.map { session in
+                VocabularyTestAIReportSource(
+                    id: session.id,
+                    deckID: session.deckID,
+                    kind: testKind,
+                    completedAt: session.endedAt,
+                    totalCount: session.totalCount,
+                    correctCount: session.correctCount,
+                    duration: session.completionEvidence?.durationMeasured == true ? session.duration : nil,
+                    items: session.items,
+                    completionEvidence: session.completionEvidence
+                )
+            }.filter { VocabularyTestAIReportBuilder.isProvablyComplete($0, deckID: deckID, kind: testKind) }
+            request = nil
+            localEvidenceRequest = VocabularyTestAIReportBuilder.request(
+                deckID: deckID, kind: testKind, sources: sources, includeAnswerText: true
+            )
+            response = nil
+            errorMessage = nil
+        } catch {
+            sources = []
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func evaluate() async {
+        guard let nextRequest = VocabularyTestAIReportBuilder.request(
+            deckID: deckID, kind: testKind, sources: sources, includeAnswerText: includesAnswerText
+        ) else { return }
+        request = nextRequest
+        let cacheKey = VocabularyTestAIReportCacheKey.make(request: nextRequest)
+        if let cachedEntry = storedSessions.lazy.compactMap({ session in
+            session.aiReportCache.first(where: { $0.key == cacheKey })
+        }).first,
+           let cached = try? JSONDecoder().decode(VocabularyTestAIReportResponse.self, from: Data(cachedEntry.responseJSON.utf8)) {
+            response = cached
+            errorMessage = nil
+            VocabularyTestAIReportResponseCache.values[cacheKey] = cached
+            return
+        }
+        isLoading = true
+        errorMessage = nil
+        defer { isLoading = false }
+        do {
+            let result = try await VocabularyTestAIReportResponseCache.evaluate(nextRequest, key: cacheKey)
+            response = result
+            if let latestSessionID = nextRequest.sessions.last?.id,
+               let session = storedSessions.first(where: { $0.id == latestSessionID }) {
+                let previousItemsJSON = session.itemsJSON
+                do {
+                    let data = try JSONEncoder().encode(result)
+                    session.storeAIReportJSON(String(decoding: data, as: UTF8.self), for: cacheKey)
+                    try modelContext.save()
+                }
+                catch {
+                    session.itemsJSON = previousItemsJSON
+                    errorMessage = "报告已生成，但本机缓存未保存"
+                }
+            }
+        } catch {
+            response = nil
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    private func sectionTitle(_ kind: VocabularyTestAIReportResponse.Kind) -> String {
+        switch kind {
+        case .currentPerformance: "这次表现"
+        case .trend: "与前几次相比"
+        case .repeatedErrors: "反复出错的题"
+        case .nextPractice: "下一次先练什么"
+        }
+    }
+
+    private func evidenceTitle(_ category: VocabularyTestAIReportRequest.Evidence.Category) -> String {
+        switch category {
+        case .improved: "本次有进步"
+        case .regressed: "近期需回练"
+        case .repeatedError: "同题反复出错"
+        case .repeatedPattern: "同类错因跨场反复"
+        case .stable: "三场共同答对"
+        case .localErrorPattern: "本场重复错因"
+        case .singleSessionError: "本场答错"
+        }
+    }
+}

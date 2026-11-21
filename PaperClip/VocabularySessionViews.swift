@@ -23,6 +23,7 @@ struct VocabularyTestView: View {
     @State var currentDrawing = PKDrawing()
     @State var currentDrawingReloadToken = 0
     @State var isCheckingBatch = false
+    @State var isShowingAIReport = false
     @State var answerCanvasSession = VocabularyAnswerCanvasSession()
     @State var enlargedImage: IdentifiableImage? = nil
     @State var startedAt = Date.now

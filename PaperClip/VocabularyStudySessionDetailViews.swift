@@ -68,7 +68,8 @@ private struct VocabularyStudySessionDetailView: View {
                             item: item,
                             showsRecognizedText: session.kind == "测验"
                                 || session.kind == "语境练习"
-                                || isEnglishDefinitionHandwriting
+                                || isEnglishDefinitionHandwriting,
+                            sessionID: session.id
                         )
                     }
                 }
@@ -82,7 +83,8 @@ private struct VocabularyStudySessionDetailView: View {
                         let item = snapshot.correctItems[index]
                         VocabularyStudySessionItemRow(
                             item: item,
-                            showsRecognizedText: isEnglishDefinitionHandwriting
+                            showsRecognizedText: isEnglishDefinitionHandwriting,
+                            sessionID: session.id
                         )
                     }
                 }

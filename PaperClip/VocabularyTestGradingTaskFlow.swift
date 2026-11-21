@@ -10,15 +10,15 @@ extension VocabularyTestView {
             return
         }
         let visibleAnswers = previousBatch.drawings.map(DrawingDataSupport.hasInk)
-        let selectedIndices = retryPendingOnly
-            ? VocabularyTestGradingRetryPolicy.pendingQuestionIndices(
+        let selectedQuestionOffsets = retryPendingOnly
+            ? VocabularyTestGradingRetryPolicy.pendingQuestionOffsets(
                 existingResult: previousBatch.result,
                 hasVisibleAnswers: visibleAnswers,
                 supportsRecognitionRetry: !previousBatch.cards.isEmpty
                     && !(sessionSnapshot?.deckKind == VocabularyDeckKind.dictationOther.rawValue)
             )
             : Array(previousBatch.cards.indices)
-        guard !selectedIndices.isEmpty else { return }
+        guard !selectedQuestionOffsets.isEmpty else { return }
 
         batches[batchIndex].status = .grading
         batches[batchIndex].errorMessage = nil
@@ -32,9 +32,9 @@ extension VocabularyTestView {
         let batchID = previousBatch.id
         let taskContext = gradingTaskStore.prepareTask(batchID: batchID)
         activeDurationTracker.pause()
-        let selectedCards = selectedIndices.map { previousBatch.cards[$0] }
-        let selectedDrawings = selectedIndices.map { previousBatch.drawings[$0] }
-        let selectedLayouts = selectedIndices.compactMap { previousBatch.drawingLayouts.indices.contains($0) ? previousBatch.drawingLayouts[$0] : nil }
+        let selectedCards = selectedQuestionOffsets.map { previousBatch.cards[$0] }
+        let selectedDrawings = selectedQuestionOffsets.map { previousBatch.drawings[$0] }
+        let selectedLayouts = selectedQuestionOffsets.compactMap { previousBatch.drawingLayouts.indices.contains($0) ? previousBatch.drawingLayouts[$0] : nil }
         let task = VocabularyBatchGradingRunner.makeTask(
             request: VocabularyBatchGradingRequest(
                 batchIndex: batchIndex,
@@ -57,7 +57,7 @@ extension VocabularyTestView {
                     )
                 },
                 drawings: selectedDrawings,
-                questionIndices: selectedIndices
+                questionIndices: selectedQuestionOffsets
             ),
             callbacks: VocabularyBatchGradingCallbacks(
                 isCurrent: { context, batchID, batchIndex in
@@ -67,14 +67,14 @@ extension VocabularyTestView {
                     let old = batches[batchIndex]
                     var mergedImages = old.renderedImages
                     if mergedImages.count != old.cards.count { mergedImages = Array(repeating: nil, count: old.cards.count) }
-                    for (offset, questionIndex) in selectedIndices.enumerated() where images.indices.contains(offset) {
+                    for (offset, questionIndex) in selectedQuestionOffsets.enumerated() where images.indices.contains(offset) {
                         mergedImages[questionIndex] = images[offset]
                     }
                     batches[batchIndex].renderedImages = mergedImages
                     batches[batchIndex].result = VocabularyTestGradingRetryPolicy.merge(
                         existingResult: old.result,
                         retriedItems: result.items,
-                        targetQuestionIndices: selectedIndices.map { $0 + 1 },
+                        targetQuestionOffsets: selectedQuestionOffsets,
                         totalQuestionCount: old.cards.count
                     )
                     batches[batchIndex].status = .graded

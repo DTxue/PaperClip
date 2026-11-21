@@ -58,6 +58,7 @@ extension VocabularyTestView {
                         }
                     },
                     onRetryRecognition: { startBatchGrading(batchIndex: currentBatchIndex, retryPendingOnly: true) },
+                    onAIReport: didRecordSession ? { isShowingAIReport = true } : nil,
                     onManualReview: { cardID, isCorrect in
                         recordManualReview(cardID: cardID, isCorrect: isCorrect)
                     },

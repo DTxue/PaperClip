@@ -1,0 +1,102 @@
+import Foundation
+
+@main
+struct VocabularyTestAIReportBuilderTests {
+    static func main() {
+        let deckID = UUID()
+        let cards = [UUID(), UUID()]
+        let dates = [Date(timeIntervalSince1970: 1), Date(timeIntervalSince1970: 2), Date(timeIntervalSince1970: 3)]
+        let judgements: [[Bool]] = [[false, true], [false, false], [true, false]]
+        let sessions = judgements.enumerated().map { offset, results in
+            makeSource(deckID: deckID, cards: cards, id: UUID(), date: dates[offset], results: results)
+        }
+        let request = VocabularyTestAIReportBuilder.request(
+            deckID: deckID, kind: .spelling, sources: sessions, includeAnswerText: false
+        )!
+        expect(request.sessions.count == 3 && request.comparableQuestionCount == 2)
+        expect(request.sessions.first?.id == sessions[0].id && request.sessions.last?.id == sessions[2].id)
+        expect(request.evidence.contains { $0.category == .improved })
+        expect(request.evidence.contains { $0.category == .repeatedError })
+        expect(request.evidence.contains { $0.category == .repeatedPattern })
+        expect(request.evidence.contains { $0.category == .localErrorPattern })
+        expect(request.evidence.allSatisfy { $0.observed == nil && $0.expected == nil })
+        expect(Set(request.evidence.map(\.id)).count == request.evidence.count)
+
+        let changedCard = VocabularyStudySessionItem(
+            id: UUID(), cardID: cards[0], prompt: "changed", expectedAnswer: "answer A",
+            isCorrect: true, recognizedText: "answer A", judgement: .correct
+        )
+        let ineligible = VocabularyTestAIReportSource(
+            id: UUID(), deckID: deckID, kind: .spelling, completedAt: Date(timeIntervalSince1970: 4), totalCount: 1,
+            correctCount: 1, duration: 10, items: [changedCard],
+            completionEvidence: VocabularyStudySessionCompletionEvidence(
+                testKind: VocabularyFormalTestKind.spelling.rawValue,
+                frozenCardIDs: [cards[0]], questionFingerprints: ["changed"], batchCount: 1, resultVersion: 1
+            )
+        )
+        expect(VocabularyTestAIReportBuilder.isProvablyComplete(ineligible, deckID: deckID, kind: .spelling))
+        let changedRequest = VocabularyTestAIReportBuilder.request(
+            deckID: deckID, kind: .spelling, sources: sessions + [ineligible], includeAnswerText: true
+        )
+        expect(changedRequest?.comparableQuestionCount == 0)
+        expect(changedRequest?.evidence.contains(where: { $0.observed != nil && $0.expected != nil }) == true)
+        let textRequest = VocabularyTestAIReportBuilder.request(
+            deckID: deckID, kind: .spelling, sources: sessions, includeAnswerText: true
+        )!
+        expect(VocabularyTestAIReportCacheKey.make(request: request)
+            != VocabularyTestAIReportCacheKey.make(request: textRequest))
+        let legacy = VocabularyTestAIReportSource(
+            id: UUID(), deckID: deckID, kind: .spelling, completedAt: Date(), totalCount: 1,
+            correctCount: 1, duration: nil,
+            items: [VocabularyStudySessionItem(
+                cardID: cards[0], prompt: "提示", expectedAnswer: "答案", isCorrect: true, judgement: .correct
+            )], completionEvidence: nil
+        )
+        expect(!VocabularyTestAIReportBuilder.isProvablyComplete(legacy, deckID: deckID, kind: .spelling))
+        let nonconsecutiveRepeat = [
+            makeSource(deckID: deckID, cards: cards, id: UUID(), date: dates[0], results: [false, true]),
+            makeSource(deckID: deckID, cards: cards, id: UUID(), date: dates[1], results: [true, false]),
+            makeSource(deckID: deckID, cards: cards, id: UUID(), date: dates[2], results: [false, true])
+        ]
+        let repeatedRequest = VocabularyTestAIReportBuilder.request(
+            deckID: deckID, kind: .spelling, sources: nonconsecutiveRepeat, includeAnswerText: false
+        )!
+        expect(repeatedRequest.evidence.contains { $0.category == .repeatedError && $0.cardID == cards[0] })
+        expect(VocabularyTestAIReportBuilder.request(
+            deckID: UUID(), kind: .spelling, sources: sessions, includeAnswerText: true
+        ) == nil)
+        print("VocabularyTestAIReportBuilderTests: 11 passed")
+    }
+
+    private static func makeSource(
+        deckID: UUID,
+        cards: [UUID],
+        id: UUID,
+        date: Date,
+        results: [Bool]
+    ) -> VocabularyTestAIReportSource {
+        let items = cards.enumerated().map { index, cardID in
+            VocabularyStudySessionItem(
+                id: UUID(), cardID: cardID, prompt: "definition \(index)",
+                expectedAnswer: "answer \(index)", isCorrect: results[index],
+                recognizedText: results[index] ? "answer \(index)" : "wrong \(index)",
+                comment: results[index] ? "正确" : "本地拼写差异", judgement: results[index] ? .correct : .incorrect
+            )
+        }
+        return VocabularyTestAIReportSource(
+            id: id, deckID: deckID, kind: .spelling, completedAt: date,
+            totalCount: cards.count, correctCount: results.filter { $0 }.count,
+            duration: 42, items: items,
+            completionEvidence: VocabularyStudySessionCompletionEvidence(
+                testKind: VocabularyFormalTestKind.spelling.rawValue,
+                frozenCardIDs: cards,
+                questionFingerprints: cards.enumerated().map { index, _ in "spelling\u{0}spelling\u{0}definition \(index)\u{0}answer \(index)\u{0}" },
+                batchCount: 2, resultVersion: 3
+            )
+        )
+    }
+
+    private static func expect(_ value: @autoclosure () -> Bool) {
+        if !value() { fatalError("report evidence regression") }
+    }
+}

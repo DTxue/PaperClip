@@ -25,14 +25,33 @@ extension VocabularyTestView {
                 questionIDByCardID: Dictionary(uniqueKeysWithValues: session.questions.map { ($0.cardID, $0.id) }),
                 startedAt: startedAt,
                 activeDuration: activeDurationTracker.duration,
+                completionEvidence: VocabularyStudySessionCompletionEvidence(
+                    testKind: (handwritingTestKind == .spelling ? VocabularyFormalTestKind.spelling : .englishDefinition).rawValue,
+                    frozenCardIDs: session.questions.map(\.cardID),
+                    questionFingerprints: session.questions.map { question in
+                        [
+                            handwritingTestKind.rawValue,
+                            session.matchPolicy.rawValue,
+                            handwritingTestKind.prompt(term: question.term, definition: question.definition),
+                            handwritingTestKind.referenceAnswer(term: question.term, englishDefinition: question.englishDefinition),
+                            question.alternativeAnswersText
+                        ].joined(separator: "\u{0}")
+                    },
+                    batchCount: batches.count,
+                    resultVersion: max(1, session.resultVersion)
+                ),
                 modelContext: modelContext
             ) { batch, drawingIndex in
                 encodedDrawingData(for: batch, drawingIndex: drawingIndex)
             }
-            guard didCommit else { return }
+            guard didCommit else {
+                activeDurationTracker.resume()
+                return
+            }
             didRecordSession = true
             isPreparingNextBatch = false
         } catch {
+            activeDurationTracker.resume()
             alert = AppAlert(title: "无法记录测验结果", error: error)
         }
     }

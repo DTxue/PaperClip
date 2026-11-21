@@ -91,14 +91,15 @@ extension AIService {
                 contentItems.append(try imageContent(from: image))
             }
         }
-        contentItems.append(.text(VocabularyAIPrompts.handwritingRecognitionInstruction(
+        contentItems.append(.text(DictationAIPromptCatalog.handwritingPrompt(
             count: count,
-            isChinese: isChinese
+            language: isChinese ? "简体中文" : "英语"
         )))
 
         let configuration = AIRequestConfiguration.doubao(
             modelName: "豆包手写识别",
-            maxOutputTokens: VocabularyGradingOutputBudget.maxTokens(questionCount: count)
+            maxOutputTokens: VocabularyGradingOutputBudget.maxTokens(questionCount: count),
+            promptVersion: DictationAIPromptCatalog.handwritingVersion
         )
         return try await requestDecoded(
             VocabularyGradingResult.self,
@@ -109,13 +110,13 @@ extension AIService {
 
     static func recognizeChineseHandwrittenCharacter(image: UIImage) async throws -> String {
         let content: [ResponsesRequest.Content] = [
-            .text("识别这张单格图片中的一个手写汉字或标点。"),
             try imageContent(from: image),
-            .text(VocabularyAIPrompts.chineseCharacterRecognitionInstruction())
+            .text(DictationAIPromptCatalog.gridCharacterPrompt)
         ]
         let configuration = AIRequestConfiguration.doubao(
             modelName: "豆包单字手写识别",
-            maxOutputTokens: VocabularyGradingOutputBudget.maxTokens(questionCount: 1)
+            maxOutputTokens: VocabularyGradingOutputBudget.maxTokens(questionCount: 1),
+            promptVersion: DictationAIPromptCatalog.gridCharacterVersion
         )
         let result = try await requestDecoded(
             VocabularyGradingResult.self,
@@ -128,5 +129,25 @@ extension AIService {
         }
         let character = recognized.trimmingCharacters(in: .whitespacesAndNewlines)
         return character.count == 1 ? character : "�"
+    }
+}
+
+struct VocabularyAIReportTransport: VocabularyTestAIReportTransport {
+    func evaluate(_ request: VocabularyTestAIReportRequest) async throws -> VocabularyTestAIReportResponse {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        encoder.outputFormatting = [.sortedKeys]
+        let requestJSON = try String(decoding: encoder.encode(request), as: UTF8.self)
+        let prompt = "\(DictationAIPromptCatalog.completedReportPrompt)\n\nVocabularyTestAIReportRequest JSON:\n\(requestJSON)"
+        let configuration = AIRequestConfiguration.doubao(
+            modelName: "默写整场报告",
+            maxOutputTokens: 3_000,
+            promptVersion: request.promptVersion
+        )
+        return try await AIService.requestDecoded(
+            VocabularyTestAIReportResponse.self,
+            prompt,
+            configuration: configuration
+        )
     }
 }

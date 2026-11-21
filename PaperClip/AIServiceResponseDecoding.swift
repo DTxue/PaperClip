@@ -12,7 +12,7 @@ extension AIService {
             model: try inferenceID(for: configuration.model),
             thinking: configuration.thinking,
             maxOutputTokens: configuration.maxOutputTokens,
-            modelName: configuration.modelName
+            modelName: requestLabel(configuration)
         )
     }
 
@@ -45,7 +45,7 @@ extension AIService {
             model: try inferenceID(for: configuration.model),
             thinking: configuration.thinking,
             maxOutputTokens: configuration.maxOutputTokens,
-            modelName: configuration.modelName
+            modelName: requestLabel(configuration)
         )
     }
 
@@ -81,4 +81,9 @@ extension AIService {
         }
     }
 
+}
+
+private func requestLabel(_ configuration: AIRequestConfiguration) -> String {
+    guard let version = configuration.promptVersion else { return configuration.modelName }
+    return "\(configuration.modelName) [\(version)]"
 }

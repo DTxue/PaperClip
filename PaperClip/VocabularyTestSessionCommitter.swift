@@ -13,12 +13,23 @@ enum VocabularyTestSessionCommitter {
         questionIDByCardID: [UUID: UUID] = [:],
         startedAt: Date,
         activeDuration: TimeInterval? = nil,
+        completionEvidence: VocabularyStudySessionCompletionEvidence? = nil,
         modelContext: ModelContext,
         drawingData: (VocabularyTestBatch, Int) -> Data
     ) throws -> Bool {
         let finalAnswers = finalJudgedAnswers(in: batches)
         let questionCount = finalAnswers.count
         guard questionCount > 0 else { return false }
+        if let completionEvidence {
+            let judgedCardIDs = Set(finalAnswers.map { $0.card.id })
+            guard completionEvidence.testKind == (handwritingTestKind == .spelling ? VocabularyFormalTestKind.spelling.rawValue : VocabularyFormalTestKind.englishDefinition.rawValue),
+                  completionEvidence.version == 1,
+                  completionEvidence.batchCount == batches.count,
+                  completionEvidence.frozenCardIDs.count == questionCount,
+                  completionEvidence.questionFingerprints.count == questionCount,
+                  Set(completionEvidence.frozenCardIDs).count == questionCount,
+                  judgedCardIDs == Set(completionEvidence.frozenCardIDs) else { return false }
+        }
 
         let endedAt = Date.now
         let sessionDuration = max(0, activeDuration ?? endedAt.timeIntervalSince(startedAt))
@@ -66,7 +77,8 @@ enum VocabularyTestSessionCommitter {
             endedAt: endedAt,
             items: sessionItems,
             testSelectionDescription: testSelectionDescription,
-            duration: sessionDuration
+            duration: sessionDuration,
+            completionEvidence: completionEvidence
         ).makeSession() else { return false }
         modelContext.insert(session)
         return true
