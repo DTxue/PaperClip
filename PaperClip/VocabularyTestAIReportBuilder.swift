@@ -63,22 +63,21 @@ enum VocabularyTestAIReportBuilder {
                         questionNumber: questionNumber, priorID: nil, includeAnswerText: includeAnswerText,
                         note: "本地判定答错"
                     ))
-                    let priorIncorrectCount = maps.prefix(sessionOffset).enumerated().filter { earlierOffset, map in
+                    let incorrectComparableSessionCount = maps.enumerated().filter { earlierOffset, map in
                         guard let earlier = map[item.cardID]?.1,
                               earlier.resolvedTestJudgement == .incorrect,
                               let earlierFingerprint = fingerprint(for: item.cardID, in: selected[earlierOffset]),
                               let currentFingerprint = fingerprint(for: item.cardID, in: source) else { return false }
-                        return earlierFingerprint
-                            == currentFingerprint
+                        return earlierFingerprint == currentFingerprint
                     }.count
-                    if priorIncorrectCount > 0 {
+                    if selected.count == 3, sessionOffset == 2, incorrectComparableSessionCount >= 2 {
                         evidence.append(makeEvidence(
                             category: .repeatedError, source: source, item: item,
                             questionNumber: questionNumber, priorID: nil,
                             includeAnswerText: includeAnswerText, note: "至少两场判错，最新场仍判错"
                         ))
                     }
-                    if sessionOffset == selected.count - 1,
+                    if selected.count == 3, sessionOffset == 2,
                        let tag = errorTag(item.comment),
                        sessionsByErrorTag[tag, default: []].count >= 2 {
                         evidence.append(makeEvidence(

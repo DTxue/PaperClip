@@ -16,7 +16,8 @@ struct VocabularyTestAIReportBuilderTests {
         expect(request.sessions.count == 3 && request.comparableQuestionCount == 2)
         expect(request.sessions.first?.id == sessions[0].id && request.sessions.last?.id == sessions[2].id)
         expect(request.evidence.contains { $0.category == .improved })
-        expect(request.evidence.contains { $0.category == .repeatedError })
+        expect(request.evidence.contains { $0.category == .repeatedError && $0.cardID == cards[1] })
+        expect(!request.evidence.contains { $0.category == .repeatedError && $0.cardID == cards[0] })
         expect(request.evidence.contains { $0.category == .repeatedPattern })
         expect(request.evidence.contains { $0.category == .localErrorPattern })
         expect(request.evidence.allSatisfy { $0.observed == nil && $0.expected == nil })
@@ -62,6 +63,19 @@ struct VocabularyTestAIReportBuilderTests {
             deckID: deckID, kind: .spelling, sources: nonconsecutiveRepeat, includeAnswerText: false
         )!
         expect(repeatedRequest.evidence.contains { $0.category == .repeatedError && $0.cardID == cards[0] })
+        let wrongWrongCorrect = [
+            makeSource(deckID: deckID, cards: cards, id: UUID(), date: dates[0], results: [false, true]),
+            makeSource(deckID: deckID, cards: cards, id: UUID(), date: dates[1], results: [false, true]),
+            makeSource(deckID: deckID, cards: cards, id: UUID(), date: dates[2], results: [true, true])
+        ]
+        let recoveredRequest = VocabularyTestAIReportBuilder.request(
+            deckID: deckID, kind: .spelling, sources: wrongWrongCorrect, includeAnswerText: false
+        )!
+        expect(!recoveredRequest.evidence.contains { $0.category == .repeatedError && $0.cardID == cards[0] })
+        let twoSessions = VocabularyTestAIReportBuilder.request(
+            deckID: deckID, kind: .spelling, sources: Array(nonconsecutiveRepeat.prefix(2)), includeAnswerText: false
+        )!
+        expect(!twoSessions.evidence.contains { $0.category == .repeatedError })
         expect(VocabularyTestAIReportBuilder.request(
             deckID: UUID(), kind: .spelling, sources: sessions, includeAnswerText: true
         ) == nil)
