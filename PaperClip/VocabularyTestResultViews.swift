@@ -7,8 +7,11 @@ struct VocabularyTestResultsView: View {
     @Binding var enlargedImage: IdentifiableImage?
     var onContinue: (() -> Void)? = nil
     var onRetryRecognition: (() -> Void)? = nil
+    var onShowPendingReview: (() -> Void)? = nil
     var onAIReport: (() -> Void)? = nil
-    var onManualReview: ((UUID, Bool) -> Void)? = nil
+    var reviewVersion = 0
+    var onManualReview: ((Int, UUID, Int, Bool) -> Void)? = nil
+    @State private var manualReviewQuestion: VocabularyGradedQuestion?
     var continueTitle = "继续下一批"
     var showsContinueAction = true
 
@@ -42,7 +45,7 @@ struct VocabularyTestResultsView: View {
                         question: question,
                         handwritingTestKind: handwritingTestKind,
                         enlargedImage: $enlargedImage,
-                        onManualReview: onManualReview
+                        onOpenManualReview: onManualReview == nil ? nil : { manualReviewQuestion = question }
                     )
                     Divider()
                 }
@@ -64,6 +67,13 @@ struct VocabularyTestResultsView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.horizontal)
                 }
+                if let onShowPendingReview {
+                    Button("查看待确认题", systemImage: "hand.draw", action: onShowPendingReview)
+                        .buttonStyle(.bordered)
+                        .controlSize(.large)
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal)
+                }
                 if let onContinue, showsContinueAction {
                     Button(continueTitle, systemImage: continueTitle == "重试保存" ? "arrow.clockwise" : "arrow.right.circle.fill", action: onContinue)
                         .buttonStyle(.borderedProminent)
@@ -76,6 +86,12 @@ struct VocabularyTestResultsView: View {
         .sheet(item: $enlargedImage) { wrapper in
             VocabularyAnswerImagePreview(image: wrapper.image) {
                 enlargedImage = nil
+            }
+        }
+        .sheet(item: $manualReviewQuestion) { question in
+            VocabularyTestAdultReviewSheet(question: question) { isCorrect in
+                onManualReview?(question.batchID, question.card.id, reviewVersion, isCorrect)
+                manualReviewQuestion = nil
             }
         }
     }
@@ -105,6 +121,54 @@ struct VocabularyTestResultsView: View {
             Text(title).font(.caption).foregroundStyle(color)
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+private struct VocabularyTestAdultReviewSheet: View {
+    let question: VocabularyGradedQuestion
+    let onDecision: (Bool) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var originalInk: UIImage?
+    @State private var previewFailed = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("原始作答 · 第 \(question.globalIndex + 1) 题") {
+                    Text(question.card.definition)
+                    if let originalInk {
+                        Image(uiImage: originalInk)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(maxHeight: 300)
+                    } else {
+                        Button(previewFailed ? "预览失败，重新加载原笔迹" : "正在加载原笔迹…") {
+                            Task { await loadInk() }
+                        }
+                        .disabled(!previewFailed)
+                    }
+                }
+                Section("参考答案与复核") {
+                    Text(question.card.term)
+                    Text("请由成人核对原笔迹后确认。当前版本没有成人身份验证。")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    Button("确认正确") { onDecision(true) }
+                        .disabled(originalInk == nil)
+                    Button("确认错误") { onDecision(false) }
+                        .disabled(originalInk == nil)
+                }
+            }
+            .navigationTitle("成人复核")
+            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("关闭") { dismiss() } } }
+            .task { await loadInk() }
+        }
+    }
+
+    @MainActor
+    private func loadInk() async {
+        originalInk = await VocabularyHandwritingImageRenderer.render([question.drawing]).first ?? nil
+        previewFailed = originalInk == nil
     }
 }
 

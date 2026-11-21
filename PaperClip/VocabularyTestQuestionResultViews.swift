@@ -4,7 +4,7 @@ struct VocabularyTestQuestionResultRow: View {
     let question: VocabularyGradedQuestion
     let handwritingTestKind: VocabularyHandwritingTestKind
     @Binding var enlargedImage: IdentifiableImage?
-    var onManualReview: ((UUID, Bool) -> Void)? = nil
+    var onOpenManualReview: (() -> Void)? = nil
     @State private var restoredPreview: UIImage?
     @State private var previewFailed = false
 
@@ -93,14 +93,9 @@ struct VocabularyTestQuestionResultRow: View {
                     .foregroundStyle(.secondary)
             }
 
-            if isRecognitionFailure, let onManualReview {
-                HStack {
-                    Button("复核正确") { onManualReview(question.card.id, true) }
-                        .buttonStyle(.bordered)
-                    Button("复核错误") { onManualReview(question.card.id, false) }
-                        .buttonStyle(.bordered)
-                }
-                .font(.caption)
+            if isRecognitionFailure, let onOpenManualReview {
+                Button("请成人复核原笔迹", action: onOpenManualReview)
+                    .buttonStyle(.bordered)
             }
         }
     }

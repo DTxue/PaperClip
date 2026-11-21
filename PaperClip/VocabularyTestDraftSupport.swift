@@ -24,6 +24,7 @@ struct VocabularyTestBatch: Identifiable {
 }
 
 struct VocabularyGradedQuestion: Identifiable {
+    let batchID: Int
     let globalIndex: Int
     let card: VocabularyCard
     let drawing: PKDrawing

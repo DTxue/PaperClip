@@ -1,5 +1,18 @@
 import Foundation
 
+struct VocabularyPendingReviewSubmission {
+    let batchIndex: Int
+    let questionIndex: Int
+    let hasInk: Bool
+    let comment: String?
+}
+
+enum VocabularyPendingReviewLocator {
+    static func first(in submissions: [VocabularyPendingReviewSubmission]) -> VocabularyPendingReviewSubmission? {
+        submissions.first { $0.hasInk && $0.comment?.hasPrefix("识别失败：") == true }
+    }
+}
+
 enum VocabularyTestBatchPercent: Int, Codable, CaseIterable, Identifiable {
     case ten = 10
     case thirty = 30

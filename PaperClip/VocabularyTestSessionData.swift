@@ -162,14 +162,19 @@ extension VocabularyTestView {
     }
 
     func pendingReviewBatchLocation(in batches: [VocabularyTestBatch]) -> (batchIndex: Int, questionIndex: Int)? {
-        let pendingCardIDs = pendingReviewCardIDs(in: batches)
-        for (batchIndex, batch) in batches.enumerated() {
-            for (questionIndex, card) in batch.cards.enumerated() {
-                guard pendingCardIDs.contains(card.id) else { continue }
-                return (batchIndex, questionIndex)
+        let submissions = batches.enumerated().flatMap { batchIndex, batch in
+            batch.cards.indices.map { questionIndex in
+                VocabularyPendingReviewSubmission(
+                    batchIndex: batchIndex,
+                    questionIndex: questionIndex,
+                    hasInk: batch.drawings.indices.contains(questionIndex)
+                        && DrawingDataSupport.hasInk(batch.drawings[questionIndex]),
+                    comment: batch.result?.items.first(where: { $0.index == questionIndex + 1 })?.comment
+                )
             }
         }
-        return nil
+        guard let target = VocabularyPendingReviewLocator.first(in: submissions) else { return nil }
+        return (target.batchIndex, target.questionIndex)
     }
 
     func showPendingReviewQuestion() {

@@ -58,9 +58,12 @@ extension VocabularyTestView {
                         }
                     },
                     onRetryRecognition: { startBatchGrading(batchIndex: currentBatchIndex, retryPendingOnly: true) },
+                    onShowPendingReview: pendingReviewBatchLocation(in: batches) == nil
+                        ? nil : { showPendingReviewQuestion() },
                     onAIReport: didRecordSession ? { isShowingAIReport = true } : nil,
-                    onManualReview: { cardID, isCorrect in
-                        recordManualReview(cardID: cardID, isCorrect: isCorrect)
+                    reviewVersion: sessionSnapshot?.resultVersion ?? 0,
+                    onManualReview: { batchID, cardID, version, isCorrect in
+                        recordManualReview(batchID: batchID, cardID: cardID, expectedVersion: version, isCorrect: isCorrect)
                     },
                     continueTitle: didRecordSession ? "开始新测验"
                         : sessionIsComplete ? "重试保存" : "继续下一批",
@@ -96,11 +99,13 @@ extension VocabularyTestView {
         return latestByCardID.values.sorted { $0.globalIndex < $1.globalIndex }
     }
 
-    func recordManualReview(cardID: UUID, isCorrect: Bool) {
-        guard batches.indices.contains(currentBatchIndex),
-              batches[currentBatchIndex].status == .graded,
-              let localIndex = batches[currentBatchIndex].cards.firstIndex(where: { $0.id == cardID }),
-              let result = batches[currentBatchIndex].result else { return }
+    func recordManualReview(batchID: Int, cardID: UUID, expectedVersion: Int, isCorrect: Bool) {
+        guard sessionSnapshot?.resultVersion == expectedVersion,
+              let batchIndex = batches.firstIndex(where: { $0.id == batchID && $0.status == .graded }),
+              let localIndex = batches[batchIndex].cards.firstIndex(where: { $0.id == cardID }),
+              batches[batchIndex].drawings.indices.contains(localIndex),
+              DrawingDataSupport.hasInk(batches[batchIndex].drawings[localIndex]),
+              let result = batches[batchIndex].result else { return }
         let itemIndex = localIndex + 1
         guard result.items.contains(where: { $0.index == itemIndex && $0.comment.hasPrefix("识别失败：") }) else { return }
         let revisedItems = result.items.map { item in
@@ -112,12 +117,17 @@ extension VocabularyTestView {
                 recognizedText: item.recognizedText
             )
         }
-        batches[currentBatchIndex].result = VocabularyGradingResult(items: revisedItems)
+        let previousResult = batches[batchIndex].result
+        batches[batchIndex].result = VocabularyGradingResult(items: revisedItems)
         if var session = sessionSnapshot {
             session.resultVersion += 1
             sessionSnapshot = session
         }
-        saveTestDraft()
+        guard saveTestDraft() else {
+            batches[batchIndex].result = previousResult
+            if var session = sessionSnapshot { session.resultVersion = expectedVersion; sessionSnapshot = session }
+            return
+        }
         finishSessionIfReady()
     }
 

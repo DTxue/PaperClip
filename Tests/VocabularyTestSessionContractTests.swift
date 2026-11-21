@@ -8,9 +8,10 @@ struct VocabularyTestSessionContractTests {
         testRoundingAndSmallCollections()
         testBatchSelectionPreservesFrozenQueueOrderAndRestoresActiveBatch()
         testPendingReviewQuestionsStayInTheirOriginalBatch()
+        testPendingReviewLocatesSubmittedInkAcrossBatches()
         try testSessionSnapshotCodableRoundTrip()
         testActivityDurationPausesAndResumesWithoutDoubleCounting()
-        print("VocabularyTestSessionContractTests: 6 passed")
+        print("VocabularyTestSessionContractTests: 7 passed")
     }
 
     private static func testFiveBatchPercentagesUseFrozenTotalAndRemainingCap() {
@@ -60,6 +61,16 @@ struct VocabularyTestSessionContractTests {
         expect(selection.questionIDs == [ids[2], ids[3], ids[4]])
         expect(selection.remainingQuestionCount == 4)
         expect(selection.selectableQuestionCount == 3)
+    }
+
+    private static func testPendingReviewLocatesSubmittedInkAcrossBatches() {
+        let submissions = [
+            VocabularyPendingReviewSubmission(batchIndex: 0, questionIndex: 6, hasInk: false, comment: "未作答"),
+            VocabularyPendingReviewSubmission(batchIndex: 1, questionIndex: 2, hasInk: true, comment: "识别失败：未识别到答案"),
+            VocabularyPendingReviewSubmission(batchIndex: 1, questionIndex: 3, hasInk: true, comment: "正确")
+        ]
+        let target = VocabularyPendingReviewLocator.first(in: submissions)
+        expect(target?.batchIndex == 1 && target?.questionIndex == 2)
     }
 
     private static func testSessionSnapshotCodableRoundTrip() throws {
