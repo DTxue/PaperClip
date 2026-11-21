@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		E10000000000000000000009 /* VocabularyErrorPattern.swift in Sources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000009 /* VocabularyErrorPattern.swift */; };
 		E10000000000000000000008 /* VocabularyStudySessionAICacheEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000008 /* VocabularyStudySessionAICacheEntry.swift */; };
 		E10000000000000000000006 /* VocabularyTestAIReportViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000006 /* VocabularyTestAIReportViews.swift */; };
 		E10000000000000000000007 /* VocabularyHandwritingCorrectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000007 /* VocabularyHandwritingCorrectionView.swift */; };
@@ -294,6 +295,7 @@
 		E20000000000000000000007 /* VocabularyHandwritingCorrectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyHandwritingCorrectionView.swift; sourceTree = "<group>"; };
 		E20000000000000000000004 /* VocabularyStudySessionCompletionEvidence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyStudySessionCompletionEvidence.swift; sourceTree = "<group>"; };
 		E20000000000000000000005 /* VocabularyTestAIReportBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTestAIReportBuilder.swift; sourceTree = "<group>"; };
+		E20000000000000000000009 /* VocabularyErrorPattern.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyErrorPattern.swift; sourceTree = "<group>"; };
 		E20000000000000000000003 /* DictationAIPromptCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictationAIPromptCatalog.swift; sourceTree = "<group>"; };
 		E20000000000000000000001 /* VocabularyTestBatchCheckView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTestBatchCheckView.swift; sourceTree = "<group>"; };
 		E20000000000000000000002 /* VocabularyTestGradingRetryPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTestGradingRetryPolicy.swift; sourceTree = "<group>"; };
@@ -777,6 +779,7 @@
 				E20000000000000000000007 /* VocabularyHandwritingCorrectionView.swift */,
 				E20000000000000000000004 /* VocabularyStudySessionCompletionEvidence.swift */,
 				E20000000000000000000005 /* VocabularyTestAIReportBuilder.swift */,
+				E20000000000000000000009 /* VocabularyErrorPattern.swift */,
 				E20000000000000000000003 /* DictationAIPromptCatalog.swift */,
 				E20000000000000000000002 /* VocabularyTestGradingRetryPolicy.swift */,
 				E20000000000000000000001 /* VocabularyTestBatchCheckView.swift */,
@@ -1167,6 +1170,7 @@
 				E10000000000000000000007 /* VocabularyHandwritingCorrectionView.swift in Sources */,
 				E10000000000000000000004 /* VocabularyStudySessionCompletionEvidence.swift in Sources */,
 				E10000000000000000000005 /* VocabularyTestAIReportBuilder.swift in Sources */,
+				E10000000000000000000009 /* VocabularyErrorPattern.swift in Sources */,
 				E10000000000000000000003 /* DictationAIPromptCatalog.swift in Sources */,
 				E10000000000000000000002 /* VocabularyTestGradingRetryPolicy.swift in Sources */,
 				E10000000000000000000001 /* VocabularyTestBatchCheckView.swift in Sources */,

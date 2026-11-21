@@ -114,16 +114,12 @@ enum VocabularyTestMasteryCalculator {
         for session in sessions {
             guard let testKind = VocabularyFormalTestKind(sessionKind: session.kind) else { continue }
 
-            // Legacy partial batches and ambiguous records remain visible in history,
-            // but are excluded from formal mastery totals.
-            guard session.totalCount > 0,
-                  session.items.count == session.totalCount,
-                  session.items.allSatisfy({
-                      $0.resolvedTestJudgement == .correct || $0.resolvedTestJudgement == .incorrect
-                  }) else { continue }
-
+            // Older formal sessions may include a mixture of resolved and
+            // unresolved items. Keep only each item's confirmed judgement.
+            guard session.totalCount > 0 else { continue }
             for item in session.items {
-                guard let judgement = item.resolvedTestJudgement else { continue }
+                guard let judgement = item.resolvedTestJudgement,
+                      judgement == .correct || judgement == .incorrect else { continue }
                 records.append(VocabularyTestJudgementRecord(
                     sessionID: session.sessionID,
                     sessionEndedAt: session.endedAt,

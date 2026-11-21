@@ -24,6 +24,7 @@ struct VocabularyTestAIReportLoader: View {
     @Environment(\.modelContext) private var modelContext
     let deckID: UUID
     let testKind: VocabularyFormalTestKind
+    var throughSessionID: UUID? = nil
     let onDismiss: () -> Void
 
     @State private var sources: [VocabularyTestAIReportSource] = []
@@ -35,6 +36,7 @@ struct VocabularyTestAIReportLoader: View {
     @State private var includesAnswerText = false
     @State private var errorMessage: String?
     @State private var selectedSessionID: UUID?
+    @State private var focusedCardID: UUID?
 
     private var kindTitle: String {
         testKind == .spelling ? "默写" : "英文释义手写"
@@ -96,7 +98,10 @@ struct VocabularyTestAIReportLoader: View {
                                             .font(.footnote)
                                             .foregroundStyle(.secondary)
                                     }
-                                    Button("查看这场记录") { selectedSessionID = evidence.sessionID }
+                                    Button("查看这场记录的第 \(evidence.questionNumber) 题") {
+                                        focusedCardID = evidence.cardID
+                                        selectedSessionID = evidence.sessionID
+                                    }
                                         .font(.caption)
                                 }
                             }
@@ -115,6 +120,7 @@ struct VocabularyTestAIReportLoader: View {
                                         if let evidence = request.evidence.first(where: { $0.id == evidenceID }) {
                                             Button("查看第 \(evidence.questionNumber) 题") {
                                                 selectedSessionID = evidence.sessionID
+                                                focusedCardID = evidence.cardID
                                             }
                                             .font(.caption)
                                         }
@@ -133,7 +139,10 @@ struct VocabularyTestAIReportLoader: View {
                 set: { if !$0 { selectedSessionID = nil } }
             )) {
                 if let selectedSessionID {
-                    VocabularyStudySessionDetailLoader(sessionID: selectedSessionID, onDismiss: { self.selectedSessionID = nil })
+                    VocabularyStudySessionDetailLoader(
+                        sessionID: selectedSessionID, focusCardID: focusedCardID,
+                        onDismiss: { self.selectedSessionID = nil }
+                    )
                 }
             }
         }
@@ -147,6 +156,13 @@ struct VocabularyTestAIReportLoader: View {
                 sortBy: [SortDescriptor(\.endedAt, order: .reverse)]
             )
             storedSessions = try modelContext.fetch(descriptor)
+            if let throughSessionID {
+                if let selected = storedSessions.first(where: { $0.id == throughSessionID }) {
+                    storedSessions = storedSessions.filter { $0.endedAt <= selected.endedAt }
+                } else {
+                    storedSessions = []
+                }
+            }
             sources = storedSessions.map { session in
                 VocabularyTestAIReportSource(
                     id: session.id,

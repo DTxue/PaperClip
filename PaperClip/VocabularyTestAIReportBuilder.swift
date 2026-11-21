@@ -71,15 +71,17 @@ enum VocabularyTestAIReportBuilder {
                         ))
                     }
                     let matchingPatternSessions = maps.enumerated().filter { patternOffset, map in
-                        guard let patternItem = map[item.cardID]?.1,
-                              patternItem.resolvedTestJudgement == .incorrect,
-                              errorTag(patternItem.comment) == errorTag(item.comment),
-                              fingerprint(for: item.cardID, in: selected[patternOffset])
-                                == fingerprint(for: item.cardID, in: source) else { return false }
-                        return true
+                        map.values.contains { _, patternItem in
+                            guard patternItem.resolvedTestJudgement == .incorrect,
+                                  errorTag(patternItem) == errorTag(item),
+                                  source.items.contains(where: { $0.cardID == patternItem.cardID }),
+                                  fingerprint(for: patternItem.cardID, in: selected[patternOffset])
+                                    == fingerprint(for: patternItem.cardID, in: source) else { return false }
+                            return true
+                        }
                     }.count
                     if selected.count == 3, sessionOffset == 2,
-                       errorTag(item.comment) != nil, matchingPatternSessions >= 2 {
+                       errorTag(item) != nil, matchingPatternSessions >= 2 {
                         evidence.append(makeEvidence(
                             category: .repeatedPattern, source: source, item: item,
                             questionNumber: questionNumber, priorID: nil,
@@ -120,12 +122,12 @@ enum VocabularyTestAIReportBuilder {
             }
 
             let repeatedComments = Dictionary(grouping: wrongItems.compactMap { _, item -> (String, UUID)? in
-                guard let tag = errorTag(item.comment) else { return nil }
+                guard let tag = errorTag(item) else { return nil }
                 return (tag, item.cardID)
             }, by: \.0)
             let repeatedCardIDs = Set(repeatedComments.values.flatMap { $0.map(\.1) })
             for item in source.items where repeatedCardIDs.contains(item.cardID) {
-                guard let tag = errorTag(item.comment) else { continue }
+                guard let tag = errorTag(item) else { continue }
                 guard let grouped = repeatedComments[tag], Set(grouped.map(\.1)).count >= 2 else { continue }
                 evidence.append(makeEvidence(
                     category: .localErrorPattern, source: source, item: item,
@@ -188,10 +190,11 @@ enum VocabularyTestAIReportBuilder {
         return source.completionEvidence?.questionFingerprints[index]
     }
 
-    private static func errorTag(_ comment: String) -> String? {
-        let tag = comment.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !tag.isEmpty, tag != "正确", tag != "人工复核错误" else { return nil }
-        return tag
+    private static func errorTag(_ item: VocabularyStudySessionItem) -> String? {
+        guard item.resolvedTestJudgement == .incorrect else { return nil }
+        return VocabularyErrorPatternExtractor.extract(
+            observed: item.recognizedText, expected: item.expectedAnswer
+        ).first?.key
     }
 
     private static func makeEvidence(

@@ -407,6 +407,7 @@ run_swift_test StatisticsSnapshotTests \
     Tests/StatisticsSnapshotTests.swift
 
 run_swift_test VocabularyTestAIReportBuilderTests \
+    PaperClip/VocabularyErrorPattern.swift \
     PaperClip/VocabularyStudySessionItem.swift \
     PaperClip/VocabularyTestMastery.swift \
     PaperClip/VocabularyStudySessionCompletionEvidence.swift \

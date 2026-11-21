@@ -3,6 +3,11 @@ import Foundation
 @main
 struct VocabularyTestAIReportBuilderTests {
     static func main() {
+        let firstEdit = VocabularyErrorPatternExtractor.extract(observed: "己然", expected: "已然")
+        let secondEdit = VocabularyErrorPatternExtractor.extract(observed: "可己", expected: "可已")
+        expect(firstEdit.first?.key == secondEdit.first?.key)
+        expect(firstEdit.first?.position == 1 && secondEdit.first?.position == 2)
+        expect(VocabularyErrorPatternExtractor.extract(observed: "", expected: "已").isEmpty)
         let deckID = UUID()
         let cards = [UUID(), UUID()]
         let dates = [Date(timeIntervalSince1970: 1), Date(timeIntervalSince1970: 2), Date(timeIntervalSince1970: 3)]
@@ -80,7 +85,7 @@ struct VocabularyTestAIReportBuilderTests {
         let unrelatedSameLabel = unrelatedCardIDs.enumerated().map { offset, cardID in
             makeSource(
                 deckID: deckID, cards: [cardID], id: UUID(),
-                date: dates[offset], results: [false]
+                date: dates[offset], results: [false], wrongText: "wrong"
             )
         }
         let unrelatedPatternRequest = VocabularyTestAIReportBuilder.request(
@@ -98,13 +103,14 @@ struct VocabularyTestAIReportBuilderTests {
         cards: [UUID],
         id: UUID,
         date: Date,
-        results: [Bool]
+        results: [Bool],
+        wrongText: String? = nil
     ) -> VocabularyTestAIReportSource {
         let items = cards.enumerated().map { index, cardID in
             VocabularyStudySessionItem(
                 id: UUID(), cardID: cardID, prompt: "definition \(index)",
-                expectedAnswer: "answer \(index)", isCorrect: results[index],
-                recognizedText: results[index] ? "answer \(index)" : "wrong \(index)",
+                expectedAnswer: "answer a\(index)", isCorrect: results[index],
+                recognizedText: results[index] ? "answer a\(index)" : (wrongText ?? "answer x\(index)"),
                 comment: results[index] ? "正确" : "本地拼写差异", judgement: results[index] ? .correct : .incorrect
             )
         }
@@ -115,7 +121,7 @@ struct VocabularyTestAIReportBuilderTests {
             completionEvidence: VocabularyStudySessionCompletionEvidence(
                 testKind: VocabularyFormalTestKind.spelling.rawValue,
                 frozenCardIDs: cards,
-                questionFingerprints: cards.enumerated().map { index, _ in "spelling\u{0}spelling\u{0}definition \(index)\u{0}answer \(index)\u{0}" },
+                questionFingerprints: cards.enumerated().map { index, _ in "spelling\u{0}spelling\u{0}definition \(index)\u{0}answer a\(index)\u{0}" },
                 batchCount: 2, resultVersion: 3
             )
         )

@@ -4,7 +4,7 @@ import Foundation
 struct VocabularyTestMasteryTests {
     static func main() throws {
         try testLegacySessionItemDecodesWithoutJudgement()
-        try testOnlyCompleteFormalSessionsBecomeMasteryRecords()
+        try testConfirmedItemsFromLegacyPartialFormalSessionCount()
         testMasteryThresholdAndWrongAnswerReset()
         testUnansweredAndRecognitionFailureDoNotChangeStreak()
         testTestKindsAreTrackedSeparately()
@@ -20,7 +20,7 @@ struct VocabularyTestMasteryTests {
         expect(item.resolvedTestJudgement == .incorrect)
     }
 
-    private static func testOnlyCompleteFormalSessionsBecomeMasteryRecords() throws {
+    private static func testConfirmedItemsFromLegacyPartialFormalSessionCount() throws {
         let cardID = UUID(uuidString: "00000000-0000-0000-0000-000000000010")!
         let item = VocabularyStudySessionItem(
             cardID: cardID,
@@ -40,8 +40,10 @@ struct VocabularyTestMasteryTests {
             sessionID: UUID(),
             endedAt: .now,
             kind: "测验",
-            totalCount: 2,
-            items: [item]
+            totalCount: 3,
+            items: [item,
+                VocabularyStudySessionItem(cardID: UUID(), prompt: "提示2", expectedAnswer: "答案2", isCorrect: false, recognizedText: "错字", comment: "拼写错误"),
+                VocabularyStudySessionItem(cardID: UUID(), prompt: "提示3", expectedAnswer: "答案3", isCorrect: false, comment: "未作答")]
         )
         let learning = VocabularyTestMasterySessionInput(
             sessionID: UUID(),
@@ -51,7 +53,7 @@ struct VocabularyTestMasteryTests {
             items: [item]
         )
         let records = VocabularyTestMasteryCalculator.records(from: [complete, partial, learning])
-        expect(records.count == 1)
+        expect(records.count == 3)
         expect(records[0].judgement == .correct)
         expect(records[0].testKind == .spelling)
     }
