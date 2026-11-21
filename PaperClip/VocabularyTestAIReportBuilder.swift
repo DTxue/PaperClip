@@ -30,13 +30,6 @@ enum VocabularyTestAIReportBuilder {
         let maps = selected.map { source in
             Dictionary(uniqueKeysWithValues: source.items.enumerated().map { ($0.element.cardID, ($0.offset + 1, $0.element)) })
         }
-        var sessionsByErrorTag: [String: Set<Int>] = [:]
-        for (offset, source) in selected.enumerated() {
-            for item in source.items where item.resolvedTestJudgement == .incorrect {
-                guard let tag = errorTag(item.comment) else { continue }
-                sessionsByErrorTag[tag, default: []].insert(offset)
-            }
-        }
         let comparableCardIDs: Set<UUID>
         if maps.count >= 2 {
             let previous = maps[maps.count - 2]
@@ -77,9 +70,16 @@ enum VocabularyTestAIReportBuilder {
                             includeAnswerText: includeAnswerText, note: "至少两场判错，最新场仍判错"
                         ))
                     }
+                    let matchingPatternSessions = maps.enumerated().filter { patternOffset, map in
+                        guard let patternItem = map[item.cardID]?.1,
+                              patternItem.resolvedTestJudgement == .incorrect,
+                              errorTag(patternItem.comment) == errorTag(item.comment),
+                              fingerprint(for: item.cardID, in: selected[patternOffset])
+                                == fingerprint(for: item.cardID, in: source) else { return false }
+                        return true
+                    }.count
                     if selected.count == 3, sessionOffset == 2,
-                       let tag = errorTag(item.comment),
-                       sessionsByErrorTag[tag, default: []].count >= 2 {
+                       errorTag(item.comment) != nil, matchingPatternSessions >= 2 {
                         evidence.append(makeEvidence(
                             category: .repeatedPattern, source: source, item: item,
                             questionNumber: questionNumber, priorID: nil,

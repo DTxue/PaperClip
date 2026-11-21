@@ -76,10 +76,21 @@ struct VocabularyTestAIReportBuilderTests {
             deckID: deckID, kind: .spelling, sources: Array(nonconsecutiveRepeat.prefix(2)), includeAnswerText: false
         )!
         expect(!twoSessions.evidence.contains { $0.category == .repeatedError })
+        let unrelatedCardIDs = cards + [UUID()]
+        let unrelatedSameLabel = unrelatedCardIDs.enumerated().map { offset, cardID in
+            makeSource(
+                deckID: deckID, cards: [cardID], id: UUID(),
+                date: dates[offset], results: [false]
+            )
+        }
+        let unrelatedPatternRequest = VocabularyTestAIReportBuilder.request(
+            deckID: deckID, kind: .spelling, sources: unrelatedSameLabel, includeAnswerText: false
+        )!
+        expect(!unrelatedPatternRequest.evidence.contains { $0.category == .repeatedPattern })
         expect(VocabularyTestAIReportBuilder.request(
             deckID: UUID(), kind: .spelling, sources: sessions, includeAnswerText: true
         ) == nil)
-        print("VocabularyTestAIReportBuilderTests: 11 passed")
+        print("VocabularyTestAIReportBuilderTests: passed")
     }
 
     private static func makeSource(
