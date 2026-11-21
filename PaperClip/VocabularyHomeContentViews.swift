@@ -31,8 +31,8 @@ struct VocabularyHomeOverview: View {
                     color: Color.indigo
                 )
                 VocabularyMetricTile(
-                    value: "\(snapshot.dueCount)",
-                    label: "今日待复习次数",
+                    value: "\(snapshot.masteryCandidateCount)",
+                    label: "未测或待巩固",
                     icon: "clock.fill",
                     color: Color.orange
                 )

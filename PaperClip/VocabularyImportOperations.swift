@@ -7,17 +7,13 @@ enum VocabularyImportOperations {
         in modelContext: ModelContext,
         kind: VocabularyDeckKind = .word,
         title: String,
-        dailyNewLimit: Int,
-        desiredRetention: Double,
         sourceName: String,
         preset: VocabularyImportPreset,
         importResult: VocabularyImportResult
     ) throws -> VocabularyDeck {
         let projection = importResult.projection
         let deck = VocabularyDeck(
-            title: title.trimmingCharacters(in: .whitespacesAndNewlines),
-            dailyNewLimit: dailyNewLimit,
-            desiredRetention: desiredRetention
+            title: title.trimmingCharacters(in: .whitespacesAndNewlines)
         )
         deck.kind = kind
         modelContext.insert(deck)

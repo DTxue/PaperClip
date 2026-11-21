@@ -20,7 +20,7 @@ extension VocabularyTestView {
                 batches: batches,
                 handwritingTestKind: handwritingTestKind,
                 kind: kind,
-                testSelectionDescription: activeTestSelectionDescription,
+                testSelectionDescription: nil,
                 sessionID: session.sessionID,
                 questionIDByCardID: Dictionary(uniqueKeysWithValues: session.questions.map { ($0.cardID, $0.id) }),
                 startedAt: startedAt,

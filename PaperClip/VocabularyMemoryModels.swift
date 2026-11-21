@@ -4,6 +4,8 @@ import SwiftData
 extension PaperClipSchemaV1 {
 @Model
 final class VocabularyMemoryState {
+    // Historical V1 entity. Keep its persisted shape for migration compatibility; production
+    // mastery is derived from complete formal test sessions.
     @Attribute(.unique) var id: UUID
     var deckID: UUID?
     var cardID: UUID
@@ -63,38 +65,4 @@ extension VocabularyMemoryState {
         [\.id]
     }
 
-    static var futureDuePropertiesToFetch: [PartialKeyPath<VocabularyMemoryState>] {
-        [\.deckID, \.cardID, \.direction]
-    }
-
-    static var dueLookupPropertiesToFetch: [PartialKeyPath<VocabularyMemoryState>] {
-        [\.cardID, \.direction, \.dueDate]
-    }
-
-    static var sessionPropertiesToFetch: [PartialKeyPath<VocabularyMemoryState>] {
-        [
-            \.cardID,
-            \.direction,
-            \.dueDate,
-            \.stage,
-            \.stability,
-            \.lastReviewDate,
-            \.lapseCount,
-            \.difficulty
-        ]
-    }
-
-    static var masteryPropertiesToFetch: [PartialKeyPath<VocabularyMemoryState>] {
-        [
-            \.cardID,
-            \.direction,
-            \.dueDate,
-            \.stage,
-            \.stability,
-            \.lastReviewDate,
-            \.difficulty,
-            \.reviewCount,
-            \.lapseCount
-        ]
-    }
 }

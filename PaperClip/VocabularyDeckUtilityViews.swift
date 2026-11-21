@@ -63,24 +63,6 @@ struct VocabularyDeckSettingsView: View {
                 }
             }
 
-            VocabularyDeckSchedulingSection(
-                kind: deck.kind,
-                dailyNewLimit: Binding(
-                    get: { deck.dailyNewLimit },
-                    set: {
-                        deck.dailyNewLimit = $0
-                        saveDeckSettings()
-                    }
-                ),
-                desiredRetention: Binding(
-                    get: { deck.desiredRetention },
-                    set: {
-                        deck.desiredRetention = $0
-                        saveDeckSettings()
-                    }
-                )
-            )
-
             if deck.kind.usesWordSpecificFeatures {
                 VocabularyDeckDistractorConfigSection(
                     totalCount: $totalCount,

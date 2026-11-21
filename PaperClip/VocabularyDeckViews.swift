@@ -7,10 +7,8 @@ struct VocabularyDeckView: View {
     @Environment(\.modelContext) var modelContext
 
     @State var allCards: [VocabularyCardRowData] = []
-    @State var states: [VocabularyMemoryState] = []
     @State var selection: VocabularyDeckSection? = .words
     @State var searchText = ""
-    @State var todayReviewCount = 0
     @State var isImporting = false
     @State var editingCard: VocabularyCardRowData?
     @State var cardToDelete: VocabularyCardRowData?

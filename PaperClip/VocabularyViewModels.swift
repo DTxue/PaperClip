@@ -47,13 +47,6 @@ extension VocabularyDeckKind {
         }
     }
 
-    func dailyNewLimitText(_ count: Int) -> String {
-        switch self {
-        case .word: "每日新词：\(count)"
-        case .sentence: "每日新内容：\(count)"
-        case .dictationChinese, .dictationOther: "每日新内容：\(count)"
-        }
-    }
 }
 
 extension VocabularyDirection {

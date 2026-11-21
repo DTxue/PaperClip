@@ -54,17 +54,11 @@ enum VocabularyContextPracticeFlow {
         let sourceFingerprint = VocabularyContextPracticeSourceFingerprint.make(
             cards: allInputs
         )
-        let states = try modelContext.fetchVocabularyMemoryStates(
-            deckID: deck.id,
-            direction: .definitionToTerm,
-            propertiesToFetch: VocabularyMemoryState.sessionPropertiesToFetch
-        )
+        let records = try modelContext.fetchVocabularyTestMasteryRecords(deckID: deck.id)
         let queue = VocabularyStudyQueueBuilder.buildQueue(
             cards: cards,
-            states: states,
-            deck: deck,
-            maximumQueueCount: max(0, maximumCardCount),
-            freshSampler: { _, _ in [] }
+            records: records,
+            maximumQueueCount: max(0, maximumCardCount)
         )
         guard !queue.isEmpty else {
             throw VocabularyContextPracticeFlowError.noCards

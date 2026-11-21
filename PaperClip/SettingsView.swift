@@ -11,7 +11,6 @@ struct SettingsView: View {
         } detail: {
             switch selection {
             case .appearance: AppearanceSettingsView()
-            case .fsrs:       FSRSExplanationView()
             case .ai:         AISettingsView()
             case .diary:      DiarySettingsView()
             case .data:       DataBackupSettingsView()

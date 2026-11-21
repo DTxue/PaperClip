@@ -12,7 +12,6 @@ struct VocabularyFlashcardView: View {
     @Environment(\.accessibilityReduceMotion) var reduceMotion
 
     @State var allCards: [VocabularyCard] = []
-    @State var states: [VocabularyMemoryState] = []
     @State var queue: [VocabularyCard] = []
     @State var nextRound: [VocabularyCard] = []
     @State var index = 0

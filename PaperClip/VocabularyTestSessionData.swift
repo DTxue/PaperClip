@@ -9,9 +9,7 @@ extension VocabularyTestView {
         batches = []
         currentBatchIndex = 0
         currentIndex = 0
-        sessionMode = nil
         didRecordSession = false
-        questionCount = 5
         startedAt = .now
         activeDurationTracker.reset()
         draftDrawingDataCache.removeAll()
@@ -115,15 +113,12 @@ extension VocabularyTestView {
         )
         currentBatchIndex = batches.count - 1
         currentIndex = 0
-        questionCount = cards.count
         session.selectedBatchPercent = selectedBatchPercent
         session.currentBatchID = batchID
         session.currentQuestionID = selectedQuestions.first?.id
         session.lastActivityCheckpointAt = .now
         sessionSnapshot = session
-        sessionMode = .regular
         isPreparingNextBatch = false
-        activeTestSelectionDescription = nil
         activeDurationTracker.resume()
         replaceCurrentDrawing(with: PKDrawing())
         saveTestDraft()
@@ -150,18 +145,11 @@ extension VocabularyTestView {
     func fetchSessionData() {
         let deckID = deck.id
         do {
-            let data = try modelContext.fetchVocabularySessionData(
-                deckID: deckID,
-                direction: handwritingTestKind.reviewDirection,
-                statePropertiesToFetch: VocabularyMemoryState.sessionPropertiesToFetch
-            )
-            allCards = data.cards.filter {
+            allCards = try modelContext.fetchVocabularySessionCards(deckID: deckID).filter {
                 handwritingTestKind.isEligible(englishDefinition: $0.englishDefinition)
             }
-            states = data.states
         } catch {
             allCards = []
-            states = []
             alert = AppAlert(title: "无法读取测验题库", error: error)
         }
     }

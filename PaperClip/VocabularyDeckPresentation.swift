@@ -4,8 +4,6 @@ extension VocabularyDeckView {
     var snapshot: VocabularyDeckSnapshot {
         VocabularyDeckSnapshot(
             cards: allCards,
-            states: states,
-            todayReviewCount: todayReviewCount,
             searchText: searchText
         )
     }
@@ -73,7 +71,6 @@ extension View {
             .appAlert(owner.$alert)
             .task(id: owner.deckRefreshID) {
                 owner.refreshDeckSnapshot()
-                owner.refreshTodayReviewCount()
             }
     }
 }

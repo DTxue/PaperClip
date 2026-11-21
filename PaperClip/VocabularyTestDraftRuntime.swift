@@ -226,13 +226,11 @@ extension VocabularyTestView {
             activeDurationTracker.restore(accumulatedDuration: session.activeDuration)
             selectedBatchPercent = session.selectedBatchPercent
             startedAt = session.startedAt
-            sessionMode = .regular
             didRecordSession = false
             currentBatchIndex = min(max(0, draft.currentBatchIndex), max(0, batches.count - 1))
             currentIndex = max(0, draft.currentQuestionIndex)
             if batches.indices.contains(currentBatchIndex) {
                 currentIndex = min(currentIndex, max(0, batches[currentBatchIndex].cards.count - 1))
-                questionCount = batches[currentBatchIndex].cards.count
                 if batches[currentBatchIndex].status == .answering {
                     activeDurationTracker.resume()
                 }

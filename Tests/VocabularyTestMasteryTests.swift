@@ -4,12 +4,13 @@ import Foundation
 struct VocabularyTestMasteryTests {
     static func main() throws {
         try testLegacySessionItemDecodesWithoutJudgement()
+        try testOnlyCompleteFormalSessionsBecomeMasteryRecords()
         testMasteryThresholdAndWrongAnswerReset()
         testUnansweredAndRecognitionFailureDoNotChangeStreak()
         testTestKindsAreTrackedSeparately()
         testDuplicatePerSessionCountsAtMostOnce()
         testSameTimeSessionsUseStableIDOrder()
-        print("VocabularyTestMasteryTests: 6 passed")
+        print("VocabularyTestMasteryTests: 7 passed")
     }
 
     private static func testLegacySessionItemDecodesWithoutJudgement() throws {
@@ -17,6 +18,42 @@ struct VocabularyTestMasteryTests {
         let item = try JSONDecoder().decode(VocabularyStudySessionItem.self, from: data)
         expect(item.judgement == nil)
         expect(item.resolvedTestJudgement == .incorrect)
+    }
+
+    private static func testOnlyCompleteFormalSessionsBecomeMasteryRecords() throws {
+        let cardID = UUID(uuidString: "00000000-0000-0000-0000-000000000010")!
+        let item = VocabularyStudySessionItem(
+            cardID: cardID,
+            prompt: "提示",
+            expectedAnswer: "答案",
+            isCorrect: true,
+            judgement: .correct
+        )
+        let complete = VocabularyTestMasterySessionInput(
+            sessionID: UUID(uuidString: "00000000-0000-0000-0000-000000000011")!,
+            endedAt: .now,
+            kind: "测验",
+            totalCount: 1,
+            items: [item]
+        )
+        let partial = VocabularyTestMasterySessionInput(
+            sessionID: UUID(),
+            endedAt: .now,
+            kind: "测验",
+            totalCount: 2,
+            items: [item]
+        )
+        let learning = VocabularyTestMasterySessionInput(
+            sessionID: UUID(),
+            endedAt: .now,
+            kind: "学习",
+            totalCount: 1,
+            items: [item]
+        )
+        let records = VocabularyTestMasteryCalculator.records(from: [complete, partial, learning])
+        expect(records.count == 1)
+        expect(records[0].judgement == .correct)
+        expect(records[0].testKind == .spelling)
     }
 
     private static func testMasteryThresholdAndWrongAnswerReset() {

@@ -20,22 +20,6 @@ extension VocabularyStudyView {
                 isCorrect: isCorrect
             )
         )
-        do {
-            try VocabularyMemoryScheduler.record(
-                card: card,
-                deck: deck,
-                direction: .definitionToTerm,
-                rating: isCorrect ? .good : .again,
-                responseKind: "拼句",
-                duration: Date.now.timeIntervalSince(startedAt),
-                modelContext: modelContext,
-                saveImmediately: false
-            )
-        } catch {
-            modelContext.rollback()
-            alert = AppAlert(title: "无法记录学习结果", error: error)
-            return
-        }
         index += 1
         if index >= queue.count {
             recordSessionIfNeeded()

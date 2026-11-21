@@ -22,7 +22,6 @@ enum VocabularyTestSessionCommitter {
 
         let endedAt = Date.now
         let sessionDuration = max(0, activeDuration ?? endedAt.timeIntervalSince(startedAt))
-        let duration = sessionDuration / Double(max(1, questionCount))
         var sessionItems: [VocabularyStudySessionItem] = []
         sessionItems.reserveCapacity(questionCount)
 
@@ -37,16 +36,6 @@ enum VocabularyTestSessionCommitter {
                     drawingData: drawingData(answer.batch, answer.localIndex),
                     isCorrect: isCorrect
                 )
-            )
-            try VocabularyMemoryScheduler.record(
-                card: answer.card,
-                deck: deck,
-                direction: handwritingTestKind.reviewDirection,
-                rating: isCorrect ? .good : .again,
-                responseKind: handwritingTestKind.reviewResponseKind,
-                duration: duration,
-                modelContext: modelContext,
-                saveImmediately: false
             )
             sessionItems.append(
                 VocabularyStudySessionItemFactory.makeHandwritingTestAnswer(

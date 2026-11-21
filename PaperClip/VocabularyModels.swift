@@ -36,6 +36,8 @@ final class VocabularyDeck {
     var title: String
     var sourceLanguage: String
     var targetLanguage: String
+    // Legacy persisted settings retained to preserve the V1 model identity and old stores.
+    // The app no longer reads or writes these values for scheduling.
     var dailyNewLimit: Int
     var desiredRetention: Double
     var fsrsParametersJSON: String = ""

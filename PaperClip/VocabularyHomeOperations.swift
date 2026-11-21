@@ -23,14 +23,12 @@ extension VocabularyHomeView {
             let cards = try modelContext.fetchVocabularyCards(
                 propertiesToFetch: VocabularyCard.homeCountPropertiesToFetch
             )
-            let futureStates = try modelContext.fetchFutureVocabularyMemoryStates(
-                after: Date(),
-                propertiesToFetch: VocabularyMemoryState.futureDuePropertiesToFetch
-            )
+            let deckIDs = boardDecks.map(\.id)
+            let records = try deckIDs.flatMap { try modelContext.fetchVocabularyTestMasteryRecords(deckID: $0) }
             snapshot = VocabularyHomeSnapshot(
-                deckIDs: boardDecks.map(\.id),
+                deckIDs: deckIDs,
                 fetchedCards: cards,
-                fetchedFutureStates: futureStates
+                records: records
             )
         } catch {
             snapshot = .empty

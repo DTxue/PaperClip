@@ -38,10 +38,6 @@ extension VocabularyDeckSettingsView {
     }
 
     func saveDeckSettings() {
-        let schedulerVersion = VocabularySchedulingCore.algorithmVersion
-        if deck.schedulerVersion != schedulerVersion {
-            deck.schedulerVersion = schedulerVersion
-        }
         guard modelContext.hasChanges else { return }
 
         deck.updatedAt = .now

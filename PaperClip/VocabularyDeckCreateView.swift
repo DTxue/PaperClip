@@ -9,8 +9,6 @@ struct VocabularyDeckCreateView: View {
 
     @State var title = ""
     @State var titleWasAutoFilled = false
-    @State var dailyNewLimit = 15
-    @State var desiredRetention = 0.9
 
     @State var text = ""
     @State var preset: VocabularyImportPreset = .tab
@@ -40,19 +38,6 @@ struct VocabularyDeckCreateView: View {
                         titleWasAutoFilled = false
                     }
                 ))
-            }
-            Section("记忆设置") {
-                Stepper(kind.dailyNewLimitText(dailyNewLimit), value: $dailyNewLimit, in: 1...100)
-                Slider(value: $desiredRetention, in: 0.8...0.97, step: 0.01) {
-                    Text("目标保持率")
-                } minimumValueLabel: {
-                    Text("80%")
-                } maximumValueLabel: {
-                    Text("97%")
-                }
-                Text("目标保持率 \(Int(desiredRetention * 100))%。保持率越高，复习频率越高。")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
             }
             VocabularyImportTextInputSection(
                 preset: $preset,

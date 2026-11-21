@@ -195,10 +195,8 @@ run_swift_test VocabularyHomeSnapshotTests \
     PaperClip/VocabularyModels.swift \
     PaperClip/VocabularyCardDerivedProperties.swift \
     PaperClip/VocabularyCoreEnums.swift \
-    PaperClip/VocabularyMemoryModels.swift \
-    PaperClip/VocabularyReviewRating.swift \
-    PaperClip/VocabularyReviewModels.swift \
-    PaperClip/VocabularyMemoryIndexes.swift \
+    PaperClip/VocabularyStudySessionItem.swift \
+    PaperClip/VocabularyTestMastery.swift \
     PaperClip/VocabularyHomeSnapshotInputs.swift \
     PaperClip/VocabularyHomeSnapshot.swift \
     Tests/VocabularyHomeSnapshotTests.swift
@@ -206,11 +204,6 @@ run_swift_test VocabularyHomeSnapshotTests \
 run_swift_test VocabularyDeckSnapshotTests \
     PaperClip/VocabularyModels.swift \
     PaperClip/VocabularyCardDerivedProperties.swift \
-    PaperClip/VocabularyCoreEnums.swift \
-    PaperClip/VocabularyMemoryModels.swift \
-    PaperClip/VocabularyReviewRating.swift \
-    PaperClip/VocabularyReviewModels.swift \
-    PaperClip/VocabularyMemoryIndexes.swift \
     PaperClip/VocabularyCardRowData.swift \
     PaperClip/VocabularyDeckSnapshot.swift \
     Tests/VocabularyDeckSnapshotTests.swift
@@ -233,54 +226,16 @@ run_swift_test VocabularyDistractorReplacementTests \
     Tests/VocabularyDistractorReplacementTests.swift
 
 run_swift_test VocabularyReviewRatingTests \
-    PaperClip/VocabularyModels.swift \
-    PaperClip/VocabularyCardDerivedProperties.swift \
-    PaperClip/VocabularyCoreEnums.swift \
     PaperClip/VocabularyReviewRating.swift \
-    PaperClip/VocabularyReviewModels.swift \
     PaperClip/VocabularyFlashcardSwipeDecision.swift \
     Tests/VocabularyReviewRatingTests.swift
-
-run_swift_test VocabularyReviewFuzzFactorTests \
-    PaperClip/VocabularyModels.swift \
-    PaperClip/VocabularyCardDerivedProperties.swift \
-    PaperClip/VocabularyCoreEnums.swift \
-    PaperClip/VocabularyReviewFuzzFactor.swift \
-    Tests/VocabularyReviewFuzzFactorTests.swift
-
-run_swift_test VocabularySchedulingCoreTests \
-    PaperClip/VocabularyScheduleModels.swift \
-    PaperClip/VocabularySchedulingCore.swift \
-    PaperClip/VocabularyScheduleStageNormalization.swift \
-    PaperClip/VocabularyLearningStagePlan.swift \
-    PaperClip/VocabularySchedulingMath.swift \
-    PaperClip/VocabularySchedulingFormula.swift \
-    PaperClip/VocabularySchedulingIntervals.swift \
-    PaperClip/VocabularySchedulingLearningIntervals.swift \
-    PaperClip/VocabularySchedulingTransitions.swift \
-    PaperClip/VocabularySchedulingReviewTransitions.swift \
-    Tests/VocabularySchedulingCoreTests.swift
 
 run_swift_test VocabularyStudyQueueBuilderTests \
     PaperClip/VocabularyModels.swift \
     PaperClip/VocabularyCardDerivedProperties.swift \
     PaperClip/VocabularyCoreEnums.swift \
-    PaperClip/VocabularyMemoryModels.swift \
-    PaperClip/VocabularyReviewRating.swift \
-    PaperClip/VocabularyReviewModels.swift \
-    PaperClip/VocabularyScheduleModels.swift \
-    PaperClip/VocabularySchedulingCore.swift \
-    PaperClip/VocabularyScheduleStageNormalization.swift \
-    PaperClip/VocabularyLearningStagePlan.swift \
-    PaperClip/VocabularySchedulingMath.swift \
-    PaperClip/VocabularySchedulingFormula.swift \
-    PaperClip/VocabularySchedulingIntervals.swift \
-    PaperClip/VocabularySchedulingLearningIntervals.swift \
-    PaperClip/VocabularySchedulingTransitions.swift \
-    PaperClip/VocabularySchedulingReviewTransitions.swift \
-    PaperClip/VocabularyJSONStorage.swift \
-    PaperClip/VocabularyMemoryRetrievability.swift \
-    PaperClip/VocabularyStudyQueueRanking.swift \
+    PaperClip/VocabularyStudySessionItem.swift \
+    PaperClip/VocabularyTestMastery.swift \
     PaperClip/VocabularyStudyQueuePlan.swift \
     PaperClip/VocabularyStudyQueueBuilder.swift \
     Tests/VocabularyStudyQueueBuilderTests.swift
@@ -291,11 +246,6 @@ run_swift_test VocabularyWordBankBuilderTests \
     PaperClip/VocabularyWordBankBuilder.swift \
     Tests/VocabularyWordBankBuilderTests.swift
 
-run_swift_test VocabularyTestQuestionCountTests \
-    PaperClip/VocabularyCoreEnums.swift \
-    PaperClip/VocabularyTestQuestionCount.swift \
-    Tests/VocabularyTestQuestionCountTests.swift
-
 run_swift_test VocabularyGradingPolicyTests \
     PaperClip/AIResponseJSONValueExtractor.swift \
     PaperClip/AIResponseJSONSanitizer.swift \
@@ -305,41 +255,6 @@ run_swift_test VocabularyGradingPolicyTests \
     PaperClip/VocabularyGradingPolicy.swift \
     Tests/VocabularyGradingPolicyTests.swift
 
-run_swift_test VocabularyTestQuestionSelectorTests \
-    PaperClip/VocabularyModels.swift \
-    PaperClip/VocabularyCardDerivedProperties.swift \
-    PaperClip/VocabularyCoreEnums.swift \
-    PaperClip/VocabularyMemoryModels.swift \
-    PaperClip/VocabularyReviewRating.swift \
-    PaperClip/VocabularyReviewModels.swift \
-    PaperClip/VocabularyScheduleModels.swift \
-    PaperClip/VocabularySchedulingCore.swift \
-    PaperClip/VocabularyScheduleStageNormalization.swift \
-    PaperClip/VocabularyLearningStagePlan.swift \
-    PaperClip/VocabularySchedulingMath.swift \
-    PaperClip/VocabularySchedulingFormula.swift \
-    PaperClip/VocabularySchedulingIntervals.swift \
-    PaperClip/VocabularySchedulingLearningIntervals.swift \
-    PaperClip/VocabularySchedulingTransitions.swift \
-    PaperClip/VocabularySchedulingReviewTransitions.swift \
-    PaperClip/VocabularyJSONStorage.swift \
-    PaperClip/VocabularyMemoryRetrievability.swift \
-    PaperClip/VocabularyMemoryScheduler.swift \
-    PaperClip/VocabularyMemorySchedulerCalculations.swift \
-    PaperClip/VocabularyAnsweringActionTitle.swift \
-    PaperClip/VocabularyTestQuestionPriority.swift \
-    PaperClip/VocabularyTestQuestionSelector.swift \
-    Tests/VocabularyTestQuestionSelectorTests.swift
-
-run_swift_test VocabularyWeightedMasteryTests \
-    PaperClip/VocabularyModels.swift \
-    PaperClip/VocabularyCardDerivedProperties.swift \
-    PaperClip/VocabularyCoreEnums.swift \
-    PaperClip/VocabularyReviewRating.swift \
-    PaperClip/VocabularyReviewModels.swift \
-    PaperClip/VocabularyWeightedMastery.swift \
-    Tests/VocabularyWeightedMasteryTests.swift
-
 run_swift_test VocabularyStudySessionMetricsTests \
     PaperClip/VocabularyStudySessionMetrics.swift \
     Tests/VocabularyStudySessionMetricsTests.swift
@@ -348,6 +263,7 @@ run_swift_test VocabularyStudySessionDraftTests \
     PaperClip/VocabularyJSONStorage.swift \
     PaperClip/VocabularyStudySessionMetrics.swift \
     PaperClip/VocabularyStudySessionItem.swift \
+    PaperClip/VocabularyTestMastery.swift \
     PaperClip/VocabularyStudyModels.swift \
     PaperClip/VocabularyStudySessionDraft.swift \
     Tests/VocabularyStudySessionDraftTests.swift
@@ -413,6 +329,7 @@ run_swift_test VocabularyPersistenceTests \
     PaperClip/VocabularyMemoryPersistence.swift \
     PaperClip/VocabularyStudySessionMetrics.swift \
     PaperClip/VocabularyStudySessionItem.swift \
+    PaperClip/VocabularyTestMastery.swift \
     PaperClip/VocabularyStudyModels.swift \
     PaperClip/VocabularyStudySessionDraft.swift \
     PaperClip/Persistence/Compatibility/VocabularyTestPersistenceModels.swift \
@@ -427,7 +344,6 @@ run_swift_test VocabularyPersistenceTests \
     PaperClip/VocabularyDistractorReplacementSupport.swift \
     PaperClip/VocabularyDistractorPersistence.swift \
     PaperClip/VocabularyCascadeDeletion.swift \
-    PaperClip/VocabularyMemoryIndexes.swift \
     PaperClip/VocabularyCardRowData.swift \
     PaperClip/VocabularyViewModels.swift \
     Tests/VocabularyPersistenceTests.swift

@@ -2,98 +2,35 @@ import Foundation
 
 struct VocabularyHomeSnapshot {
     let totalCardCount: Int
-    let dueCount: Int
+    let masteryCandidateCount: Int
     let cardCountByDeckID: [UUID: Int]
 
-    static let empty = VocabularyHomeSnapshot(
-        totalCardCount: 0,
-        futureDirectionKeys: [],
-        cardCountByDeckID: [:]
-    )
-
-    init(
-        totalCardCount: Int,
-        futureDirectionKeys: Set<VocabularyMemoryLookupKey>,
-        cardCountByDeckID: [UUID: Int]
-    ) {
-        self.totalCardCount = totalCardCount
-        dueCount = VocabularyHomeDueCount.count(
-            totalCardCount: totalCardCount,
-            futureDirectionKeyCount: futureDirectionKeys.count
-        )
-        self.cardCountByDeckID = cardCountByDeckID
-    }
+    static let empty = VocabularyHomeSnapshot(deckIDs: [], cards: [], records: [])
 
     init(
         deckIDs: [UUID],
         cards: [VocabularyHomeCardCountInput],
-        futureStates: [VocabularyHomeFutureStateInput]
+        records: [VocabularyTestJudgementRecord]
     ) {
-        self.init(
-            deckIDs: deckIDs,
-            cards: cards,
-            futureStates: futureStates,
-            cardFields: { ($0.id, $0.deckID) },
-            futureStateFields: { ($0.deckID, $0.cardID, $0.direction) }
-        )
+        let visibleDecks = Set(deckIDs)
+        var validCards: [UUID: Set<UUID>] = Dictionary(uniqueKeysWithValues: deckIDs.map { ($0, []) })
+        for card in cards where visibleDecks.contains(card.deckID) {
+            validCards[card.deckID, default: []].insert(card.id)
+        }
+        cardCountByDeckID = validCards.mapValues(\.count)
+        totalCardCount = validCards.values.reduce(0) { $0 + $1.count }
+
+        let mastery = VocabularyTestMasteryCalculator.calculate(records: records)
+        masteryCandidateCount = validCards.values.flatMap { $0 }.filter { cardID in
+            mastery[VocabularyTestMasteryKey(cardID: cardID, testKind: .spelling)]?.status != .mastered
+        }.count
     }
 
-    init(
-        deckIDs: [UUID],
-        fetchedCards: [VocabularyCard],
-        fetchedFutureStates: [VocabularyMemoryState]
-    ) {
+    init(deckIDs: [UUID], fetchedCards: [VocabularyCard], records: [VocabularyTestJudgementRecord]) {
         self.init(
             deckIDs: deckIDs,
-            cards: fetchedCards,
-            futureStates: fetchedFutureStates,
-            cardFields: { ($0.id, $0.deckID) },
-            futureStateFields: { ($0.deckID, $0.cardID, $0.direction) }
-        )
-    }
-
-    private init<CardSequence: Sequence, FutureStateSequence: Sequence>(
-        deckIDs: [UUID],
-        cards: CardSequence,
-        futureStates: FutureStateSequence,
-        cardFields: (CardSequence.Element) -> (id: UUID, deckID: UUID),
-        futureStateFields: (FutureStateSequence.Element) -> (deckID: UUID?, cardID: UUID, direction: String)
-    ) {
-        let deckIDSet = Set(deckIDs)
-        var cardCountByDeckID = Dictionary(
-            uniqueKeysWithValues: deckIDs.map { ($0, 0) }
-        )
-        var validCardIDs: Set<UUID> = []
-        var totalCardCount = 0
-
-        for card in cards {
-            let fields = cardFields(card)
-            guard deckIDSet.contains(fields.deckID) else {
-                continue
-            }
-            cardCountByDeckID[fields.deckID, default: 0] += 1
-            validCardIDs.insert(fields.id)
-            totalCardCount += 1
-        }
-
-        var futureDirectionKeys: Set<VocabularyMemoryLookupKey> = []
-        for state in futureStates {
-            let fields = futureStateFields(state)
-            guard let deckID = fields.deckID,
-                  deckIDSet.contains(deckID),
-                  validCardIDs.contains(fields.cardID)
-            else {
-                continue
-            }
-            futureDirectionKeys.insert(
-                VocabularyMemoryLookupKey(cardID: fields.cardID, direction: fields.direction)
-            )
-        }
-
-        self.init(
-            totalCardCount: totalCardCount,
-            futureDirectionKeys: futureDirectionKeys,
-            cardCountByDeckID: cardCountByDeckID
+            cards: fetchedCards.map(VocabularyHomeCardCountInput.init),
+            records: records
         )
     }
 }

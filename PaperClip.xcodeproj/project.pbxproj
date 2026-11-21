@@ -31,7 +31,6 @@
 		A100000000000000000000F2B /* VocabularyPersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000F2B /* VocabularyPersistence.swift */; };
 		A100000000000000000000F2C /* VocabularyViewModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000F2C /* VocabularyViewModels.swift */; };
 		A100000000000000000000F2D /* DiaryViewModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000F2D /* DiaryViewModels.swift */; };
-		A100000000000000000000F3 /* VocabularyLearning.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000F3 /* VocabularyLearning.swift */; };
 		A100000000000000000000F32 /* SettingsSupportViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000F32 /* SettingsSupportViews.swift */; };
 		A100000000000000000000F33 /* HomeCalendarViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000F33 /* HomeCalendarViews.swift */; };
 		A100000000000000000000F34 /* AIServicePayloads.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000F34 /* AIServicePayloads.swift */; };
@@ -62,9 +61,6 @@
 		A100000000000000000000F66 /* MistakeModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000F66 /* MistakeModels.swift */; };
 		A100000000000000000000F67 /* AcademicTaxonomy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000F67 /* AcademicTaxonomy.swift */; };
 		A100000000000000000000F69 /* MistakePracticeModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000F69 /* MistakePracticeModels.swift */; };
-		A100000000000000000000F7 /* VocabularySchedulingCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000F7 /* VocabularySchedulingCore.swift */; };
-		A100000000000000000000F71 /* VocabularyScheduleModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000F71 /* VocabularyScheduleModels.swift */; };
-		A100000000000000000000F72 /* VocabularySchedulingFormula.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000F72 /* VocabularySchedulingFormula.swift */; };
 		A100000000000000000000F75 /* KnowledgeTagViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000F75 /* KnowledgeTagViews.swift */; };
 		A100000000000000000000F89 /* StatisticsModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000F89 /* StatisticsModels.swift */; };
 		A100000000000000000000F90 /* StatisticsCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000F90 /* StatisticsCards.swift */; };
@@ -92,7 +88,6 @@
 		A100000000000000000000FBC /* SettingsSidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000FBC /* SettingsSidebarView.swift */; };
 		A100000000000000000000FC4 /* VocabularyStudySessionSupportViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000FC4 /* VocabularyStudySessionSupportViews.swift */; };
 		A100000000000000000000FC5 /* VocabularyBatchGradingRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000FC5 /* VocabularyBatchGradingRunner.swift */; };
-		A100000000000000000000FC6 /* VocabularyTestPlanning.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000FC6 /* VocabularyTestPlanning.swift */; };
 		A100000000000000000000FC7 /* VocabularyTestBatchProjection.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000FC7 /* VocabularyTestBatchProjection.swift */; };
 		A100000000000000000000FCE /* AIDecodingSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000FCE /* AIDecodingSupport.swift */; };
 		A100000000000000000000FD0 /* AIVocabularyModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000FD0 /* AIVocabularyModels.swift */; };
@@ -101,7 +96,6 @@
 		A100000000000000000000FD3 /* VocabularyPersistenceSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000FD3 /* VocabularyPersistenceSupport.swift */; };
 		A100000000000000000000FD4 /* VocabularyCascadeDeletion.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000FD4 /* VocabularyCascadeDeletion.swift */; };
 		A100000000000000000000FD5 /* VocabularyAnswerChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000FD5 /* VocabularyAnswerChecker.swift */; };
-		A100000000000000000000FD6 /* VocabularyWeightedMastery.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000FD6 /* VocabularyWeightedMastery.swift */; };
 		A100000000000000000000FD7 /* VocabularyTestDraftRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000FD7 /* VocabularyTestDraftRuntime.swift */; };
 		A100000000000000000000FD9 /* VocabularyDeckSettingsSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000FD9 /* VocabularyDeckSettingsSections.swift */; };
 		A100000000000000000000FE3 /* DiaryDraftingContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000000FE3 /* DiaryDraftingContent.swift */; };
@@ -120,24 +114,19 @@
 		A1000000000000000000100D /* AIServiceDeepSeekTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000100D /* AIServiceDeepSeekTransport.swift */; };
 		A1000000000000000000100E /* VocabularyFlashcardSessionData.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000100E /* VocabularyFlashcardSessionData.swift */; };
 		A1000000000000000000100F /* VocabularyStudyPersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000100F /* VocabularyStudyPersistence.swift */; };
-		A10000000000000000001010 /* VocabularyReviewPersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001010 /* VocabularyReviewPersistence.swift */; };
 		A10000000000000000001012 /* VocabularyDistractorPersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001012 /* VocabularyDistractorPersistence.swift */; };
 		A10000000000000000001013 /* AppStorageDirectory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001013 /* AppStorageDirectory.swift */; };
 		A10000000000000000001014 /* ImageJPEGEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001014 /* ImageJPEGEncoder.swift */; };
 		A10000000000000000001016 /* ModelContextHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001016 /* ModelContextHelpers.swift */; };
-		A10000000000000000001017 /* VocabularyMemoryIndexes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001017 /* VocabularyMemoryIndexes.swift */; };
 		A10000000000000000001018 /* VocabularyHomeSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001018 /* VocabularyHomeSnapshot.swift */; };
 		A10000000000000000001019 /* VocabularyMasteryRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001019 /* VocabularyMasteryRows.swift */; };
 		A1000000000000000000101A /* VocabularyDeckSettingsOperations.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000101A /* VocabularyDeckSettingsOperations.swift */; };
 		A1000000000000000000101B /* VocabularyImportViewOperations.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000101B /* VocabularyImportViewOperations.swift */; };
 		A1000000000000000000101D /* VocabularyTextRowBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000101D /* VocabularyTextRowBuilder.swift */; };
 		A1000000000000000000101F /* DiaryKnowledgeDetailViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000101F /* DiaryKnowledgeDetailViews.swift */; };
-		A10000000000000000001020 /* VocabularySchedulingIntervals.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001020 /* VocabularySchedulingIntervals.swift */; };
 		A10000000000000000001021 /* VocabularyTestQuestionResultViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001021 /* VocabularyTestQuestionResultViews.swift */; };
 		A10000000000000000001023 /* VocabularyMasteryCardRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001023 /* VocabularyMasteryCardRows.swift */; };
-		A10000000000000000001025 /* VocabularyMemoryReviewSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001025 /* VocabularyMemoryReviewSupport.swift */; };
 		A10000000000000000001027 /* KnowledgeItemAnalysisSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001027 /* KnowledgeItemAnalysisSupport.swift */; };
-		A10000000000000000001028 /* VocabularyMemoryRetrievability.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001028 /* VocabularyMemoryRetrievability.swift */; };
 		A10000000000000000001029 /* VocabularyStudyQueueBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001029 /* VocabularyStudyQueueBuilder.swift */; };
 		A10000000000000000001034 /* AIServiceErrorMessageSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001034 /* AIServiceErrorMessageSupport.swift */; };
 		A10000000000000000001036 /* HomeKnowledgeModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001036 /* HomeKnowledgeModels.swift */; };
@@ -155,7 +144,6 @@
 		A1000000000000000000105B /* DiaryPersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000105B /* DiaryPersistence.swift */; };
 		A10000000000000000001069 /* DiaryKnowledgeAnalysisViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001069 /* DiaryKnowledgeAnalysisViews.swift */; };
 		A10000000000000000001071 /* AIServiceArkTransport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001071 /* AIServiceArkTransport.swift */; };
-		A10000000000000000001073 /* FSRSExplanationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001073 /* FSRSExplanationView.swift */; };
 		A10000000000000000001074 /* AboutSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001074 /* AboutSettingsView.swift */; };
 		A10000000000000000001075 /* AppearanceSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001075 /* AppearanceSettingsView.swift */; };
 		A10000000000000000001076 /* DiarySettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001076 /* DiarySettingsView.swift */; };
@@ -170,17 +158,14 @@
 		A10000000000000000001097 /* VocabularyTextImportModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001097 /* VocabularyTextImportModels.swift */; };
 		A10000000000000000001098 /* VocabularyTextFileLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001098 /* VocabularyTextFileLoader.swift */; };
 		A1000000000000000000109A /* ExportRecordModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000109A /* ExportRecordModel.swift */; };
-		A100000000000000000010A1 /* VocabularySchedulingTransitions.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000010A1 /* VocabularySchedulingTransitions.swift */; };
 		A100000000000000000010A2 /* VocabularyStudySessionDetailViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000010A2 /* VocabularyStudySessionDetailViews.swift */; };
 		A100000000000000000010A3 /* VocabularyCardEditorModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000010A3 /* VocabularyCardEditorModels.swift */; };
-		A100000000000000000010A9 /* VocabularySchedulingReviewTransitions.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000010A9 /* VocabularySchedulingReviewTransitions.swift */; };
 		A100000000000000000010AC /* VocabularyStudySessionSnapshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000010AC /* VocabularyStudySessionSnapshots.swift */; };
 		A100000000000000000010AE /* AIServiceModelConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000010AE /* AIServiceModelConfiguration.swift */; };
 		A100000000000000000010B3 /* VocabularyDistractorCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000010B3 /* VocabularyDistractorCache.swift */; };
 		A100000000000000000010B4 /* VocabularyCardSplitLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000010B4 /* VocabularyCardSplitLoader.swift */; };
 		A100000000000000000010B8 /* VocabularyFlashcardRoundFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000010B8 /* VocabularyFlashcardRoundFlow.swift */; };
 		A100000000000000000010BA /* AIResponseJSONSanitizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000010BA /* AIResponseJSONSanitizer.swift */; };
-		A100000000000000000010BB /* VocabularyReviewFuzzFactor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000010BB /* VocabularyReviewFuzzFactor.swift */; };
 		A100000000000000000010BE /* VocabularyWordBankTileViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000010BE /* VocabularyWordBankTileViews.swift */; };
 		A100000000000000000010BF /* VocabularyDeckSupportViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000010BF /* VocabularyDeckSupportViews.swift */; };
 		A100000000000000000010C2 /* VocabularyHomeContentViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000010C2 /* VocabularyHomeContentViews.swift */; };
@@ -192,16 +177,12 @@
 		A100000000000000000010CC /* PencilToolPickerRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000010CC /* PencilToolPickerRegistry.swift */; };
 		A100000000000000000010CD /* SharedPencilCanvasConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000010CD /* SharedPencilCanvasConfiguration.swift */; };
 		A100000000000000000010CF /* VocabularyDeckCreateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000010CF /* VocabularyDeckCreateView.swift */; };
-		A100000000000000000010D1 /* VocabularyStudyQueueRanking.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000010D1 /* VocabularyStudyQueueRanking.swift */; };
 		A100000000000000000010D4 /* VocabularyMasteryDetailRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000010D4 /* VocabularyMasteryDetailRows.swift */; };
 		A100000000000000000010D6 /* VocabularyTestGradingStatusViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000010D6 /* VocabularyTestGradingStatusViews.swift */; };
 		A100000000000000000010D7 /* DiaryKnowledgeDetailSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000010D7 /* DiaryKnowledgeDetailSections.swift */; };
 		A100000000000000000010D9 /* DiaryCalendarDateCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000010D9 /* DiaryCalendarDateCell.swift */; };
-		A10000000000000000001105 /* VocabularyMemorySchedulerCalculations.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001105 /* VocabularyMemorySchedulerCalculations.swift */; };
 		A10000000000000000001107 /* ExamHandwritingLayerModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001107 /* ExamHandwritingLayerModel.swift */; };
 		A10000000000000000001108 /* ExamGradeMarkModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001108 /* ExamGradeMarkModel.swift */; };
-		A1000000000000000000110B /* VocabularyTestQuestionSelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000110B /* VocabularyTestQuestionSelector.swift */; };
-		A1000000000000000000110C /* VocabularyMemoryScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000110C /* VocabularyMemoryScheduler.swift */; };
 		A1000000000000000000110F /* HomeSidebarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000110F /* HomeSidebarView.swift */; };
 		A10000000000000000001112 /* VocabularyDeckSettingsPersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001112 /* VocabularyDeckSettingsPersistence.swift */; };
 		A10000000000000000001116 /* VocabularyDeckDistractorSettingsSections.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001116 /* VocabularyDeckDistractorSettingsSections.swift */; };
@@ -218,7 +199,6 @@
 		A10000000000000000001128 /* AIServiceErrorPayloads.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001128 /* AIServiceErrorPayloads.swift */; };
 		A10000000000000000001129 /* AIServiceResponsesPayloads.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001129 /* AIServiceResponsesPayloads.swift */; };
 		A1000000000000000000112B /* HomeDiaryDetailFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000112B /* HomeDiaryDetailFlow.swift */; };
-		A1000000000000000000112E /* VocabularySchedulingLearningIntervals.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000112E /* VocabularySchedulingLearningIntervals.swift */; };
 		A1000000000000000000112F /* SharedPencilToolPickerController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000112F /* SharedPencilToolPickerController.swift */; };
 		A10000000000000000001138 /* VocabularyFlashcardSessionViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001138 /* VocabularyFlashcardSessionViews.swift */; };
 		A1000000000000000000113B /* StringRegexSplitting.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000113B /* StringRegexSplitting.swift */; };
@@ -234,7 +214,6 @@
 		A10000000000000000001155 /* VocabularyTestAnsweringContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001155 /* VocabularyTestAnsweringContentView.swift */; };
 		A10000000000000000001156 /* VocabularyTestAnsweringControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001156 /* VocabularyTestAnsweringControls.swift */; };
 		A10000000000000000001158 /* AIServiceRequestRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001158 /* AIServiceRequestRunner.swift */; };
-		A1000000000000000000115E /* FSRSExplanationContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000115E /* FSRSExplanationContent.swift */; };
 		A10000000000000000001164 /* VocabularyWordBankTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001164 /* VocabularyWordBankTile.swift */; };
 		A10000000000000000001165 /* VocabularyWordBankBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001165 /* VocabularyWordBankBuilder.swift */; };
 		A10000000000000000001166 /* VocabularyWordBankQuestionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001166 /* VocabularyWordBankQuestionView.swift */; };
@@ -256,9 +235,7 @@
 		A10000000000000000001180 /* VocabularyReviewRating.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001180 /* VocabularyReviewRating.swift */; };
 		A10000000000000000001186 /* DiaryReadSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001186 /* DiaryReadSection.swift */; };
 		A10000000000000000001187 /* DiaryKnowledgeDetailContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001187 /* DiaryKnowledgeDetailContent.swift */; };
-		A10000000000000000001188 /* VocabularyTestQuestionPriority.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001188 /* VocabularyTestQuestionPriority.swift */; };
 		A10000000000000000001194 /* ViewTaskSlot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001194 /* ViewTaskSlot.swift */; };
-		A10000000000000000001196 /* VocabularyScheduleStageNormalization.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001196 /* VocabularyScheduleStageNormalization.swift */; };
 		A10000000000000000001199 /* AIResponseJSONValueExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001199 /* AIResponseJSONValueExtractor.swift */; };
 		A1000000000000000000119A /* VocabularyTestSessionCommitter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000119A /* VocabularyTestSessionCommitter.swift */; };
 		A100000000000000000011A7 /* VocabularyStudySessionMetrics.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000011A7 /* VocabularyStudySessionMetrics.swift */; };
@@ -270,8 +247,6 @@
 		A100000000000000000011AF /* VocabularyStudySessionFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000011AF /* VocabularyStudySessionFormat.swift */; };
 		A100000000000000000011B0 /* VocabularyTestQuestionCount.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000011B0 /* VocabularyTestQuestionCount.swift */; };
 		A100000000000000000011B2 /* VocabularyDeckPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000011B2 /* VocabularyDeckPresentation.swift */; };
-		A100000000000000000011B3 /* VocabularyLearningStagePlan.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000011B3 /* VocabularyLearningStagePlan.swift */; };
-		A100000000000000000011BC /* VocabularySchedulingMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000011BC /* VocabularySchedulingMath.swift */; };
 		A100000000000000000011BE /* VocabularyStudySessionItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000011BE /* VocabularyStudySessionItem.swift */; };
 		A100000000000000000011C0 /* VocabularyTestMastery.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000011C0 /* VocabularyTestMastery.swift */; };
 		A100000000000000000011C1 /* VocabularyTestSessionContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000011C1 /* VocabularyTestSessionContract.swift */; };
@@ -279,7 +254,6 @@
 		A100000000000000000011C4 /* VocabularyAnswerMatchPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000011C4 /* VocabularyAnswerMatchPolicy.swift */; };
 		A100000000000000000011C3 /* VocabularyStudySessionRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A200000000000000000011C3 /* VocabularyStudySessionRowView.swift */; };
 		A10000000000000000001201 /* MainActorScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001201 /* MainActorScheduler.swift */; };
-		A10000000000000000001202 /* VocabularySessionDataLoading.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001202 /* VocabularySessionDataLoading.swift */; };
 		A10000000000000000001204 /* DrawingDataSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000001204 /* DrawingDataSupport.swift */; };
 		A1000000000000000000120D /* VocabularyStudySessionTransaction.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000120D /* VocabularyStudySessionTransaction.swift */; };
 		A1000000000000000000120E /* VocabularyTestSessionCommitTransaction.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000120E /* VocabularyTestSessionCommitTransaction.swift */; };
@@ -328,7 +302,6 @@
 		A200000000000000000000F2B /* VocabularyPersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyPersistence.swift; sourceTree = "<group>"; };
 		A200000000000000000000F2C /* VocabularyViewModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyViewModels.swift; sourceTree = "<group>"; };
 		A200000000000000000000F2D /* DiaryViewModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiaryViewModels.swift; sourceTree = "<group>"; };
-		A200000000000000000000F3 /* VocabularyLearning.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyLearning.swift; sourceTree = "<group>"; };
 		A200000000000000000000F32 /* SettingsSupportViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSupportViews.swift; sourceTree = "<group>"; };
 		A200000000000000000000F33 /* HomeCalendarViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeCalendarViews.swift; sourceTree = "<group>"; };
 		A200000000000000000000F34 /* AIServicePayloads.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIServicePayloads.swift; sourceTree = "<group>"; };
@@ -359,9 +332,6 @@
 		A200000000000000000000F66 /* MistakeModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MistakeModels.swift; sourceTree = "<group>"; };
 		A200000000000000000000F67 /* AcademicTaxonomy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AcademicTaxonomy.swift; sourceTree = "<group>"; };
 		A200000000000000000000F69 /* MistakePracticeModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MistakePracticeModels.swift; sourceTree = "<group>"; };
-		A200000000000000000000F7 /* VocabularySchedulingCore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularySchedulingCore.swift; sourceTree = "<group>"; };
-		A200000000000000000000F71 /* VocabularyScheduleModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyScheduleModels.swift; sourceTree = "<group>"; };
-		A200000000000000000000F72 /* VocabularySchedulingFormula.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularySchedulingFormula.swift; sourceTree = "<group>"; };
 		A200000000000000000000F75 /* KnowledgeTagViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnowledgeTagViews.swift; sourceTree = "<group>"; };
 		A200000000000000000000F89 /* StatisticsModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatisticsModels.swift; sourceTree = "<group>"; };
 		A200000000000000000000F90 /* StatisticsCards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatisticsCards.swift; sourceTree = "<group>"; };
@@ -389,7 +359,6 @@
 		A200000000000000000000FBC /* SettingsSidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsSidebarView.swift; sourceTree = "<group>"; };
 		A200000000000000000000FC4 /* VocabularyStudySessionSupportViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyStudySessionSupportViews.swift; sourceTree = "<group>"; };
 		A200000000000000000000FC5 /* VocabularyBatchGradingRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyBatchGradingRunner.swift; sourceTree = "<group>"; };
-		A200000000000000000000FC6 /* VocabularyTestPlanning.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTestPlanning.swift; sourceTree = "<group>"; };
 		A200000000000000000000FC7 /* VocabularyTestBatchProjection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTestBatchProjection.swift; sourceTree = "<group>"; };
 		A200000000000000000000FCE /* AIDecodingSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIDecodingSupport.swift; sourceTree = "<group>"; };
 		A200000000000000000000FD0 /* AIVocabularyModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIVocabularyModels.swift; sourceTree = "<group>"; };
@@ -398,7 +367,6 @@
 		A200000000000000000000FD3 /* VocabularyPersistenceSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyPersistenceSupport.swift; sourceTree = "<group>"; };
 		A200000000000000000000FD4 /* VocabularyCascadeDeletion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyCascadeDeletion.swift; sourceTree = "<group>"; };
 		A200000000000000000000FD5 /* VocabularyAnswerChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyAnswerChecker.swift; sourceTree = "<group>"; };
-		A200000000000000000000FD6 /* VocabularyWeightedMastery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyWeightedMastery.swift; sourceTree = "<group>"; };
 		A200000000000000000000FD7 /* VocabularyTestDraftRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTestDraftRuntime.swift; sourceTree = "<group>"; };
 		A200000000000000000000FD9 /* VocabularyDeckSettingsSections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyDeckSettingsSections.swift; sourceTree = "<group>"; };
 		A200000000000000000000FE3 /* DiaryDraftingContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiaryDraftingContent.swift; sourceTree = "<group>"; };
@@ -417,24 +385,19 @@
 		A2000000000000000000100D /* AIServiceDeepSeekTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIServiceDeepSeekTransport.swift; sourceTree = "<group>"; };
 		A2000000000000000000100E /* VocabularyFlashcardSessionData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyFlashcardSessionData.swift; sourceTree = "<group>"; };
 		A2000000000000000000100F /* VocabularyStudyPersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyStudyPersistence.swift; sourceTree = "<group>"; };
-		A20000000000000000001010 /* VocabularyReviewPersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyReviewPersistence.swift; sourceTree = "<group>"; };
 		A20000000000000000001012 /* VocabularyDistractorPersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyDistractorPersistence.swift; sourceTree = "<group>"; };
 		A20000000000000000001013 /* AppStorageDirectory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppStorageDirectory.swift; sourceTree = "<group>"; };
 		A20000000000000000001014 /* ImageJPEGEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageJPEGEncoder.swift; sourceTree = "<group>"; };
 		A20000000000000000001016 /* ModelContextHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelContextHelpers.swift; sourceTree = "<group>"; };
-		A20000000000000000001017 /* VocabularyMemoryIndexes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyMemoryIndexes.swift; sourceTree = "<group>"; };
 		A20000000000000000001018 /* VocabularyHomeSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyHomeSnapshot.swift; sourceTree = "<group>"; };
 		A20000000000000000001019 /* VocabularyMasteryRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyMasteryRows.swift; sourceTree = "<group>"; };
 		A2000000000000000000101A /* VocabularyDeckSettingsOperations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyDeckSettingsOperations.swift; sourceTree = "<group>"; };
 		A2000000000000000000101B /* VocabularyImportViewOperations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyImportViewOperations.swift; sourceTree = "<group>"; };
 		A2000000000000000000101D /* VocabularyTextRowBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTextRowBuilder.swift; sourceTree = "<group>"; };
 		A2000000000000000000101F /* DiaryKnowledgeDetailViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiaryKnowledgeDetailViews.swift; sourceTree = "<group>"; };
-		A20000000000000000001020 /* VocabularySchedulingIntervals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularySchedulingIntervals.swift; sourceTree = "<group>"; };
 		A20000000000000000001021 /* VocabularyTestQuestionResultViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTestQuestionResultViews.swift; sourceTree = "<group>"; };
 		A20000000000000000001023 /* VocabularyMasteryCardRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyMasteryCardRows.swift; sourceTree = "<group>"; };
-		A20000000000000000001025 /* VocabularyMemoryReviewSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyMemoryReviewSupport.swift; sourceTree = "<group>"; };
 		A20000000000000000001027 /* KnowledgeItemAnalysisSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KnowledgeItemAnalysisSupport.swift; sourceTree = "<group>"; };
-		A20000000000000000001028 /* VocabularyMemoryRetrievability.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyMemoryRetrievability.swift; sourceTree = "<group>"; };
 		A20000000000000000001029 /* VocabularyStudyQueueBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyStudyQueueBuilder.swift; sourceTree = "<group>"; };
 		A20000000000000000001034 /* AIServiceErrorMessageSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIServiceErrorMessageSupport.swift; sourceTree = "<group>"; };
 		A20000000000000000001036 /* HomeKnowledgeModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeKnowledgeModels.swift; sourceTree = "<group>"; };
@@ -452,7 +415,6 @@
 		A2000000000000000000105B /* DiaryPersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiaryPersistence.swift; sourceTree = "<group>"; };
 		A20000000000000000001069 /* DiaryKnowledgeAnalysisViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiaryKnowledgeAnalysisViews.swift; sourceTree = "<group>"; };
 		A20000000000000000001071 /* AIServiceArkTransport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIServiceArkTransport.swift; sourceTree = "<group>"; };
-		A20000000000000000001073 /* FSRSExplanationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FSRSExplanationView.swift; sourceTree = "<group>"; };
 		A20000000000000000001074 /* AboutSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutSettingsView.swift; sourceTree = "<group>"; };
 		A20000000000000000001075 /* AppearanceSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceSettingsView.swift; sourceTree = "<group>"; };
 		A20000000000000000001076 /* DiarySettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiarySettingsView.swift; sourceTree = "<group>"; };
@@ -467,17 +429,14 @@
 		A20000000000000000001097 /* VocabularyTextImportModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTextImportModels.swift; sourceTree = "<group>"; };
 		A20000000000000000001098 /* VocabularyTextFileLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTextFileLoader.swift; sourceTree = "<group>"; };
 		A2000000000000000000109A /* ExportRecordModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportRecordModel.swift; sourceTree = "<group>"; };
-		A200000000000000000010A1 /* VocabularySchedulingTransitions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularySchedulingTransitions.swift; sourceTree = "<group>"; };
 		A200000000000000000010A2 /* VocabularyStudySessionDetailViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyStudySessionDetailViews.swift; sourceTree = "<group>"; };
 		A200000000000000000010A3 /* VocabularyCardEditorModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyCardEditorModels.swift; sourceTree = "<group>"; };
-		A200000000000000000010A9 /* VocabularySchedulingReviewTransitions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularySchedulingReviewTransitions.swift; sourceTree = "<group>"; };
 		A200000000000000000010AC /* VocabularyStudySessionSnapshots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyStudySessionSnapshots.swift; sourceTree = "<group>"; };
 		A200000000000000000010AE /* AIServiceModelConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIServiceModelConfiguration.swift; sourceTree = "<group>"; };
 		A200000000000000000010B3 /* VocabularyDistractorCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyDistractorCache.swift; sourceTree = "<group>"; };
 		A200000000000000000010B4 /* VocabularyCardSplitLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyCardSplitLoader.swift; sourceTree = "<group>"; };
 		A200000000000000000010B8 /* VocabularyFlashcardRoundFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyFlashcardRoundFlow.swift; sourceTree = "<group>"; };
 		A200000000000000000010BA /* AIResponseJSONSanitizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIResponseJSONSanitizer.swift; sourceTree = "<group>"; };
-		A200000000000000000010BB /* VocabularyReviewFuzzFactor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyReviewFuzzFactor.swift; sourceTree = "<group>"; };
 		A200000000000000000010BE /* VocabularyWordBankTileViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyWordBankTileViews.swift; sourceTree = "<group>"; };
 		A200000000000000000010BF /* VocabularyDeckSupportViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyDeckSupportViews.swift; sourceTree = "<group>"; };
 		A200000000000000000010C2 /* VocabularyHomeContentViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyHomeContentViews.swift; sourceTree = "<group>"; };
@@ -489,16 +448,12 @@
 		A200000000000000000010CC /* PencilToolPickerRegistry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PencilToolPickerRegistry.swift; sourceTree = "<group>"; };
 		A200000000000000000010CD /* SharedPencilCanvasConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedPencilCanvasConfiguration.swift; sourceTree = "<group>"; };
 		A200000000000000000010CF /* VocabularyDeckCreateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyDeckCreateView.swift; sourceTree = "<group>"; };
-		A200000000000000000010D1 /* VocabularyStudyQueueRanking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyStudyQueueRanking.swift; sourceTree = "<group>"; };
 		A200000000000000000010D4 /* VocabularyMasteryDetailRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyMasteryDetailRows.swift; sourceTree = "<group>"; };
 		A200000000000000000010D6 /* VocabularyTestGradingStatusViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTestGradingStatusViews.swift; sourceTree = "<group>"; };
 		A200000000000000000010D7 /* DiaryKnowledgeDetailSections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiaryKnowledgeDetailSections.swift; sourceTree = "<group>"; };
 		A200000000000000000010D9 /* DiaryCalendarDateCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiaryCalendarDateCell.swift; sourceTree = "<group>"; };
-		A20000000000000000001105 /* VocabularyMemorySchedulerCalculations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyMemorySchedulerCalculations.swift; sourceTree = "<group>"; };
 		A20000000000000000001107 /* ExamHandwritingLayerModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExamHandwritingLayerModel.swift; sourceTree = "<group>"; };
 		A20000000000000000001108 /* ExamGradeMarkModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExamGradeMarkModel.swift; sourceTree = "<group>"; };
-		A2000000000000000000110B /* VocabularyTestQuestionSelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTestQuestionSelector.swift; sourceTree = "<group>"; };
-		A2000000000000000000110C /* VocabularyMemoryScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyMemoryScheduler.swift; sourceTree = "<group>"; };
 		A2000000000000000000110F /* HomeSidebarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeSidebarView.swift; sourceTree = "<group>"; };
 		A20000000000000000001112 /* VocabularyDeckSettingsPersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyDeckSettingsPersistence.swift; sourceTree = "<group>"; };
 		A20000000000000000001116 /* VocabularyDeckDistractorSettingsSections.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyDeckDistractorSettingsSections.swift; sourceTree = "<group>"; };
@@ -515,7 +470,6 @@
 		A20000000000000000001128 /* AIServiceErrorPayloads.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIServiceErrorPayloads.swift; sourceTree = "<group>"; };
 		A20000000000000000001129 /* AIServiceResponsesPayloads.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIServiceResponsesPayloads.swift; sourceTree = "<group>"; };
 		A2000000000000000000112B /* HomeDiaryDetailFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeDiaryDetailFlow.swift; sourceTree = "<group>"; };
-		A2000000000000000000112E /* VocabularySchedulingLearningIntervals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularySchedulingLearningIntervals.swift; sourceTree = "<group>"; };
 		A2000000000000000000112F /* SharedPencilToolPickerController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedPencilToolPickerController.swift; sourceTree = "<group>"; };
 		A20000000000000000001138 /* VocabularyFlashcardSessionViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyFlashcardSessionViews.swift; sourceTree = "<group>"; };
 		A2000000000000000000113B /* StringRegexSplitting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StringRegexSplitting.swift; sourceTree = "<group>"; };
@@ -531,7 +485,6 @@
 		A20000000000000000001155 /* VocabularyTestAnsweringContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTestAnsweringContentView.swift; sourceTree = "<group>"; };
 		A20000000000000000001156 /* VocabularyTestAnsweringControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTestAnsweringControls.swift; sourceTree = "<group>"; };
 		A20000000000000000001158 /* AIServiceRequestRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIServiceRequestRunner.swift; sourceTree = "<group>"; };
-		A2000000000000000000115E /* FSRSExplanationContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FSRSExplanationContent.swift; sourceTree = "<group>"; };
 		A20000000000000000001164 /* VocabularyWordBankTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyWordBankTile.swift; sourceTree = "<group>"; };
 		A20000000000000000001165 /* VocabularyWordBankBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyWordBankBuilder.swift; sourceTree = "<group>"; };
 		A20000000000000000001166 /* VocabularyWordBankQuestionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyWordBankQuestionView.swift; sourceTree = "<group>"; };
@@ -553,9 +506,7 @@
 		A20000000000000000001180 /* VocabularyReviewRating.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyReviewRating.swift; sourceTree = "<group>"; };
 		A20000000000000000001186 /* DiaryReadSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiaryReadSection.swift; sourceTree = "<group>"; };
 		A20000000000000000001187 /* DiaryKnowledgeDetailContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiaryKnowledgeDetailContent.swift; sourceTree = "<group>"; };
-		A20000000000000000001188 /* VocabularyTestQuestionPriority.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTestQuestionPriority.swift; sourceTree = "<group>"; };
 		A20000000000000000001194 /* ViewTaskSlot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewTaskSlot.swift; sourceTree = "<group>"; };
-		A20000000000000000001196 /* VocabularyScheduleStageNormalization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyScheduleStageNormalization.swift; sourceTree = "<group>"; };
 		A20000000000000000001199 /* AIResponseJSONValueExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIResponseJSONValueExtractor.swift; sourceTree = "<group>"; };
 		A2000000000000000000119A /* VocabularyTestSessionCommitter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTestSessionCommitter.swift; sourceTree = "<group>"; };
 		A200000000000000000011A7 /* VocabularyStudySessionMetrics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyStudySessionMetrics.swift; sourceTree = "<group>"; };
@@ -567,8 +518,6 @@
 		A200000000000000000011AF /* VocabularyStudySessionFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyStudySessionFormat.swift; sourceTree = "<group>"; };
 		A200000000000000000011B0 /* VocabularyTestQuestionCount.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTestQuestionCount.swift; sourceTree = "<group>"; };
 		A200000000000000000011B2 /* VocabularyDeckPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyDeckPresentation.swift; sourceTree = "<group>"; };
-		A200000000000000000011B3 /* VocabularyLearningStagePlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyLearningStagePlan.swift; sourceTree = "<group>"; };
-		A200000000000000000011BC /* VocabularySchedulingMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularySchedulingMath.swift; sourceTree = "<group>"; };
 		A200000000000000000011BE /* VocabularyStudySessionItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyStudySessionItem.swift; sourceTree = "<group>"; };
 		A200000000000000000011C0 /* VocabularyTestMastery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTestMastery.swift; sourceTree = "<group>"; };
 		A200000000000000000011C1 /* VocabularyTestSessionContract.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTestSessionContract.swift; sourceTree = "<group>"; };
@@ -576,7 +525,6 @@
 		A200000000000000000011C4 /* VocabularyAnswerMatchPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyAnswerMatchPolicy.swift; sourceTree = "<group>"; };
 		A200000000000000000011C3 /* VocabularyStudySessionRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyStudySessionRowView.swift; sourceTree = "<group>"; };
 		A20000000000000000001201 /* MainActorScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainActorScheduler.swift; sourceTree = "<group>"; };
-		A20000000000000000001202 /* VocabularySessionDataLoading.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularySessionDataLoading.swift; sourceTree = "<group>"; };
 		A20000000000000000001204 /* DrawingDataSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DrawingDataSupport.swift; sourceTree = "<group>"; };
 		A2000000000000000000120D /* VocabularyStudySessionTransaction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyStudySessionTransaction.swift; sourceTree = "<group>"; };
 		A2000000000000000000120E /* VocabularyTestSessionCommitTransaction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTestSessionCommitTransaction.swift; sourceTree = "<group>"; };
@@ -672,8 +620,6 @@
 				A20000000000000000001177 /* SettingsAISaveFlow.swift */,
 				A20000000000000000001008 /* SettingsAIFormSections.swift */,
 				A200000000000000000000FBC /* SettingsSidebarView.swift */,
-				A20000000000000000001073 /* FSRSExplanationView.swift */,
-				A2000000000000000000115E /* FSRSExplanationContent.swift */,
 				A20000000000000000001074 /* AboutSettingsView.swift */,
 				A20000000000000000001075 /* AppearanceSettingsView.swift */,
 				A20000000000000000001076 /* DiarySettingsView.swift */,
@@ -735,7 +681,6 @@
 				A200000000000000000000F2B /* VocabularyPersistence.swift */,
 				A20000000000000000001146 /* VocabularyMemoryPersistence.swift */,
 				A2000000000000000000100F /* VocabularyStudyPersistence.swift */,
-				A20000000000000000001010 /* VocabularyReviewPersistence.swift */,
 				A2000000000000000000116B /* VocabularyTestDraftDrawingAccess.swift */,
 				A20000000000000000001112 /* VocabularyDeckSettingsPersistence.swift */,
 				A20000000000000000001012 /* VocabularyDistractorPersistence.swift */,
@@ -746,21 +691,12 @@
 				A200000000000000000000F2C /* VocabularyViewModels.swift */,
 				A20000000000000000001053 /* VocabularyCardRowData.swift */,
 				A20000000000000000001054 /* VocabularyDeckSnapshot.swift */,
-				A20000000000000000001017 /* VocabularyMemoryIndexes.swift */,
 				A2000000000000000000113E /* VocabularyHomeSnapshotInputs.swift */,
 				A20000000000000000001018 /* VocabularyHomeSnapshot.swift */,
 				A20000000000000000001019 /* VocabularyMasteryRows.swift */,
-				A200000000000000000000F3 /* VocabularyLearning.swift */,
-				A2000000000000000000110C /* VocabularyMemoryScheduler.swift */,
-				A20000000000000000001105 /* VocabularyMemorySchedulerCalculations.swift */,
-				A200000000000000000010BB /* VocabularyReviewFuzzFactor.swift */,
-				A20000000000000000001025 /* VocabularyMemoryReviewSupport.swift */,
-				A20000000000000000001028 /* VocabularyMemoryRetrievability.swift */,
 				A20000000000000000001029 /* VocabularyStudyQueueBuilder.swift */,
 				A200000000000000000011A9 /* VocabularyStudyQueuePlan.swift */,
-				A200000000000000000010D1 /* VocabularyStudyQueueRanking.swift */,
 				A200000000000000000000FD5 /* VocabularyAnswerChecker.swift */,
-				A200000000000000000000FD6 /* VocabularyWeightedMastery.swift */,
 				A200000000000000000000FD7 /* VocabularyTestDraftRuntime.swift */,
 				A2000000000000000000111E /* VocabularyTestDraftSnapshotBuilder.swift */,
 				A200000000000000000000F4 /* VocabularyTextImporter.swift */,
@@ -806,7 +742,6 @@
 				A2000000000000000000101B /* VocabularyImportViewOperations.swift */,
 				A200000000000000000010C6 /* VocabularyImportFileLoading.swift */,
 				A200000000000000000000F6 /* VocabularySessionViews.swift */,
-				A20000000000000000001202 /* VocabularySessionDataLoading.swift */,
 				A200000000000000000000F9D /* VocabularyTestSessionData.swift */,
 				A200000000000000000000F9F /* VocabularyTestGradingFlow.swift */,
 				A2000000000000000000111D /* VocabularyTestGradingTaskFlow.swift */,
@@ -841,10 +776,7 @@
 				A200000000000000000011B0 /* VocabularyTestQuestionCount.swift */,
 				A200000000000000000000F4E /* VocabularyHandwritingSupport.swift */,
 				A200000000000000000000FC5 /* VocabularyBatchGradingRunner.swift */,
-				A200000000000000000000FC6 /* VocabularyTestPlanning.swift */,
 				B20000000000000000000001 /* VocabularyGradingPolicy.swift */,
-				A20000000000000000001188 /* VocabularyTestQuestionPriority.swift */,
-				A2000000000000000000110B /* VocabularyTestQuestionSelector.swift */,
 				A200000000000000000000FC7 /* VocabularyTestBatchProjection.swift */,
 				A200000000000000000000E8 /* VocabularyStudySessionViews.swift */,
 				A200000000000000000011C3 /* VocabularyStudySessionRowView.swift */,
@@ -856,16 +788,6 @@
 				A200000000000000000000FB1 /* VocabularyStudyQueueFlow.swift */,
 				A200000000000000000000FB2 /* VocabularyStudyWordBankFlow.swift */,
 				A200000000000000000000FB3 /* VocabularyStudyProgressFlow.swift */,
-				A200000000000000000000F7 /* VocabularySchedulingCore.swift */,
-				A200000000000000000000F71 /* VocabularyScheduleModels.swift */,
-				A20000000000000000001196 /* VocabularyScheduleStageNormalization.swift */,
-				A200000000000000000011B3 /* VocabularyLearningStagePlan.swift */,
-				A200000000000000000011BC /* VocabularySchedulingMath.swift */,
-				A200000000000000000000F72 /* VocabularySchedulingFormula.swift */,
-				A20000000000000000001020 /* VocabularySchedulingIntervals.swift */,
-				A2000000000000000000112E /* VocabularySchedulingLearningIntervals.swift */,
-				A200000000000000000010A1 /* VocabularySchedulingTransitions.swift */,
-				A200000000000000000010A9 /* VocabularySchedulingReviewTransitions.swift */,
 				A200000000000000000000FA /* DiaryModels.swift */,
 				A2000000000000000000105A /* DiaryEntryContentPresence.swift */,
 				A2000000000000000000105B /* DiaryPersistence.swift */,
@@ -1075,8 +997,6 @@
 				A10000000000000000001177 /* SettingsAISaveFlow.swift in Sources */,
 				A10000000000000000001008 /* SettingsAIFormSections.swift in Sources */,
 				A100000000000000000000FBC /* SettingsSidebarView.swift in Sources */,
-				A10000000000000000001073 /* FSRSExplanationView.swift in Sources */,
-				A1000000000000000000115E /* FSRSExplanationContent.swift in Sources */,
 				A10000000000000000001074 /* AboutSettingsView.swift in Sources */,
 				A10000000000000000001075 /* AppearanceSettingsView.swift in Sources */,
 				A10000000000000000001076 /* DiarySettingsView.swift in Sources */,
@@ -1139,7 +1059,6 @@
 				A100000000000000000000F2B /* VocabularyPersistence.swift in Sources */,
 				A10000000000000000001146 /* VocabularyMemoryPersistence.swift in Sources */,
 				A1000000000000000000100F /* VocabularyStudyPersistence.swift in Sources */,
-				A10000000000000000001010 /* VocabularyReviewPersistence.swift in Sources */,
 				A1000000000000000000116B /* VocabularyTestDraftDrawingAccess.swift in Sources */,
 				A10000000000000000001112 /* VocabularyDeckSettingsPersistence.swift in Sources */,
 				A10000000000000000001012 /* VocabularyDistractorPersistence.swift in Sources */,
@@ -1150,21 +1069,12 @@
 				A100000000000000000000F2C /* VocabularyViewModels.swift in Sources */,
 				A10000000000000000001053 /* VocabularyCardRowData.swift in Sources */,
 				A10000000000000000001054 /* VocabularyDeckSnapshot.swift in Sources */,
-				A10000000000000000001017 /* VocabularyMemoryIndexes.swift in Sources */,
 				A1000000000000000000113E /* VocabularyHomeSnapshotInputs.swift in Sources */,
 				A10000000000000000001018 /* VocabularyHomeSnapshot.swift in Sources */,
 				A10000000000000000001019 /* VocabularyMasteryRows.swift in Sources */,
-				A100000000000000000000F3 /* VocabularyLearning.swift in Sources */,
-				A1000000000000000000110C /* VocabularyMemoryScheduler.swift in Sources */,
-				A10000000000000000001105 /* VocabularyMemorySchedulerCalculations.swift in Sources */,
-				A100000000000000000010BB /* VocabularyReviewFuzzFactor.swift in Sources */,
-				A10000000000000000001025 /* VocabularyMemoryReviewSupport.swift in Sources */,
-				A10000000000000000001028 /* VocabularyMemoryRetrievability.swift in Sources */,
 				A10000000000000000001029 /* VocabularyStudyQueueBuilder.swift in Sources */,
 				A100000000000000000011A9 /* VocabularyStudyQueuePlan.swift in Sources */,
-				A100000000000000000010D1 /* VocabularyStudyQueueRanking.swift in Sources */,
 				A100000000000000000000FD5 /* VocabularyAnswerChecker.swift in Sources */,
-				A100000000000000000000FD6 /* VocabularyWeightedMastery.swift in Sources */,
 				A100000000000000000000FD7 /* VocabularyTestDraftRuntime.swift in Sources */,
 				A1000000000000000000111E /* VocabularyTestDraftSnapshotBuilder.swift in Sources */,
 				A100000000000000000000F4 /* VocabularyTextImporter.swift in Sources */,
@@ -1210,7 +1120,6 @@
 				A1000000000000000000101B /* VocabularyImportViewOperations.swift in Sources */,
 				A100000000000000000010C6 /* VocabularyImportFileLoading.swift in Sources */,
 				A100000000000000000000F6 /* VocabularySessionViews.swift in Sources */,
-				A10000000000000000001202 /* VocabularySessionDataLoading.swift in Sources */,
 				A100000000000000000000F9D /* VocabularyTestSessionData.swift in Sources */,
 				A100000000000000000000F9F /* VocabularyTestGradingFlow.swift in Sources */,
 				A1000000000000000000111D /* VocabularyTestGradingTaskFlow.swift in Sources */,
@@ -1245,10 +1154,7 @@
 				A100000000000000000011B0 /* VocabularyTestQuestionCount.swift in Sources */,
 				A100000000000000000000F4E /* VocabularyHandwritingSupport.swift in Sources */,
 				A100000000000000000000FC5 /* VocabularyBatchGradingRunner.swift in Sources */,
-				A100000000000000000000FC6 /* VocabularyTestPlanning.swift in Sources */,
 				B10000000000000000000001 /* VocabularyGradingPolicy.swift in Sources */,
-				A10000000000000000001188 /* VocabularyTestQuestionPriority.swift in Sources */,
-				A1000000000000000000110B /* VocabularyTestQuestionSelector.swift in Sources */,
 				A100000000000000000000FC7 /* VocabularyTestBatchProjection.swift in Sources */,
 				A100000000000000000000E8 /* VocabularyStudySessionViews.swift in Sources */,
 				A100000000000000000011C3 /* VocabularyStudySessionRowView.swift in Sources */,
@@ -1260,16 +1166,6 @@
 				A100000000000000000000FB1 /* VocabularyStudyQueueFlow.swift in Sources */,
 				A100000000000000000000FB2 /* VocabularyStudyWordBankFlow.swift in Sources */,
 				A100000000000000000000FB3 /* VocabularyStudyProgressFlow.swift in Sources */,
-				A100000000000000000000F7 /* VocabularySchedulingCore.swift in Sources */,
-				A100000000000000000000F71 /* VocabularyScheduleModels.swift in Sources */,
-				A10000000000000000001196 /* VocabularyScheduleStageNormalization.swift in Sources */,
-				A100000000000000000011B3 /* VocabularyLearningStagePlan.swift in Sources */,
-				A100000000000000000011BC /* VocabularySchedulingMath.swift in Sources */,
-				A100000000000000000000F72 /* VocabularySchedulingFormula.swift in Sources */,
-				A10000000000000000001020 /* VocabularySchedulingIntervals.swift in Sources */,
-				A1000000000000000000112E /* VocabularySchedulingLearningIntervals.swift in Sources */,
-				A100000000000000000010A1 /* VocabularySchedulingTransitions.swift in Sources */,
-				A100000000000000000010A9 /* VocabularySchedulingReviewTransitions.swift in Sources */,
 				A100000000000000000000FA /* DiaryModels.swift in Sources */,
 				A1000000000000000000105A /* DiaryEntryContentPresence.swift in Sources */,
 				A1000000000000000000105B /* DiaryPersistence.swift in Sources */,

@@ -50,3 +50,11 @@
 - `VocabularyGradingPolicyTests` 全部通过，含备选答案归一化、无法辨认字符状态、中文标点与汉字互换；`VocabularyTextImporterTests` 9 项通过。全量 `bash Tests/run-pure-swift-tests.sh` 通过；Debug Generic iOS Simulator 构建通过；`git diff --check` 通过。
 - 未完成的设备证据：本机无已安装 iOS 模拟器，无法验证 Pencil/手指分流、VoiceOver、大字号、横竖屏、分屏/旋转和画布遮挡；英语、语文与其他集端到端实测、识别失败重试 UI 和成人复核 UI 待设备验证。AI 提示词未改动。
 
+## 阶段 4：掌握度替换与 FSRS-6 移除
+
+- 新掌握度只从已完整保存、覆盖冻结全题单且逐题均有明确对错的正式手写测验生成。草稿、分批结果、闪卡与复核不完整的旧记录排除；复核更正按同一 session item 更新后重算。拼写与英文释义方向彼此隔离。
+- 学习队列优先待巩固，再取未测题，按词集顺序稳定排列；已掌握卡仍可通过闪卡或正式测验主动练习。首页和词集摘要显示待测/待巩固及累计统计。已移除 FSRS 设置、保留率配置、算法解释页及生产调度/写入实现。
+- 全仓 FSRS 关键词复查仅命中兼容模型中的 Schema 字段及迁移 fixture：`VocabularyDeck.desiredRetention/fsrsParametersJSON/schedulerVersion`、`VocabularyMemoryState.dueDate/retrievability/lapseCount`、`VocabularyReviewLog.retrievability`。这些字段与历史模型身份仍保留，仅用于 V1–V6 存储兼容；fixture 用来验证旧值迁移可读，不进入生产调度逻辑。生产源码和工程文件中无 `VocabularyMemoryScheduler`、`VocabularyScheduling*`、加权 mastery 或 FSRS 设置调用。
+- 验证：全量 `bash Tests/run-pure-swift-tests.sh` 通过（含掌握度 7 项、study queue 2 项、home 1 项、deck 2 项和 SwiftData persistence tests）；Debug 与 Release Generic iOS Simulator build 均成功；`git diff --check` 通过。迁移测试日志出现已知 CoreData staged migration recovery diagnostics，但用 V1 fixture 验证活动数据及历史记忆字段保留、退役模型移除、V6 store 可打开。
+- 环境限制：没有可用 iOS Simulator，也没有可安全使用的真实旧库及外部笔迹副本，故未进行 iPad 页面/队列实测及真实数据库笔迹打开验证；未对真机做任何安装、卸载或数据操作。
+

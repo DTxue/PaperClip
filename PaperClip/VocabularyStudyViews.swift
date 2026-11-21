@@ -7,7 +7,7 @@ struct VocabularyStudyView: View {
     @Environment(\.modelContext) var modelContext
 
     @State var allCards: [VocabularyCard] = []
-    @State var states: [VocabularyMemoryState] = []
+    @State var masteryRecords: [VocabularyTestJudgementRecord] = []
     @State var queue: [VocabularyCard] = []
     @State var index = 0
     @State var hasChecked = false

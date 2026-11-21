@@ -33,9 +33,6 @@ struct VocabularyGradedQuestion: Identifiable {
 }
 
 struct VocabularyTestViewSnapshot {
-    let deckCards: [VocabularyCard]
-    let gradedQuestions: [VocabularyGradedQuestion]
-    let maximumQuestionCount: Int
     let totalQuestionCount: Int
     let completedQuestionCount: Int
 
@@ -43,10 +40,6 @@ struct VocabularyTestViewSnapshot {
         deckCards: [VocabularyCard],
         batches: [VocabularyTestBatch]
     ) {
-        self.deckCards = deckCards
-
-        gradedQuestions = VocabularyTestBatchProjection.gradedQuestions(from: batches)
-        maximumQuestionCount = VocabularyTestQuestionCount.clamped(deckCards.count)
         totalQuestionCount = deckCards.count
         completedQuestionCount = batches.reduce(into: Set<UUID>()) { completed, batch in
             for (index, card) in batch.cards.enumerated() {

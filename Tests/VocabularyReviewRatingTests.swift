@@ -20,15 +20,6 @@ struct VocabularyReviewRatingTests {
         assert(!VocabularyReviewRating.easy.usesProminentButton, "easy uses secondary button")
 
         assert(
-            VocabularyReviewLog.masteryPropertiesToFetch.count == 5,
-            "mastery fetch should include card, direction, rating, response kind and review date"
-        )
-        assert(
-            VocabularyReviewLog.testSelectionPropertiesToFetch.count == 3,
-            "test selection fetch should include only card, rating and review date"
-        )
-
-        assert(
             VocabularyFlashcardSwipeDecision.make(
                 translationWidth: -130,
                 translationHeight: 10,

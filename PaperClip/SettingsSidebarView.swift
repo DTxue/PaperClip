@@ -2,7 +2,6 @@ import SwiftUI
 
 enum SettingsCategory: String, CaseIterable, Identifiable {
     case appearance = "外观"
-    case fsrs = "FSRS-6"
     case ai = "AI 功能"
     case diary = "日记"
     case data = "数据备份"
@@ -13,7 +12,6 @@ enum SettingsCategory: String, CaseIterable, Identifiable {
     var icon: String {
         switch self {
         case .appearance: return "circle.lefthalf.filled"
-        case .fsrs: return "brain.head.profile"
         case .ai: return "brain"
         case .diary: return "book.pages"
         case .data: return "externaldrive.badge.timemachine"

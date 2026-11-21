@@ -13,6 +13,14 @@ struct VocabularyTestJudgementRecord: Equatable {
     let judgement: VocabularyTestJudgement
 }
 
+struct VocabularyTestMasterySessionInput {
+    let sessionID: UUID
+    let endedAt: Date
+    let kind: String
+    let totalCount: Int
+    let items: [VocabularyStudySessionItem]
+}
+
 struct VocabularyTestMasteryKey: Hashable {
     let cardID: UUID
     let testKind: VocabularyFormalTestKind
@@ -98,6 +106,43 @@ enum VocabularyTestMasteryCalculator {
                 incorrectCount: incorrectCount,
                 consecutiveCorrectCount: streak
             )
+        }
+    }
+
+    static func records(from sessions: [VocabularyTestMasterySessionInput]) -> [VocabularyTestJudgementRecord] {
+        var records: [VocabularyTestJudgementRecord] = []
+        for session in sessions {
+            guard let testKind = VocabularyFormalTestKind(sessionKind: session.kind) else { continue }
+
+            // Legacy partial batches and ambiguous records remain visible in history,
+            // but are excluded from formal mastery totals.
+            guard session.totalCount > 0,
+                  session.items.count == session.totalCount,
+                  session.items.allSatisfy({
+                      $0.resolvedTestJudgement == .correct || $0.resolvedTestJudgement == .incorrect
+                  }) else { continue }
+
+            for item in session.items {
+                guard let judgement = item.resolvedTestJudgement else { continue }
+                records.append(VocabularyTestJudgementRecord(
+                    sessionID: session.sessionID,
+                    sessionEndedAt: session.endedAt,
+                    cardID: item.cardID,
+                    testKind: testKind,
+                    judgement: judgement
+                ))
+            }
+        }
+        return records
+    }
+}
+
+private extension VocabularyFormalTestKind {
+    init?(sessionKind: String) {
+        switch sessionKind {
+        case "测验", "test": self = .spelling
+        case "英文释义手写": self = .englishDefinition
+        default: return nil
         }
     }
 }

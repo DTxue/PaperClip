@@ -21,7 +21,7 @@ struct VocabularyPersistenceTests {
         let container = try ModelContainer(for: schema, configurations: [configuration])
         let context = container.mainContext
 
-        let deck = VocabularyDeck(title: "FSRS Test")
+        let deck = VocabularyDeck(title: "Vocabulary Test")
         let card = VocabularyCard(deckID: deck.id, term: "memory", definition: "记忆")
         let folder = VocabularyFolder(title: "Unit 1")
         let state = VocabularyMemoryState(
@@ -57,8 +57,6 @@ struct VocabularyPersistenceTests {
             in: context,
             kind: .sentence,
             title: "Useful Sentences",
-            dailyNewLimit: 10,
-            desiredRetention: 0.9,
             sourceName: "sentence-fixture",
             preset: .tab,
             importResult: VocabularyImportResult(
@@ -115,7 +113,6 @@ struct VocabularyPersistenceTests {
         expect(VocabularyCard.deckSettingsPropertiesToFetch.count == 7)
         expect(VocabularyCard.importMergePropertiesToFetch.count == 8)
         expect(VocabularyMemoryState.deletionPropertiesToFetch.count == 1)
-        expect(VocabularyMemoryState.futureDuePropertiesToFetch.count == 3)
         expect(VocabularyReviewLog.deletionPropertiesToFetch.count == 1)
         expect(VocabularyStudySession.deletionPropertiesToFetch.count == 1)
         expect(VocabularyTestDraft.deletionPropertiesToFetch.count == 1)
@@ -306,82 +303,17 @@ struct VocabularyPersistenceTests {
 
         let resetDeck = VocabularyDeck(title: "Reset Test")
         let resetCard = VocabularyCard(deckID: resetDeck.id, term: "reset", definition: "重置")
-        let resetState = VocabularyMemoryState(
-            deckID: resetDeck.id,
-            cardID: resetCard.id,
-            direction: .termToDefinition
-        )
-        let resetLog = VocabularyReviewLog(
-            cardID: resetCard.id,
-            deckID: resetDeck.id,
-            direction: .termToDefinition,
-            rating: .good,
-            responseKind: "test",
-            duration: 2,
-            previousStability: 1,
-            resultingStability: 2
-        )
         let otherDeck = VocabularyDeck(title: "Other Test")
         let otherCard = VocabularyCard(deckID: otherDeck.id, term: "other", definition: "其他")
-        let otherState = VocabularyMemoryState(
-            deckID: otherDeck.id,
-            cardID: otherCard.id,
-            direction: .termToDefinition
-        )
-        let otherLog = VocabularyReviewLog(
-            cardID: otherCard.id,
-            deckID: otherDeck.id,
-            direction: .termToDefinition,
-            rating: .good,
-            responseKind: "test",
-            duration: 2,
-            previousStability: 1,
-            resultingStability: 2
-        )
         context.insert(resetDeck)
         context.insert(resetCard)
-        context.insert(resetState)
-        context.insert(resetLog)
         context.insert(otherDeck)
         context.insert(otherCard)
-        context.insert(otherState)
-        context.insert(otherLog)
         try context.save()
-
-        let resetResult = try context.resetVocabularyMastery(deckID: resetDeck.id)
-        try context.save()
-        let resetDeckID = resetDeck.id
-        let otherDeckID = otherDeck.id
-        let remainingResetStates = try context.fetchVocabularyMemoryStates(
-            deckID: resetDeckID,
-            propertiesToFetch: []
-        )
-        let remainingResetLogs = try context.fetch(FetchDescriptor<VocabularyReviewLog>(
-            predicate: #Predicate<VocabularyReviewLog> { log in
-                log.deckID == resetDeckID
-            }
-        ))
-        let remainingResetCards = try context.fetchVocabularyCards(deckID: resetDeckID)
-        let remainingOtherStates = try context.fetchVocabularyMemoryStates(
-            deckID: otherDeckID,
-            propertiesToFetch: []
-        )
-        let remainingOtherLogs = try context.fetch(FetchDescriptor<VocabularyReviewLog>(
-            predicate: #Predicate<VocabularyReviewLog> { log in
-                log.deckID == otherDeckID
-            }
-        ))
-        expect(resetResult.memoryStateCount == 1)
-        expect(resetResult.reviewLogCount == 1)
-        expect(remainingResetStates.isEmpty)
-        expect(remainingResetLogs.isEmpty)
-        expect(remainingResetCards.count == 1)
-        expect(remainingOtherStates.count == 1)
-        expect(remainingOtherLogs.count == 1)
 
         try context.deleteVocabularyDeckCascade(deckID: deck.id)
-        try context.deleteVocabularyDeckCascade(deckID: resetDeckID)
-        try context.deleteVocabularyDeckCascade(deckID: otherDeckID)
+        try context.deleteVocabularyDeckCascade(deckID: resetDeck.id)
+        try context.deleteVocabularyDeckCascade(deckID: otherDeck.id)
         try context.save()
 
         let remainingDecks = try context.fetch(FetchDescriptor<VocabularyDeck>())

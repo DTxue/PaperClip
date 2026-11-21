@@ -13,20 +13,10 @@ struct VocabularyTestView: View {
     @AppStorage var usesLocalChineseRecognition: Bool
 
     @State var allCards: [VocabularyCard] = []
-    @State var states: [VocabularyMemoryState] = []
-    @State var selectedMode: VocabularyTestMode = .regular
-    @State var selectedQuestionSelectionMode: VocabularyTestQuestionSelectionMode = .random
-    @State var englishDefinitionTestMode: VocabularyEnglishDefinitionTestMode = .random
-    @State var selectedEnglishDefinitionCardIDs: Set<UUID> = []
-    @State var orderedStartQuestionText = "1"
-    @State var orderedQuestionCountText = "1"
-    @State var activeTestSelectionDescription: String?
     @State var sessionSnapshot: VocabularyTestSessionSnapshot?
     @State var selectedBatchPercent: VocabularyTestBatchPercent?
     @State var isPreparingNextBatch = false
     @State var activeDurationTracker = VocabularyTestActiveDurationTracker()
-    @State var sessionMode: VocabularyTestMode?
-    @State var questionCount = 5
     @State var batches: [VocabularyTestBatch] = []
     @State var currentBatchIndex = 0
     @State var currentIndex = 0

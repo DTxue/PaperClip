@@ -15,16 +15,11 @@ extension VocabularyStudyView {
         let deckID = deck.id
 
         do {
-            let data = try modelContext.fetchVocabularySessionData(
-                deckID: deckID,
-                direction: .definitionToTerm,
-                statePropertiesToFetch: VocabularyMemoryState.sessionPropertiesToFetch
-            )
-            allCards = data.cards
-            states = data.states
+            allCards = try modelContext.fetchVocabularySessionCards(deckID: deckID)
+            masteryRecords = try modelContext.fetchVocabularyTestMasteryRecords(deckID: deckID)
         } catch {
             allCards = []
-            states = []
+            masteryRecords = []
             alert = AppAlert(title: "无法读取学习队列", error: error)
         }
     }
@@ -32,8 +27,7 @@ extension VocabularyStudyView {
     func buildQueue() -> [VocabularyCard] {
         VocabularyStudyQueueBuilder.buildQueue(
             cards: allCards,
-            states: states,
-            deck: deck,
+            records: masteryRecords,
             maximumQueueCount: maximumQueueCount
         )
     }

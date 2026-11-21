@@ -4,16 +4,9 @@ import SwiftData
 extension PaperClipSchemaV1 {
 @Model
 final class VocabularyReviewLog {
+    // Historical V1 entity retained for old-store readability and migration only.
     static var deletionPropertiesToFetch: [PartialKeyPath<VocabularyReviewLog>] {
         [\.id]
-    }
-
-    static var masteryPropertiesToFetch: [PartialKeyPath<VocabularyReviewLog>] {
-        [\.cardID, \.direction, \.rating, \.responseKind, \.reviewedAt]
-    }
-
-    static var testSelectionPropertiesToFetch: [PartialKeyPath<VocabularyReviewLog>] {
-        [\.cardID, \.rating, \.reviewedAt]
     }
 
     @Attribute(.unique) var id: UUID

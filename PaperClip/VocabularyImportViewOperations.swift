@@ -39,8 +39,6 @@ extension VocabularyDeckCreateView {
                 in: modelContext,
                 kind: kind,
                 title: title,
-                dailyNewLimit: dailyNewLimit,
-                desiredRetention: desiredRetention,
                 sourceName: sourceName,
                 preset: preset,
                 importResult: importResult
