@@ -61,7 +61,8 @@ enum VocabularyTestSessionCommitter {
                         ),
                         isCorrect: isCorrect,
                         recognizedText: gradingItem?.recognizedText ?? gradingItem?.comment ?? "",
-                        comment: gradingItem?.comment ?? ""
+                        comment: gradingItem?.comment ?? "",
+                        judgement: formalJudgement(for: gradingItem)
                     )
                 )
             }
@@ -77,5 +78,17 @@ enum VocabularyTestSessionCommitter {
         ).makeSession() else { return false }
         modelContext.insert(session)
         return true
+    }
+
+    private static func formalJudgement(
+        for item: VocabularyGradingItem?
+    ) -> VocabularyTestJudgement? {
+        guard let item else { return nil }
+        switch item.comment {
+        case "未作答": return .unanswered
+        case "未识别到答案": return .recognitionFailed
+        case "批改结果缺失", "标准答案缺失": return nil
+        default: return item.isCorrect ? .correct : .incorrect
+        }
     }
 }

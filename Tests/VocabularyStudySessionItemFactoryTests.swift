@@ -49,6 +49,15 @@ struct VocabularyStudySessionItemFactoryTests {
         )
         expect(correctItem.recognizedText == "photosyntesis")
 
+        let judgedItem = VocabularyStudySessionItemFactory.makeHandwritingTestAnswer(
+            card: makeCard(),
+            isCorrect: true,
+            recognizedText: "photosynthesis",
+            comment: "正确",
+            judgement: .correct
+        )
+        expect(judgedItem.judgement == .correct)
+
         let wrongItem = VocabularyStudySessionItemFactory.makeHandwritingTestAnswer(
             card: makeCard(),
             isCorrect: false,

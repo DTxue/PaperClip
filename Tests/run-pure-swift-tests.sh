@@ -370,6 +370,11 @@ run_swift_test VocabularyStudySessionItemFactoryTests \
     PaperClip/VocabularyStudySessionItemFactory.swift \
     Tests/VocabularyStudySessionItemFactoryTests.swift
 
+run_swift_test VocabularyTestMasteryTests \
+    PaperClip/VocabularyStudySessionItem.swift \
+    PaperClip/VocabularyTestMastery.swift \
+    Tests/VocabularyTestMasteryTests.swift
+
 run_swift_test VocabularyPersistenceTests \
     PaperClip/AIResponseJSONValueExtractor.swift \
     PaperClip/AIResponseJSONSanitizer.swift \

@@ -30,7 +30,8 @@ enum VocabularyStudySessionItemFactory {
         expectedAnswer: String? = nil,
         isCorrect: Bool,
         recognizedText: String,
-        comment: String
+        comment: String,
+        judgement: VocabularyTestJudgement? = nil
     ) -> VocabularyStudySessionItem {
         VocabularyStudySessionItem(
             cardID: card.id,
@@ -38,7 +39,8 @@ enum VocabularyStudySessionItemFactory {
             expectedAnswer: expectedAnswer ?? card.term,
             isCorrect: isCorrect,
             recognizedText: recognizedText,
-            comment: comment
+            comment: comment,
+            judgement: judgement
         )
     }
 }
