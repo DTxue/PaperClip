@@ -1,5 +1,6 @@
 struct VocabularyImportRow: Identifiable, Equatable {
     let id: Int
+    var sourceLine: Int? = nil
     var term: String
     var definition: String
     var phonetic: String = ""

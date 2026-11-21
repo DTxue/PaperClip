@@ -34,6 +34,10 @@ extension VocabularyTestView {
                             isPreparingNextBatch = true
                         }
                     },
+                    onRetryRecognition: { startBatchGrading(batchIndex: currentBatchIndex) },
+                    onManualReview: { cardID, isCorrect in
+                        recordManualReview(cardID: cardID, isCorrect: isCorrect)
+                    },
                     continueTitle: didRecordSession ? "开始新测验"
                         : sessionIsComplete ? "重试保存" : "继续下一批"
                 )
@@ -55,12 +59,38 @@ extension VocabularyTestView {
             for question in VocabularyTestBatchProjection.makeGradedQuestions(from: batch) {
                 guard let item = question.item else { continue }
                 let unresolvedComment = ["未作答", "未识别到答案", "批改结果缺失", "标准答案缺失"]
-                    .contains(item.comment)
-                guard item.isCorrect || (!unresolvedComment && !item.recognizedText.isEmpty) else { continue }
+                    .contains(item.comment) || item.comment.hasPrefix("识别失败：")
+                guard item.isCorrect || item.comment == "人工复核错误"
+                    || (!unresolvedComment && !item.recognizedText.isEmpty) else { continue }
                 latestByCardID[question.card.id] = question
             }
         }
         return latestByCardID.values.sorted { $0.globalIndex < $1.globalIndex }
+    }
+
+    func recordManualReview(cardID: UUID, isCorrect: Bool) {
+        guard batches.indices.contains(currentBatchIndex),
+              batches[currentBatchIndex].status == .graded,
+              let localIndex = batches[currentBatchIndex].cards.firstIndex(where: { $0.id == cardID }),
+              let result = batches[currentBatchIndex].result else { return }
+        let itemIndex = localIndex + 1
+        guard result.items.contains(where: { $0.index == itemIndex && $0.comment.hasPrefix("识别失败：") }) else { return }
+        let revisedItems = result.items.map { item in
+            guard item.index == itemIndex else { return item }
+            return VocabularyGradingItem(
+                index: item.index,
+                isCorrect: isCorrect,
+                comment: isCorrect ? "人工复核正确" : "人工复核错误",
+                recognizedText: item.recognizedText
+            )
+        }
+        batches[currentBatchIndex].result = VocabularyGradingResult(items: revisedItems)
+        if var session = sessionSnapshot {
+            session.resultVersion += 1
+            sessionSnapshot = session
+        }
+        saveTestDraft()
+        finishSessionIfReady()
     }
 
     func answeringView() -> some View {

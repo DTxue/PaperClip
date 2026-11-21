@@ -53,9 +53,11 @@ struct VocabularyTestViewSnapshot {
                 guard let result = batch.result?.items.first(where: { $0.index == index + 1 }),
                       result.comment != "未作答",
                       result.comment != "未识别到答案",
+                      !result.comment.hasPrefix("识别失败："),
                       result.comment != "批改结果缺失",
                       result.comment != "标准答案缺失",
-                      result.isCorrect || !result.recognizedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                      result.isCorrect || result.comment == "人工复核错误"
+                        || !result.recognizedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 else { continue }
                 completed.insert(card.id)
             }

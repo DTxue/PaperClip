@@ -5,13 +5,17 @@ struct VocabularyCardEditorFormSections: View {
     let kind: VocabularyDeckKind
 
     var body: some View {
-        Section("必填") {
+        Section(kind == .dictationChinese || kind == .dictationOther ? "默写题目" : "必填") {
             TextField(
-                kind.usesWordSpecificFeatures ? "单词" : "英文短语或句子",
+                kind.usesWordSpecificFeatures ? "单词" : kind == .dictationChinese || kind == .dictationOther ? "要默写的内容" : "英文短语或句子",
                 text: $draft.term,
                 axis: kind.usesWordSpecificFeatures ? .horizontal : .vertical
             )
-            TextField("中文释义", text: $draft.definition, axis: .vertical)
+            TextField(
+                kind == .dictationChinese || kind == .dictationOther ? "默写时显示的提示" : "中文释义",
+                text: $draft.definition,
+                axis: .vertical
+            )
         }
         Section("扩展内容") {
             if kind.usesWordSpecificFeatures {

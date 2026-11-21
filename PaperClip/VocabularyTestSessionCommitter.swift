@@ -91,7 +91,9 @@ enum VocabularyTestSessionCommitter {
         case "未作答": return .unanswered
         case "未识别到答案": return .recognitionFailed
         case "批改结果缺失", "标准答案缺失": return nil
-        default: return item.isCorrect ? .correct : .incorrect
+        default:
+            if item.comment.hasPrefix("识别失败：") { return .recognitionFailed }
+            return item.isCorrect ? .correct : .incorrect
         }
     }
 

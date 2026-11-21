@@ -19,6 +19,7 @@ extension VocabularyTestView {
                 context: taskContext,
                 kind: handwritingTestKind,
                 isChinese: sessionSnapshot?.deckKind == VocabularyDeckKind.dictationChinese.rawValue,
+                requiresManualConfirmation: sessionSnapshot?.deckKind == VocabularyDeckKind.dictationOther.rawValue,
                 usesChineseCharacterByCharacterRecognition: sessionSnapshot?.usesChineseCharacterByCharacterRecognition
                     ?? usesChineseCharacterByCharacterRecognition,
                 usesLocalChineseRecognition: sessionSnapshot?.usesLocalChineseRecognition ?? usesLocalChineseRecognition,
@@ -28,7 +29,8 @@ extension VocabularyTestView {
                     VocabularyHandwritingGradingCard(
                         term: $0.term,
                         definition: $0.definition,
-                        englishDefinition: $0.englishDefinition
+                        englishDefinition: $0.englishDefinition,
+                        alternativeAnswersText: $0.alternativeAnswersText
                     )
                 },
                 drawings: batches[batchIndex].drawings

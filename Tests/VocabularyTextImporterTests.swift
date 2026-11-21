@@ -7,10 +7,12 @@ struct VocabularyTextImporterTests {
         testTabWithFields()
         testPairedLines()
         testCSVQuotes()
+        testCSVMultilineAndEscapedQuotes()
+        testCSVMalformedRowsAreExplained()
         testInvalidRows()
         testPairedLinesKeepsOddTrailingLine()
         testImportSummary()
-        print("VocabularyTextImporterTests: 7 passed")
+        print("VocabularyTextImporterTests: 9 passed")
     }
 
     private static func testTab() {
@@ -41,6 +43,27 @@ struct VocabularyTextImporterTests {
         let result = VocabularyTextImporter.parse("\"take off\",\"起飞,脱下\"\nbook,书", format: .comma)
         expect(result.rows[0].term == "take off")
         expect(result.rows[0].definition == "起飞,脱下")
+    }
+
+    private static func testCSVMultilineAndEscapedQuotes() {
+        let result = VocabularyTextImporter.parse(
+            "\"春晓\",\"春眠不觉晓，\n处处闻啼鸟。\"\n\"say \"\"hello\"\"\",问候",
+            format: .comma
+        )
+        expect(result.rows.count == 2)
+        expect(result.rows[0].term == "春晓")
+        expect(result.rows[0].definition == "春眠不觉晓，\n处处闻啼鸟。")
+        expect(result.rows[0].sourceLine == 1)
+        expect(result.rows[1].term == "say \"hello\"")
+        expect(result.rows[1].sourceLine == 3)
+    }
+
+    private static func testCSVMalformedRowsAreExplained() {
+        let result = VocabularyTextImporter.parse("word,释义,1,2,3,4,5,6,extra\n\"unterminated,内容", format: .comma)
+        expect(result.rows.count == 2)
+        expect(result.rows[0].error?.contains("多于 8 列") == true)
+        expect(result.rows[1].error?.contains("未闭合") == true)
+        expect(result.rows[1].sourceLine == 2)
     }
 
     private static func testInvalidRows() {

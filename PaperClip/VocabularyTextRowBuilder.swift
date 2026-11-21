@@ -35,7 +35,12 @@ enum VocabularyTextRowBuilder {
         return fields
     }
 
-    static func makeRow(index: Int, fields: [String]) -> VocabularyImportRow {
+    static func makeRow(
+        index: Int,
+        fields: [String],
+        sourceLine: Int? = nil,
+        error: String? = nil
+    ) -> VocabularyImportRow {
         let values = fields.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
         let term = values[safe: 0] ?? ""
         let definition = values[safe: 1] ?? ""
@@ -49,7 +54,8 @@ enum VocabularyTextRowBuilder {
             tags: values[safe: 5] ?? "",
             note: values[safe: 6] ?? "",
             alternatives: values[safe: 7] ?? "",
-            error: term.isEmpty || definition.isEmpty ? "英文内容和释义不能为空" : nil
+            error: error ?? (term.isEmpty || definition.isEmpty ? "必填内容和提示不能为空" : nil),
+            sourceLine: sourceLine
         )
     }
 
@@ -63,10 +69,12 @@ enum VocabularyTextRowBuilder {
         tags: String = "",
         note: String = "",
         alternatives: String = "",
-        error: String? = nil
+        error: String? = nil,
+        sourceLine: Int? = nil
     ) -> VocabularyImportRow {
         VocabularyImportRow(
             id: id,
+            sourceLine: sourceLine,
             term: term,
             definition: definition,
             phonetic: phonetic,

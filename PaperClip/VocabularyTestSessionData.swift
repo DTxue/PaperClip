@@ -134,9 +134,10 @@ extension VocabularyTestView {
         for batch in batches {
             for (index, card) in batch.cards.enumerated() {
                 guard let item = batch.result?.items.first(where: { $0.index == index + 1 }) else { continue }
-                if item.isCorrect || (!item.recognizedText.isEmpty
-                    && item.comment != "未作答"
+                if item.isCorrect || item.comment == "人工复核错误" || (!item.recognizedText.isEmpty
+                    && !item.comment.hasPrefix("未作答")
                     && item.comment != "未识别到答案"
+                    && !item.comment.hasPrefix("识别失败：")
                     && item.comment != "批改结果缺失"
                     && item.comment != "标准答案缺失") {
                     ids.insert(card.id)

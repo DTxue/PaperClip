@@ -4,6 +4,7 @@ struct VocabularyTestQuestionResultRow: View {
     let question: VocabularyGradedQuestion
     let handwritingTestKind: VocabularyHandwritingTestKind
     @Binding var enlargedImage: IdentifiableImage?
+    var onManualReview: ((UUID, Bool) -> Void)? = nil
 
     private var item: VocabularyGradingItem? {
         question.item
@@ -11,6 +12,14 @@ struct VocabularyTestQuestionResultRow: View {
 
     private var isCorrect: Bool {
         item?.isCorrect == true
+    }
+
+    private var isRecognitionFailure: Bool {
+        item?.comment == "未识别到答案" || item?.comment.hasPrefix("识别失败：") == true
+    }
+
+    private var isUnanswered: Bool {
+        item?.comment == "未作答" || (item == nil && question.image == nil)
     }
 
     private var isSuspectedPunctuation: Bool {
@@ -30,13 +39,13 @@ struct VocabularyTestQuestionResultRow: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .top) {
                 Label(
-                    isSuspectedPunctuation ? "疑似标点" : (isCorrect ? "正确" : "错误"),
+                    resultLabel,
                     systemImage: isSuspectedPunctuation
                         ? "questionmark.circle.fill"
-                        : (isCorrect ? "checkmark.circle.fill" : "xmark.circle.fill")
+                        : (isCorrect ? "checkmark.circle.fill" : (isRecognitionFailure ? "arrow.clockwise.circle.fill" : (isUnanswered ? "minus.circle.fill" : "xmark.circle.fill")))
                 )
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(isSuspectedPunctuation ? Color.orange : (isCorrect ? Color.green : Color.red))
+                .foregroundStyle(isSuspectedPunctuation || isRecognitionFailure ? Color.orange : (isCorrect ? Color.green : (isUnanswered ? Color.secondary : Color.red)))
 
                 Spacer()
 
@@ -63,7 +72,7 @@ struct VocabularyTestQuestionResultRow: View {
             if let comment = item?.comment, !comment.isEmpty, comment != "正确" {
                 Text(comment)
                     .font(.body)
-                    .foregroundStyle(isSuspectedPunctuation ? Color.orange : Color.red)
+                    .foregroundStyle(isSuspectedPunctuation || isRecognitionFailure ? Color.orange : Color.red)
             }
 
             if let recognized = item?.recognizedText,
@@ -71,6 +80,16 @@ struct VocabularyTestQuestionResultRow: View {
                 Text("识别结果：\(recognized)")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+            }
+
+            if isRecognitionFailure, let onManualReview {
+                HStack {
+                    Button("复核正确") { onManualReview(question.card.id, true) }
+                        .buttonStyle(.bordered)
+                    Button("复核错误") { onManualReview(question.card.id, false) }
+                        .buttonStyle(.bordered)
+                }
+                .font(.caption)
             }
         }
     }
@@ -82,11 +101,18 @@ struct VocabularyTestQuestionResultRow: View {
                 enlargedImage = IdentifiableImage(image)
             }
         } else {
-            Text("未作答")
+            Text(isRecognitionFailure ? "识别失败，笔迹已保留" : "未作答")
                 .font(.caption)
                 .foregroundStyle(.tertiary)
                 .frame(width: 180, height: 60)
                 .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 8))
         }
+    }
+
+    private var resultLabel: String {
+        if isSuspectedPunctuation { return "疑似标点" }
+        if isRecognitionFailure { return "识别失败" }
+        if isUnanswered { return "未作答" }
+        return isCorrect ? "正确" : "错误"
     }
 }

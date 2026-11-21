@@ -9,6 +9,9 @@ enum VocabularyGradingPolicyTests {
         try testSpellingIgnoresFormattingPunctuationButPreservesApostrophes()
         try testEnglishDefinitionUsesOnlyAllowedNormalization()
         try testEnglishDefinitionRejectsOtherDifferences()
+        try testAlternativeAnswersUseTheSameNormalization()
+        try testReplacementCharacterIsRecognitionFailure()
+        try testChinesePunctuationDoesNotHideCharacterErrors()
         testMissingAIItemsAreErrors()
 
         print("VocabularyGradingPolicyTests: all passed")
@@ -218,6 +221,44 @@ enum VocabularyGradingPolicyTests {
         expect(result.items.count == 1)
         expect(!result.items[0].isCorrect)
         expect(result.items[0].comment == "批改结果缺失")
+    }
+
+    private static func testAlternativeAnswersUseTheSameNormalization() throws {
+        let result = VocabularyGradingPolicy.validated(
+            try gradingResult(recognizedText: "well-known", aiIsCorrect: false),
+            expectedAnswers: ["well-known"],
+            hasVisibleAnswers: [true],
+            alternativeAnswers: [["well known", ""]]
+        )
+        expect(result.items[0].isCorrect)
+    }
+
+    private static func testReplacementCharacterIsRecognitionFailure() throws {
+        let result = VocabularyGradingPolicy.validated(
+            try gradingResult(recognizedText: "�字", aiIsCorrect: false),
+            expectedAnswers: ["汉字"],
+            hasVisibleAnswers: [true],
+            matchPolicy: .chineseDictation
+        )
+        expect(!result.items[0].isCorrect)
+        expect(result.items[0].comment.hasPrefix("识别失败："))
+    }
+
+    private static func testChinesePunctuationDoesNotHideCharacterErrors() throws {
+        let characterToPunctuation = VocabularyGradingPolicy.validated(
+            try gradingResult(recognizedText: "我。", aiIsCorrect: false),
+            expectedAnswers: ["我好"],
+            hasVisibleAnswers: [true],
+            matchPolicy: .chineseDictation
+        )
+        let punctuationOnly = VocabularyGradingPolicy.validated(
+            try gradingResult(recognizedText: "你好?", aiIsCorrect: false),
+            expectedAnswers: ["你好。"],
+            hasVisibleAnswers: [true],
+            matchPolicy: .chineseDictation
+        )
+        expect(!characterToPunctuation.items[0].isCorrect)
+        expect(punctuationOnly.items[0].isCorrect)
     }
 
     private static func gradingResult(

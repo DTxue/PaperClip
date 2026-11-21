@@ -7,7 +7,8 @@ enum VocabularyGradingPolicy {
         _ result: VocabularyGradingResult,
         expectedAnswers: [String],
         hasVisibleAnswers: [Bool],
-        matchPolicy: VocabularyAnswerMatchPolicy = .spelling
+        matchPolicy: VocabularyAnswerMatchPolicy = .spelling,
+        alternativeAnswers: [[String]] = []
     ) -> VocabularyGradingResult {
         var itemByIndex: [Int: VocabularyGradingItem] = [:]
         for item in result.items
@@ -30,6 +31,9 @@ enum VocabularyGradingPolicy {
             return validated(
                 item,
                 expectedAnswer: expectedAnswers[offset],
+                acceptableAnswers: alternativeAnswers.indices.contains(offset)
+                    ? alternativeAnswers[offset]
+                    : [],
                 matchPolicy: matchPolicy
             )
         }
@@ -39,6 +43,7 @@ enum VocabularyGradingPolicy {
     private static func validated(
         _ item: VocabularyGradingItem,
         expectedAnswer: String,
+        acceptableAnswers: [String],
         matchPolicy: VocabularyAnswerMatchPolicy
     ) -> VocabularyGradingItem {
         let recognizedText = item.recognizedText
@@ -46,14 +51,25 @@ enum VocabularyGradingPolicy {
             return VocabularyGradingItem(
                 index: item.index,
                 isCorrect: false,
-                comment: "未识别到答案",
+                comment: "识别失败：未识别到答案",
                 recognizedText: ""
+            )
+        }
+        guard !recognizedText.contains("�") else {
+            return VocabularyGradingItem(
+                index: item.index,
+                isCorrect: false,
+                comment: "识别失败：含有无法辨认字符，请重试或确认",
+                recognizedText: recognizedText
             )
         }
 
         let normalizedRecognized = matchPolicy.normalized(recognizedText)
+        let normalizedAnswers = ([expectedAnswer] + acceptableAnswers)
+            .map(matchPolicy.normalized)
+            .filter { !$0.isEmpty }
+        let matches = normalizedAnswers.contains(normalizedRecognized)
         let normalizedExpected = matchPolicy.normalized(expectedAnswer)
-        let matches = normalizedRecognized == normalizedExpected
         let chineseEdits = matchPolicy == .chineseDictation && !matches
             ? chineseCharacterEdits(
                 recognized: Array(normalizedRecognized),
@@ -62,7 +78,7 @@ enum VocabularyGradingPolicy {
             : []
         let isPunctuationOnlyDifference = matchPolicy == .chineseDictation
             && !chineseEdits.isEmpty
-            && chineseEdits.allSatisfy(\.isPunctuationRelated)
+            && chineseEdits.allSatisfy(\.isPunctuationOnly)
         let isCorrect = matches || isPunctuationOnlyDifference
         let comment: String
         if matches {
@@ -120,6 +136,17 @@ enum VocabularyGradingPolicy {
             switch self {
             case let .substitution(_, recognized, expected):
                 recognized.isPunctuationMark || expected.isPunctuationMark
+            case let .missing(_, expected):
+                expected.isPunctuationMark
+            case let .extra(_, recognized):
+                recognized.isPunctuationMark
+            }
+        }
+
+        var isPunctuationOnly: Bool {
+            switch self {
+            case let .substitution(_, recognized, expected):
+                recognized.isPunctuationMark && expected.isPunctuationMark
             case let .missing(_, expected):
                 expected.isPunctuationMark
             case let .extra(_, recognized):

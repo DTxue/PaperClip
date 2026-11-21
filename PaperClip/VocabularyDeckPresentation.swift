@@ -13,10 +13,11 @@ extension VocabularyDeckView {
 
 extension View {
     func vocabularyDeckPresentation(owner: VocabularyDeckView) -> some View {
-        self
+        let isDictation = owner.deck.kind == .dictationChinese || owner.deck.kind == .dictationOther
+        return self
             .toolbar {
                 ToolbarItemGroup(placement: .primaryAction) {
-                    Menu("开始学习", systemImage: "play.fill") {
+                    Menu(isDictation ? "开始默写" : "开始学习", systemImage: "play.fill") {
                         NavigationLink {
                             VocabularyFlashcardView(deck: owner.deck)
                         } label: {
@@ -30,7 +31,7 @@ extension View {
                         NavigationLink {
                             VocabularyTestView(deck: owner.deck)
                         } label: {
-                            Label("测验", systemImage: "checklist")
+                            Label(isDictation ? "开始默写" : "测验", systemImage: "checklist")
                         }
                         if owner.deck.kind.usesWordSpecificFeatures {
                             NavigationLink {

@@ -6,10 +6,28 @@ struct VocabularyTestResultsView: View {
     let questions: [VocabularyGradedQuestion]
     @Binding var enlargedImage: IdentifiableImage?
     var onContinue: (() -> Void)? = nil
+    var onRetryRecognition: (() -> Void)? = nil
+    var onManualReview: ((UUID, Bool) -> Void)? = nil
     var continueTitle = "继续下一批"
 
     private var score: Int {
         questions.filter { $0.item?.isCorrect == true }.count
+    }
+
+    private var recognitionFailureCount: Int {
+        questions.filter { $0.item?.comment.hasPrefix("识别失败：") == true || $0.item?.comment == "未识别到答案" }.count
+    }
+
+    private var unansweredCount: Int {
+        questions.filter { $0.item?.comment == "未作答" }.count
+    }
+
+    private var incorrectCount: Int {
+        questions.filter {
+            guard let item = $0.item else { return false }
+            return !item.isCorrect && item.comment != "未作答"
+                && item.comment != "未识别到答案" && !item.comment.hasPrefix("识别失败：")
+        }.count
     }
 
     var body: some View {
@@ -21,9 +39,18 @@ struct VocabularyTestResultsView: View {
                     VocabularyTestQuestionResultRow(
                         question: question,
                         handwritingTestKind: handwritingTestKind,
-                        enlargedImage: $enlargedImage
+                        enlargedImage: $enlargedImage,
+                        onManualReview: onManualReview
                     )
                     Divider()
+                }
+                if questions.contains(where: { $0.item?.comment.hasPrefix("识别失败：") == true }),
+                   let onRetryRecognition {
+                    Button("重新识别保留的笔迹", systemImage: "arrow.clockwise", action: onRetryRecognition)
+                        .buttonStyle(.bordered)
+                        .controlSize(.large)
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal)
                 }
                 if let onContinue {
                     Button(continueTitle, systemImage: continueTitle == "重试保存" ? "arrow.clockwise" : "arrow.right.circle.fill", action: onContinue)
@@ -49,11 +76,23 @@ struct VocabularyTestResultsView: View {
                 .foregroundStyle(score * 5 >= total * 4 ? Color.green : Color.accentColor)
             Text(title)
                 .font(.title.bold())
-            Text("得分 \(score) / \(total)")
-                .font(.title3)
-                .foregroundStyle(.secondary)
+            HStack(spacing: 14) {
+                resultCount("答对", score, .green)
+                resultCount("答错", incorrectCount, .red)
+                resultCount("空题", unansweredCount, Color.secondary)
+                resultCount("识别失败", recognitionFailureCount, .orange)
+            }
+            .font(.subheadline)
         }
         .padding(.vertical, 28)
+    }
+
+    private func resultCount(_ title: String, _ count: Int, _ color: Color) -> some View {
+        VStack(spacing: 3) {
+            Text("\(count)").font(.headline.monospacedDigit())
+            Text(title).font(.caption).foregroundStyle(color)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 

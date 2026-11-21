@@ -50,6 +50,7 @@ struct VocabularyStudySessionItem: Codable, Identifiable {
         case "未识别到答案": return .recognitionFailed
         case "批改结果缺失", "标准答案缺失": return nil
         default:
+            if comment.hasPrefix("识别失败：") { return .recognitionFailed }
             guard !recognizedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                   !expectedAnswer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
             else { return nil }

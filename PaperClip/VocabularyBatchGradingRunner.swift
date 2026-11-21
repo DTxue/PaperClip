@@ -7,6 +7,7 @@ struct VocabularyHandwritingGradingCard: Sendable {
     let term: String
     let definition: String
     let englishDefinition: String
+    let alternativeAnswersText: String
 }
 
 struct VocabularyBatchGradingRequest {
@@ -15,6 +16,7 @@ struct VocabularyBatchGradingRequest {
     let context: VocabularyTestGradingTaskContext
     let kind: VocabularyHandwritingTestKind
     let isChinese: Bool
+    let requiresManualConfirmation: Bool
     let usesChineseCharacterByCharacterRecognition: Bool
     let usesLocalChineseRecognition: Bool
     let matchPolicy: VocabularyAnswerMatchPolicy
@@ -52,7 +54,18 @@ enum VocabularyBatchGradingRunner {
 
             do {
                 let result: VocabularyGradingResult
-                if hasVisibleAnswers.contains(true) {
+                if request.requiresManualConfirmation {
+                    result = VocabularyGradingResult(items: hasVisibleAnswers.enumerated().map { offset, hasInk in
+                        hasInk
+                            ? VocabularyGradingItem(
+                                index: offset + 1,
+                                isCorrect: false,
+                                comment: "识别失败：此默写类型需人工确认，原笔迹已保留",
+                                recognizedText: ""
+                            )
+                            : VocabularyGradingItem.unanswered(index: offset + 1)
+                    })
+                } else if hasVisibleAnswers.contains(true) {
                     let recognitionResult: VocabularyGradingResult
                     if request.isChinese {
                         if request.usesChineseCharacterByCharacterRecognition {
@@ -86,7 +99,8 @@ enum VocabularyBatchGradingRunner {
                             )
                         },
                         hasVisibleAnswers: hasVisibleAnswers,
-                        matchPolicy: request.matchPolicy
+                        matchPolicy: request.matchPolicy,
+                        alternativeAnswers: request.cards.map { Self.alternatives($0.alternativeAnswersText) }
                     )
                 } else {
                     result = VocabularyGradingPolicy.validated(
@@ -98,7 +112,8 @@ enum VocabularyBatchGradingRunner {
                             )
                         },
                         hasVisibleAnswers: hasVisibleAnswers,
-                        matchPolicy: request.matchPolicy
+                        matchPolicy: request.matchPolicy,
+                        alternativeAnswers: request.cards.map { Self.alternatives($0.alternativeAnswersText) }
                     )
                 }
                 await MainActor.run {
@@ -132,6 +147,12 @@ enum VocabularyBatchGradingRunner {
                 }
             }
         }
+    }
+
+    private static func alternatives(_ value: String) -> [String] {
+        value.split(separator: "|", omittingEmptySubsequences: false)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
     }
 }
 

@@ -81,6 +81,9 @@ private struct VocabularyImportPreviewRow: View {
                 Text(row.term.isEmpty ? "（空）" : row.term)
                     .font(.headline)
                 Spacer()
+                Text("第 \(row.sourceLine ?? (row.id + 1)) 行")
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.tertiary)
                 if let error = row.error {
                     Label(error, systemImage: "exclamationmark.triangle.fill")
                         .font(.caption)
