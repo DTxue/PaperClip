@@ -25,6 +25,9 @@ extension VocabularyTestView {
             totalQuestionCount: batches[currentBatchIndex].cards.count,
             blankAnswer: PKDrawing()
         )
+        batches[currentBatchIndex].answeredQuestionIDs = batches[currentBatchIndex].cards.compactMap {
+            sessionQuestionID(for: $0.id)
+        }
         let currentLayout = currentCanvasLayoutSnapshot()
         let fallbackLayout = batches[currentBatchIndex].drawingLayouts.last ?? currentLayout
         while batches[currentBatchIndex].drawingLayouts.count < batches[currentBatchIndex].drawings.count {
@@ -41,13 +44,23 @@ extension VocabularyTestView {
         currentDrawing = submittedDrawing
         let drawingIndex = batches[currentBatchIndex].drawings.count
         let isLastInBatch = currentIndex + 1 == batches[currentBatchIndex].cards.count
+        guard let questionID = sessionQuestionID(for: currentCard?.id) else {
+            alert = AppAlert(title: "无法保存当前题", message: "当前题目身份不完整，请先保留本页再重试。")
+            return
+        }
+        let nextQuestionID = currentIndex + 1 < batches[currentBatchIndex].cards.count
+            ? sessionQuestionID(for: batches[currentBatchIndex].cards[currentIndex + 1].id)
+            : nil
         let undoTarget = VocabularyAnswerAdvancePolicy.undoTarget(
             batchIndex: currentBatchIndex,
             answeredQuestionIndex: currentIndex,
             drawingIndex: drawingIndex,
+            questionID: questionID,
+            nextQuestionID: nextQuestionID,
             isLastInBatch: isLastInBatch
         )
         let currentDrawingData = DrawingDataSupport.data(from: submittedDrawing)
+        batches[currentBatchIndex].answeredQuestionIDs.append(questionID)
         batches[currentBatchIndex].drawings.append(submittedDrawing)
         batches[currentBatchIndex].drawingLayouts.append(currentCanvasLayoutSnapshot())
         draftDrawingDataCache.set(
@@ -80,7 +93,7 @@ extension VocabularyTestView {
         startBatchGrading(batchIndex: currentBatchIndex)
     }
 
-    private func sessionQuestionID(for cardID: UUID?) -> UUID? {
+    func sessionQuestionID(for cardID: UUID?) -> UUID? {
         guard let cardID else { return nil }
         return sessionSnapshot?.questions.first(where: { $0.cardID == cardID })?.id
     }

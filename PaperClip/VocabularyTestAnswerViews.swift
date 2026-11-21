@@ -52,8 +52,7 @@ extension VocabularyTestView {
             titleVisibility: .visible
         ) {
             Button("保存进度并退出") {
-                saveTestDraft()
-                dismiss()
+                saveProgressAndExit()
             }
             Button("批阅本批") {
                 finishTestEarly()
@@ -159,8 +158,11 @@ extension VocabularyTestView {
         return target.canRestore(
             currentBatchIndex: currentBatchIndex,
             currentQuestionIndex: currentIndex,
+            currentQuestionID: sessionQuestionID(for: currentCard?.id),
             currentAnswerHasInk: DrawingDataSupport.hasInk(currentDrawing),
-            storedDrawingCount: batches[target.batchIndex].drawings.count
+            storedDrawingCount: batches[target.batchIndex].drawings.count,
+            storedLayoutCount: batches[target.batchIndex].drawingLayouts.count,
+            storedQuestionIDCount: batches[target.batchIndex].answeredQuestionIDs.count
         )
     }
 

@@ -13,6 +13,7 @@ struct VocabularyTestBatch: Identifiable {
     let startIndex: Int
     var cards: [VocabularyCard]
     var questionNumbers: [Int] = []
+    var answeredQuestionIDs: [UUID] = []
     var drawingLayouts: [VocabularyTestCanvasLayout] = []
     var drawings: [PKDrawing] = []
     var renderedImages: [UIImage?] = []

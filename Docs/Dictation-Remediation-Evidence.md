@@ -13,7 +13,7 @@
 
 | 交接项 | 修复提交 | 回归测试 / 实测记录 | 状态 |
 | --- | --- | --- | --- |
-| 1. 保存进度成功后才退出；损坏草稿不可覆盖；撤销保持题目身份；原子、幂等正式提交 | 待实现 | 待补 | 进行中 |
+| 1. 保存进度成功后才退出；损坏草稿不可覆盖；撤销保持题目身份；原子、幂等正式提交 | `待提交` | `VocabularyPersistenceTests` in-memory SwiftData 回归验证：损坏草稿 ID/payload/笔迹字节保持不变，新场次新增独立草稿，同场保存更新同一条记录；`VocabularyTestExitSaveFlowTests` 保存失败不退出/不暂停路径、保存成功退出路径；`VocabularyAnswerAdvanceUndoTests` 题目 ID 匹配、笔迹与布局成对 pop、身份冲突无变更；`VocabularyTestSessionCommitBoundaryTests` 插入/草稿清理一次保存、重复提交跳过再次写入、fetch 失败不变更、save 失败回滚后重试、空提交保留草稿。Debug Generic iOS Simulator build 通过。 | 完成 |
 | 2. Pencil 操作一致；空题检查/回填；答案公布边界；批阅重试及跨批队列 | 待实现 | 待补 | 未开始 |
 | 3. 可证完整场次、活动时长/批数、可比趋势/错误证据、历史笔迹订正、提示词及报告 UI | 待实现 | 待补 | 未开始 |
 | 4. 全套回归、FSRS 清单、旧库/外部笔迹与 iPad 实测 | 待实现 | 待补 | 未开始 |
@@ -21,3 +21,10 @@
 ## 阶段结果
 
 本节随各阶段提交逐项追加验证命令、退出码、覆盖范围和无法实测的原因。真实设备数据验证必须说明使用的备份副本、设备型号与系统版本；不得把 fixture 结果表述为真实旧库/外部笔迹验证。
+
+### 阶段 1 验证
+
+- `bash Tests/run-pure-swift-tests.sh`：通过；包括新加 2 + 5 + 3 项针对性测试。V1→V6 临时 fixture 显示已知 CoreData recovery 日志，断言数据保留通过。
+- Debug 与 Release Generic iOS Simulator build：通过（Xcode 27.2）。
+- `git diff --check`：通过。
+- 未进行 Pencil/按钮 UI 手工操作；本机没有可用模拟器。此项仍需连接 iPad，并遵守备份要求。

@@ -1,3 +1,5 @@
+import Foundation
+
 enum VocabularyAnsweringActionTitle {
     static func title(isLastInBatch: Bool) -> String {
         isLastInBatch ? "提交答卷" : "下一题"
@@ -15,14 +17,35 @@ enum VocabularyAnswerAdvancePolicy {
         batchIndex: Int,
         answeredQuestionIndex: Int,
         drawingIndex: Int,
+        questionID: UUID,
+        nextQuestionID: UUID?,
         isLastInBatch: Bool
     ) -> VocabularyAnswerAdvanceUndoTarget? {
-        guard !isLastInBatch else { return nil }
+        guard !isLastInBatch, let nextQuestionID else { return nil }
         return VocabularyAnswerAdvanceUndoTarget(
             batchIndex: batchIndex,
             answeredQuestionIndex: answeredQuestionIndex,
-            drawingIndex: drawingIndex
+            drawingIndex: drawingIndex,
+            questionID: questionID,
+            nextQuestionID: nextQuestionID
         )
+    }
+
+    static func removeLastAnswerPair<Drawing, Layout>(
+        expectedQuestionID: UUID,
+        questionIDs: inout [UUID],
+        drawings: inout [Drawing],
+        layouts: inout [Layout]
+    ) -> (drawing: Drawing, layout: Layout)? {
+        guard questionIDs.count == drawings.count,
+              drawings.count == layouts.count,
+              questionIDs.last == expectedQuestionID,
+              let drawing = drawings.last,
+              let layout = layouts.last else { return nil }
+        questionIDs.removeLast()
+        drawings.removeLast()
+        layouts.removeLast()
+        return (drawing, layout)
     }
 }
 
@@ -48,16 +71,24 @@ struct VocabularyAnswerAdvanceUndoTarget: Equatable {
     let batchIndex: Int
     let answeredQuestionIndex: Int
     let drawingIndex: Int
+    let questionID: UUID
+    let nextQuestionID: UUID
 
     func canRestore(
         currentBatchIndex: Int,
         currentQuestionIndex: Int,
+        currentQuestionID: UUID?,
         currentAnswerHasInk: Bool,
-        storedDrawingCount: Int
+        storedDrawingCount: Int,
+        storedLayoutCount: Int,
+        storedQuestionIDCount: Int
     ) -> Bool {
         batchIndex == currentBatchIndex
             && currentQuestionIndex == answeredQuestionIndex + 1
+            && currentQuestionID == nextQuestionID
             && !currentAnswerHasInk
+            && storedDrawingCount == storedLayoutCount
+            && storedDrawingCount == storedQuestionIDCount
             && drawingIndex == storedDrawingCount - 1
     }
 }

@@ -326,6 +326,8 @@ run_swift_test VocabularyPersistenceTests \
     PaperClip/VocabularyPersistenceSupport.swift \
     PaperClip/VocabularyPersistence.swift \
     PaperClip/VocabularyStudyPersistence.swift \
+    PaperClip/VocabularyTestDraftPersistence.swift \
+    PaperClip/VocabularyTestExitSaveFlow.swift \
     PaperClip/VocabularyMemoryPersistence.swift \
     PaperClip/VocabularyStudySessionMetrics.swift \
     PaperClip/VocabularyStudySessionItem.swift \
@@ -380,3 +382,15 @@ run_swift_test VocabularyTestAIReportContractTests \
     PaperClip/VocabularyTestMastery.swift \
     PaperClip/VocabularyTestAIReportContract.swift \
     Tests/VocabularyTestAIReportContractTests.swift
+
+run_swift_test VocabularyTestExitSaveFlowTests \
+    PaperClip/VocabularyTestExitSaveFlow.swift \
+    Tests/VocabularyTestExitSaveFlowTests.swift
+
+run_swift_test VocabularyTestSessionCommitBoundaryTests \
+    PaperClip/VocabularyTestSessionCommitBoundary.swift \
+    Tests/VocabularyTestSessionCommitBoundaryTests.swift
+
+run_swift_test VocabularyAnswerAdvanceUndoTests \
+    PaperClip/VocabularyAnsweringActionTitle.swift \
+    Tests/VocabularyAnswerAdvanceUndoTests.swift

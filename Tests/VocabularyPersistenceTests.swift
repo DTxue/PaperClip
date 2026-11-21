@@ -21,6 +21,8 @@ struct VocabularyPersistenceTests {
         let container = try ModelContainer(for: schema, configurations: [configuration])
         let context = container.mainContext
 
+        try testNewSessionDoesNotReplaceDamagedDraft(in: context, deckID: UUID())
+
         let deck = VocabularyDeck(title: "Vocabulary Test")
         let card = VocabularyCard(deckID: deck.id, term: "memory", definition: "记忆")
         let folder = VocabularyFolder(title: "Unit 1")
@@ -247,6 +249,7 @@ struct VocabularyPersistenceTests {
                         status: "pending",
                         gradingAttempts: 2,
                         drawingLayouts: [VocabularyTestCanvasLayout(width: 800, height: 600)],
+                        drawingQuestionIDs: [questionSnapshot.id],
                         result: nil,
                         errorMessage: "retry"
                     )
@@ -259,7 +262,12 @@ struct VocabularyPersistenceTests {
         expect(draft.batches.first?.cardIDs == [card.id])
         expect(draft.batches.first?.drawingsData == [Data([1, 2, 3])])
         expect(draft.batches.first?.drawingLayouts == [VocabularyTestCanvasLayout(width: 800, height: 600)])
+        expect(draft.batches.first?.drawingQuestionIDs == [questionSnapshot.id])
         expect(draft.batches.first?.errorMessage == "retry")
+        var legacyBatch = draft.batches[0]
+        legacyBatch.drawingQuestionIDs = nil
+        draft.batchesJSON = VocabularyJSONStorage.encode([legacyBatch])
+        expect(draft.batches.first?.drawingQuestionIDs == nil)
         draft.batchesJSON = "not-json"
         expect(draft.batches.isEmpty)
         let handwritingAttempt = VocabularyHandwritingAttempt(
@@ -347,5 +355,67 @@ struct VocabularyPersistenceTests {
         guard condition() else {
             fatalError("Expectation failed", file: file, line: line)
         }
+    }
+
+    @MainActor
+    private static func testNewSessionDoesNotReplaceDamagedDraft(
+        in context: ModelContext,
+        deckID: UUID
+    ) throws {
+        let damagedID = UUID(uuidString: "90000000-0000-0000-0000-000000000001")!
+        let activeID = UUID(uuidString: "90000000-0000-0000-0000-000000000002")!
+        let kind = VocabularyHandwritingTestKind.spelling
+        let damaged = VocabularyTestDraft(
+            id: damagedID,
+            deckID: deckID,
+            mode: kind.rawValue,
+            payload: VocabularyTestDraftSavePayload(
+                batchSize: 30, currentBatchIndex: 2, currentQuestionIndex: 4,
+                currentDrawingData: Data([7, 8, 9]), didFinishAnswering: false,
+                startedAt: Date(timeIntervalSince1970: 100), batches: []
+            )
+        )
+        damaged.batchesJSON = "damaged-original-payload"
+        context.insert(damaged)
+        try context.save()
+
+        let question = VocabularyTestQuestionSnapshot(
+            cardID: UUID(uuidString: "90000000-0000-0000-0000-000000000003")!,
+            questionNumber: 1, term: "word", definition: "提示", englishDefinition: "", alternativeAnswersText: ""
+        )
+        let session = VocabularyTestSessionSnapshot(
+            sessionID: activeID, deckID: deckID, testKind: kind, questions: [question]
+        )
+        let payload = VocabularyTestDraftSavePayload(
+            batchSize: 10, currentBatchIndex: 0, currentQuestionIndex: 0,
+            currentDrawingData: Data([1, 2, 3]), didFinishAnswering: false,
+            startedAt: session.startedAt, batches: [], sessionSnapshot: session
+        )
+
+        try VocabularyTestDraftPersistence.save(payload, modelContext: context)
+        var drafts = try context.fetch(FetchDescriptor<VocabularyTestDraft>())
+        expect(drafts.count == 2)
+        let original = drafts.first { $0.id == damagedID }!
+        expect(original.batchesJSON == "damaged-original-payload")
+        expect(original.currentDrawingData == Data([7, 8, 9]))
+
+        var updatedSession = session
+        updatedSession.currentQuestionID = question.id
+        let updatedPayload = VocabularyTestDraftSavePayload(
+            batchSize: 70, currentBatchIndex: 1, currentQuestionIndex: 2,
+            currentDrawingData: Data([4, 5, 6]), didFinishAnswering: false,
+            startedAt: session.startedAt, batches: [], sessionSnapshot: updatedSession
+        )
+        try VocabularyTestDraftPersistence.save(updatedPayload, modelContext: context)
+        drafts = try context.fetch(FetchDescriptor<VocabularyTestDraft>())
+        expect(drafts.count == 2)
+        let savedActive = drafts.first { $0.id == activeID }!
+        expect(savedActive.currentDrawingData == Data([4, 5, 6]))
+        expect(savedActive.batchSize == 70)
+        let finalDamaged = try context.fetch(FetchDescriptor<VocabularyTestDraft>()).first { $0.id == damagedID }
+        expect(finalDamaged?.batchesJSON == "damaged-original-payload")
+        context.delete(original)
+        context.delete(savedActive)
+        try context.save()
     }
 }

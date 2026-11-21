@@ -83,8 +83,9 @@ final class VocabularyDraftDrawingDataCache {
 
 extension VocabularyTestView {
     @MainActor
-    func saveTestDraft() {
-        guard let session = sessionSnapshot, !didRecordSession else { return }
+    @discardableResult
+    func saveTestDraft() -> Bool {
+        guard let session = sessionSnapshot, !didRecordSession else { return false }
         if var updated = sessionSnapshot {
             if let batch = activeBatch,
                batch.status == .answering,
@@ -116,6 +117,7 @@ extension VocabularyTestView {
                 status: batch.status.rawValue,
                 gradingAttempts: 0,
                 drawingLayouts: batch.drawingLayouts,
+                drawingQuestionIDs: batch.answeredQuestionIDs,
                 result: batch.result,
                 errorMessage: batch.errorMessage
             )
@@ -132,33 +134,18 @@ extension VocabularyTestView {
         )
 
         do {
-            if let existing = try fetchTestDraft(deckID: session.deckID, testKind: session.testKind) {
-                existing.id = session.sessionID
-                existing.mode = session.testKind.rawValue
-                existing.batchSize = payload.batchSize
-                existing.currentBatchIndex = payload.currentBatchIndex
-                existing.currentQuestionIndex = payload.currentQuestionIndex
-                existing.currentDrawingData = payload.currentDrawingData
-                existing.didFinishAnswering = payload.didFinishAnswering
-                existing.startedAt = payload.startedAt
-                existing.updatedAt = .now
-                existing.batchesJSON = VocabularyTestSessionDraftCodec.encode(
-                    session: sessionSnapshot ?? session,
-                    batches: payload.batches
-                )
-            } else {
-                modelContext.insert(
-                    VocabularyTestDraft(
-                        id: session.sessionID,
-                        deckID: session.deckID,
-                        mode: session.testKind.rawValue,
-                        payload: payload
-                    )
-                )
-            }
-            try modelContext.saveOrRollbackIfNeeded()
+            try VocabularyTestDraftPersistence.save(payload, modelContext: modelContext)
+            return true
         } catch {
             alert = AppAlert(title: "无法保存默写进度", error: error)
+            return false
+        }
+    }
+
+    func saveProgressAndExit() {
+        VocabularyTestExitSaveFlow.saveThenExit(save: saveTestDraft) {
+            activeDurationTracker.pause()
+            dismiss()
         }
     }
 
@@ -185,8 +172,13 @@ extension VocabularyTestView {
                 let questions = savedBatch.cardIDs.compactMap { questionByCardID[$0] }
                 guard questions.count == savedBatch.cardIDs.count else { return nil }
                 let restoredDrawings = savedBatch.drawingsData.compactMap { try? PKDrawing(data: $0) }
+                let restoredQuestionIDs = savedBatch.drawingQuestionIDs
+                    ?? Array(questions.prefix(restoredDrawings.count).map(\.id))
+                let expectedQuestionIDs = Array(questions.prefix(restoredDrawings.count).map(\.id))
                 var restoredLayouts = savedBatch.drawingLayouts ?? []
                 guard restoredDrawings.count == savedBatch.drawingsData.count,
+                      restoredQuestionIDs.count == restoredDrawings.count,
+                      restoredQuestionIDs == expectedQuestionIDs,
                       restoredLayouts.count <= restoredDrawings.count else { return nil }
                 let fallbackLayout = session.currentCanvasLayout ?? VocabularyTestCanvasLayout(width: 0, height: 0)
                 while restoredLayouts.count < restoredDrawings.count {
@@ -207,6 +199,7 @@ extension VocabularyTestView {
                         )
                     },
                     questionNumbers: questions.map(\.questionNumber),
+                    answeredQuestionIDs: restoredQuestionIDs,
                     drawingLayouts: restoredLayouts,
                     drawings: restoredDrawings,
                     status: restoredStatus == .grading ? .failed : restoredStatus,
@@ -266,4 +259,5 @@ extension VocabularyTestView {
         descriptor.fetchLimit = 1
         return try modelContext.fetch(descriptor).first
     }
+
 }

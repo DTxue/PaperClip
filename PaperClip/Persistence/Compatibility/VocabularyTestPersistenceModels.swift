@@ -9,6 +9,7 @@ struct VocabularyTestDraftBatchSnapshot: Codable {
     var status: String
     var gradingAttempts: Int
     var drawingLayouts: [VocabularyTestCanvasLayout]? = nil
+    var drawingQuestionIDs: [UUID]? = nil
     var result: VocabularyGradingResult?
     var errorMessage: String?
 }

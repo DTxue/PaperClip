@@ -139,13 +139,23 @@ extension VocabularyTestView {
         guard target.canRestore(
             currentBatchIndex: currentBatchIndex,
             currentQuestionIndex: currentIndex,
+            currentQuestionID: sessionQuestionID(for: currentCard?.id),
             currentAnswerHasInk: DrawingDataSupport.hasInk(currentAnswer),
-            storedDrawingCount: batches[target.batchIndex].drawings.count
+            storedDrawingCount: batches[target.batchIndex].drawings.count,
+            storedLayoutCount: batches[target.batchIndex].drawingLayouts.count,
+            storedQuestionIDCount: batches[target.batchIndex].answeredQuestionIDs.count
         ) else {
             return
         }
 
-        let restoredDrawing = batches[target.batchIndex].drawings.removeLast()
+        var batch = batches[target.batchIndex]
+        guard let restored = VocabularyAnswerAdvancePolicy.removeLastAnswerPair(
+            expectedQuestionID: target.questionID,
+            questionIDs: &batch.answeredQuestionIDs,
+            drawings: &batch.drawings,
+            layouts: &batch.drawingLayouts
+        ) else { return }
+        batches[target.batchIndex] = batch
         let cacheKey = VocabularyDraftDrawingKey(
             batchID: batches[target.batchIndex].id,
             drawingIndex: target.drawingIndex
@@ -153,7 +163,12 @@ extension VocabularyTestView {
         draftDrawingDataCache.removeValue(for: cacheKey)
         dismissAnswerAdvanceUndo()
         currentIndex = target.answeredQuestionIndex
-        replaceCurrentDrawing(with: restoredDrawing)
+        if var session = sessionSnapshot {
+            session.currentQuestionID = target.questionID
+            session.currentCanvasLayout = restored.layout
+            sessionSnapshot = session
+        }
+        replaceCurrentDrawing(with: restored.drawing)
     }
 
     func dismissAnswerAdvanceUndo() {

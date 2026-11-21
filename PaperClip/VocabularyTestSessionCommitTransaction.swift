@@ -17,28 +17,29 @@ enum VocabularyTestSessionCommitTransaction {
         modelContext: ModelContext,
         drawingData: (VocabularyTestBatch, Int) -> Data
     ) throws -> Bool {
-        if try modelContext.fetchVocabularyStudySession(id: sessionID) != nil {
-            try deleteDraft(sessionID: sessionID, from: modelContext)
-            try modelContext.saveOrRollbackIfNeeded()
-            return true
-        }
-        let didCommit = try VocabularyTestSessionCommitter.commit(
-            deck: deck,
-            batches: batches,
-            handwritingTestKind: handwritingTestKind,
-            kind: kind,
-            testSelectionDescription: testSelectionDescription,
-            sessionID: sessionID,
-            questionIDByCardID: questionIDByCardID,
-            startedAt: startedAt,
-            activeDuration: activeDuration,
-            modelContext: modelContext,
-            drawingData: drawingData
+        try VocabularyTestSessionCommitBoundary.commit(
+            sessionAlreadySaved: {
+                try modelContext.fetchVocabularyStudySession(id: sessionID) != nil
+            },
+            persistSessionAndHandwriting: {
+                try VocabularyTestSessionCommitter.commit(
+                    deck: deck,
+                    batches: batches,
+                    handwritingTestKind: handwritingTestKind,
+                    kind: kind,
+                    testSelectionDescription: testSelectionDescription,
+                    sessionID: sessionID,
+                    questionIDByCardID: questionIDByCardID,
+                    startedAt: startedAt,
+                    activeDuration: activeDuration,
+                    modelContext: modelContext,
+                    drawingData: drawingData
+                )
+            },
+            deleteDraft: { try deleteDraft(sessionID: sessionID, from: modelContext) },
+            save: { try modelContext.saveIfNeeded() },
+            rollback: { modelContext.rollback() }
         )
-        guard didCommit else { return false }
-        try deleteDraft(sessionID: sessionID, from: modelContext)
-        try modelContext.saveOrRollbackIfNeeded()
-        return true
     }
 
     @MainActor
