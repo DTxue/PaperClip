@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C10000000000000000000001 /* VocabularyTestAIReportContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000001 /* VocabularyTestAIReportContract.swift */; };
 		A10000000000000000000001 /* PaperClipApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* PaperClipApp.swift */; };
 		A10000000000000000000004 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* RootView.swift */; };
 		A10000000000000000000010 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* Assets.xcassets */; };
@@ -277,6 +278,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		C20000000000000000000001 /* VocabularyTestAIReportContract.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTestAIReportContract.swift; sourceTree = "<group>"; };
 		A20000000000000000000001 /* PaperClipApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaperClipApp.swift; sourceTree = "<group>"; };
 		A20000000000000000000004 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		A20000000000000000000010 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -666,6 +668,7 @@
 				A200000000000000000011A7 /* VocabularyStudySessionMetrics.swift */,
 				A200000000000000000011A8 /* VocabularyStudySessionDraft.swift */,
 				A200000000000000000011BE /* VocabularyStudySessionItem.swift */,
+				C20000000000000000000001 /* VocabularyTestAIReportContract.swift */,
 				A200000000000000000011C0 /* VocabularyTestMastery.swift */,
 				A200000000000000000011C1 /* VocabularyTestSessionContract.swift */,
 				A200000000000000000011C2 /* VocabularyTestSessionDraftCodec.swift */,
@@ -1043,6 +1046,7 @@
 				A100000000000000000011A7 /* VocabularyStudySessionMetrics.swift in Sources */,
 				A100000000000000000011A8 /* VocabularyStudySessionDraft.swift in Sources */,
 				A100000000000000000011BE /* VocabularyStudySessionItem.swift in Sources */,
+				C10000000000000000000001 /* VocabularyTestAIReportContract.swift in Sources */,
 				A100000000000000000011C0 /* VocabularyTestMastery.swift in Sources */,
 				A100000000000000000011C1 /* VocabularyTestSessionContract.swift in Sources */,
 				A100000000000000000011C2 /* VocabularyTestSessionDraftCodec.swift in Sources */,

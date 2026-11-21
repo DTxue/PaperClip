@@ -374,3 +374,9 @@ run_swift_test StatisticsSnapshotTests \
     PaperClip/VocabularyStudySessionTransaction.swift \
     PaperClip/StatisticsModels.swift \
     Tests/StatisticsSnapshotTests.swift
+
+run_swift_test VocabularyTestAIReportContractTests \
+    PaperClip/VocabularyStudySessionItem.swift \
+    PaperClip/VocabularyTestMastery.swift \
+    PaperClip/VocabularyTestAIReportContract.swift \
+    Tests/VocabularyTestAIReportContractTests.swift

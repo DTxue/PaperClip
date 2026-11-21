@@ -58,3 +58,11 @@
 - 验证：全量 `bash Tests/run-pure-swift-tests.sh` 通过（含掌握度 7 项、study queue 2 项、home 1 项、deck 2 项和 SwiftData persistence tests）；Debug 与 Release Generic iOS Simulator build 均成功；`git diff --check` 通过。迁移测试日志出现已知 CoreData staged migration recovery diagnostics，但用 V1 fixture 验证活动数据及历史记忆字段保留、退役模型移除、V6 store 可打开。
 - 环境限制：没有可用 iOS Simulator，也没有可安全使用的真实旧库及外部笔迹副本，故未进行 iPad 页面/队列实测及真实数据库笔迹打开验证；未对真机做任何安装、卸载或数据操作。
 
+## 阶段 5：AI 报告契约与模拟联调
+
+- 新增 `VocabularyTestAIReportContract.swift`：请求记录词集/方向、提示词版本、结果版本、完整场次统计、可比较题数量和脱敏逐题证据；响应采用当前表现、趋势、重复错误、下一次练习四段结构。响应校验结构版本、prompt 版本、必需段落及每条 claim 的证据引用；校验请求中的场次、题号及证据 ID 唯一性。缓存键由词集、方向、prompt 版本、参与场次 ID 和结果版本构成。
+- `VocabularyTestAIReportClient` 使用 transport protocol 实现最多 N 次的 bounded retry；模拟 transport 对第一份非法引用响应后成功响应，验证重试和校验边界。测试还覆盖 JSON 编码往返、prompt 不匹配、未知证据 ID 与稳定缓存键。`VocabularyTestAIReportContractTests`：5 项通过；全量纯 Swift 测试通过。
+- 调用点/样例交接见 [`Dictation-AI-Contract-Handoff.md`](Dictation-AI-Contract-Handoff.md)。现有识别调用点为 `AIServiceVocabularyProcessing.swift`，提示词在 `VocabularyAIPrompts.swift`；确定性判分位于 `VocabularyBatchGradingRunner.swift`，正式保存/读取分别在 `VocabularyTestSessionCommitter.swift` 和 `VocabularyStudyPersistence.swift`。
+- 未修改或新写任何 AI 提示词。正式报告 transport adapter 和报告 UI 尚未接入，因为审核负责人尚未提供报告提示词、提示词版本及识别提示词最终文案。交接文档列明必需输入、请求/响应 JSON、个人信息边界和接入点；收到提示词后可由集成者实现生产 adapter 并重跑固定样例。
+- 本阶段 `bash Tests/run-pure-swift-tests.sh` 全量通过，AI 契约独立测试 5 项通过，Debug 与 Release Generic iOS Simulator build 均成功，`git diff --check` 通过。
+
