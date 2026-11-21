@@ -7,6 +7,8 @@ struct VocabularyTestAIReportBuilderTests {
         let secondEdit = VocabularyErrorPatternExtractor.extract(observed: "可己", expected: "可已")
         expect(firstEdit.first?.key == secondEdit.first?.key)
         expect(firstEdit.first?.position == 1 && secondEdit.first?.position == 2)
+        let twoEdits = VocabularyErrorPatternExtractor.extract(observed: "己坏", expected: "已好")
+        expect(twoEdits.count == 2 && Set(twoEdits.map(\.key)).count == 2)
         expect(VocabularyErrorPatternExtractor.extract(observed: "", expected: "已").isEmpty)
         let deckID = UUID()
         let cards = [UUID(), UUID()]

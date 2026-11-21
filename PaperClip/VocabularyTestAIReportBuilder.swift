@@ -70,23 +70,28 @@ enum VocabularyTestAIReportBuilder {
                             includeAnswerText: includeAnswerText, note: "至少两场判错，最新场仍判错"
                         ))
                     }
-                    let matchingPatternSessions = maps.enumerated().filter { patternOffset, map in
-                        map.values.contains { _, patternItem in
-                            guard patternItem.resolvedTestJudgement == .incorrect,
-                                  errorTag(patternItem) == errorTag(item),
-                                  source.items.contains(where: { $0.cardID == patternItem.cardID }),
-                                  fingerprint(for: patternItem.cardID, in: selected[patternOffset])
-                                    == fingerprint(for: patternItem.cardID, in: source) else { return false }
-                            return true
+                    if selected.count == 3, sessionOffset == 2 {
+                        for (ordinal, pattern) in errorPatterns(item).enumerated() {
+                            let matchingSessions = maps.enumerated().filter { patternOffset, map in
+                                map.values.contains { _, priorItem in
+                                    guard priorItem.resolvedTestJudgement == .incorrect,
+                                          errorPatterns(priorItem).contains(where: { $0.key == pattern.key }),
+                                          source.items.contains(where: { $0.cardID == priorItem.cardID }),
+                                          fingerprint(for: priorItem.cardID, in: selected[patternOffset])
+                                            == fingerprint(for: priorItem.cardID, in: source) else { return false }
+                                    return true
+                                }
+                            }.count
+                            if matchingSessions >= 2 {
+                                evidence.append(makeEvidence(
+                                    category: .repeatedPattern, source: source, item: item,
+                                    questionNumber: questionNumber, priorID: nil,
+                                    includeAnswerText: includeAnswerText,
+                                    note: includeAnswerText ? pattern.description : "同类本地错因至少两场出现",
+                                    patternOrdinal: ordinal
+                                ))
+                            }
                         }
-                    }.count
-                    if selected.count == 3, sessionOffset == 2,
-                       errorTag(item) != nil, matchingPatternSessions >= 2 {
-                        evidence.append(makeEvidence(
-                            category: .repeatedPattern, source: source, item: item,
-                            questionNumber: questionNumber, priorID: nil,
-                            includeAnswerText: includeAnswerText, note: "同类本地错因标签至少两场出现"
-                        ))
                     }
                 }
 
@@ -121,20 +126,22 @@ enum VocabularyTestAIReportBuilder {
                 }
             }
 
-            let repeatedComments = Dictionary(grouping: wrongItems.compactMap { _, item -> (String, UUID)? in
-                guard let tag = errorTag(item) else { return nil }
-                return (tag, item.cardID)
+            let repeatedComments = Dictionary(grouping: wrongItems.flatMap { _, item in
+                errorPatterns(item).map { ($0.key, item.cardID) }
             }, by: \.0)
             let repeatedCardIDs = Set(repeatedComments.values.flatMap { $0.map(\.1) })
             for item in source.items where repeatedCardIDs.contains(item.cardID) {
-                guard let tag = errorTag(item) else { continue }
-                guard let grouped = repeatedComments[tag], Set(grouped.map(\.1)).count >= 2 else { continue }
-                evidence.append(makeEvidence(
-                    category: .localErrorPattern, source: source, item: item,
-                    questionNumber: (source.items.firstIndex(where: { $0.id == item.id }) ?? 0) + 1,
-                    priorID: nil, includeAnswerText: includeAnswerText,
-                    note: includeAnswerText ? tag : "同类本地错因标签"
-                ))
+                for (ordinal, pattern) in errorPatterns(item).enumerated() {
+                    guard let grouped = repeatedComments[pattern.key],
+                          Set(grouped.map(\.1)).count >= 2 else { continue }
+                    evidence.append(makeEvidence(
+                        category: .localErrorPattern, source: source, item: item,
+                        questionNumber: (source.items.firstIndex(where: { $0.id == item.id }) ?? 0) + 1,
+                        priorID: nil, includeAnswerText: includeAnswerText,
+                        note: includeAnswerText ? pattern.description : "同类本地错因",
+                        patternOrdinal: ordinal
+                    ))
+                }
             }
         }
 
@@ -190,11 +197,12 @@ enum VocabularyTestAIReportBuilder {
         return source.completionEvidence?.questionFingerprints[index]
     }
 
-    private static func errorTag(_ item: VocabularyStudySessionItem) -> String? {
-        guard item.resolvedTestJudgement == .incorrect else { return nil }
+    private static func errorPatterns(_ item: VocabularyStudySessionItem) -> [VocabularyErrorPattern] {
+        guard item.resolvedTestJudgement == .incorrect else { return [] }
+        var seen = Set<String>()
         return VocabularyErrorPatternExtractor.extract(
             observed: item.recognizedText, expected: item.expectedAnswer
-        ).first?.key
+        ).filter { seen.insert($0.key).inserted }
     }
 
     private static func makeEvidence(
@@ -204,9 +212,11 @@ enum VocabularyTestAIReportBuilder {
         questionNumber: Int,
         priorID: UUID?,
         includeAnswerText: Bool,
-        note: String?
+        note: String?,
+        patternOrdinal: Int? = nil
     ) -> VocabularyTestAIReportRequest.Evidence {
-        let suffix = priorID.map { ":\($0.uuidString)" } ?? ""
+        let suffix = (priorID.map { ":\($0.uuidString)" } ?? "")
+            + (patternOrdinal.map { ":p\($0)" } ?? "")
         return VocabularyTestAIReportRequest.Evidence(
             id: "\(source.id.uuidString):\(item.cardID.uuidString):\(category.rawValue)\(suffix)",
             category: category,
