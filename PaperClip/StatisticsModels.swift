@@ -3,7 +3,7 @@ import SwiftData
 
 struct StatisticsSnapshot {
     static var vocabularySessionPropertiesToFetch: [PartialKeyPath<VocabularyStudySession>] {
-        [\.deckID, \.kind, \.endedAt, \.duration, \.totalCount, \.correctCount]
+        [\.deckID, \.kind, \.endedAt, \.duration, \.totalCount, \.correctCount, \.itemsJSON]
     }
 
     static var vocabularyDeckPropertiesToFetch: [PartialKeyPath<VocabularyDeck>] {
@@ -60,7 +60,7 @@ struct StatisticsVocabularySummary: Equatable {
 
         var sessionDescriptor = FetchDescriptor<VocabularyStudySession>(
             predicate: #Predicate<VocabularyStudySession> { session in
-                session.endedAt >= startOfDay && session.endedAt < endOfDay
+                session.endedAt >= startOfDay && (session.endedAt < endOfDay || session.startedAt < endOfDay)
             },
             sortBy: [SortDescriptor(\.endedAt, order: .reverse)]
         )
@@ -69,17 +69,31 @@ struct StatisticsVocabularySummary: Equatable {
         let decks = try modelContext.fetchVocabularyDecks(propertiesToFetch: deckPropertiesToFetch)
         return StatisticsVocabularySummary(
             sessions: try modelContext.fetch(sessionDescriptor),
-            deckTitleByID: Dictionary(uniqueKeysWithValues: decks.map { ($0.id, $0.title) })
+            deckTitleByID: Dictionary(uniqueKeysWithValues: decks.map { ($0.id, $0.title) }),
+            dateRange: startOfDay..<endOfDay
         )
     }
 
-    init(sessions: [VocabularyStudySession], deckTitleByID: [UUID: String]) {
+    init(
+        sessions: [VocabularyStudySession],
+        deckTitleByID: [UUID: String],
+        dateRange: Range<Date>? = nil
+    ) {
         var accumulatorByDeckID: [UUID: StatisticsVocabularyDeckAccumulator] = [:]
         for session in sessions {
             guard Self.learningKinds.contains(session.kind) || Self.testKinds.contains(session.kind) else {
                 continue
             }
-            accumulatorByDeckID[session.deckID, default: StatisticsVocabularyDeckAccumulator()].add(session)
+            if Self.testKinds.contains(session.kind),
+               let stages = session.completionEvidence?.stages, !stages.isEmpty {
+                for stage in stages where dateRange?.contains(stage.completedAt) ?? true {
+                    accumulatorByDeckID[session.deckID, default: StatisticsVocabularyDeckAccumulator()].addTest(
+                        totalCount: stage.totalCount, correctCount: stage.correctCount, duration: stage.duration
+                    )
+                }
+            } else if dateRange?.contains(session.endedAt) ?? true {
+                accumulatorByDeckID[session.deckID, default: StatisticsVocabularyDeckAccumulator()].add(session)
+            }
         }
 
         rows = accumulatorByDeckID.map { deckID, accumulator in
@@ -155,11 +169,15 @@ private struct StatisticsVocabularyDeckAccumulator {
                 sessionMetrics
             ])
         } else if StatisticsVocabularySummary.testKinds.contains(session.kind) {
-            testDuration += max(session.duration, 0)
-            testMetrics = VocabularyStudySessionMetrics.aggregate([
-                testMetrics,
-                sessionMetrics
-            ])
+            addTest(totalCount: session.totalCount, correctCount: session.correctCount, duration: session.duration)
         }
+    }
+
+    mutating func addTest(totalCount: Int, correctCount: Int, duration: Double) {
+        testDuration += max(duration, 0)
+        testMetrics = VocabularyStudySessionMetrics.aggregate([
+            testMetrics,
+            VocabularyStudySessionMetrics(totalCount: totalCount, correctCount: correctCount)
+        ])
     }
 }

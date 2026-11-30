@@ -41,6 +41,8 @@ private struct DataBackupSettingsView: View {
     @State private var isCreatingBackup = false
     @State private var isStagingRestore = false
     @State private var isImporterPresented = false
+    @State private var isResettingDictationScores = false
+    @State private var isConfirmingResetDictationScores = false
     @State private var alert: AppAlert?
 
     var body: some View {
@@ -76,10 +78,33 @@ private struct DataBackupSettingsView: View {
                 } label: {
                     Label(isStagingRestore ? "正在准备恢复..." : "选择备份文件", systemImage: "arrow.down.doc")
                 }
-                .disabled(isCreatingBackup || isStagingRestore)
+                .disabled(isCreatingBackup || isStagingRestore || isResettingDictationScores)
+            }
+
+            Section("默写成绩管理") {
+                Text("清空所有默写与测验的历史成绩记录及进行中的测验进度，词集与题目内容会保留。")
+
+                Button(role: .destructive) {
+                    isConfirmingResetDictationScores = true
+                } label: {
+                    Label(isResettingDictationScores ? "正在重置..." : "重置默写成绩", systemImage: "arrow.counterclockwise")
+                }
+                .disabled(isCreatingBackup || isStagingRestore || isResettingDictationScores)
             }
         }
         .navigationTitle("数据备份")
+        .confirmationDialog(
+            "确定重置默写成绩？",
+            isPresented: $isConfirmingResetDictationScores,
+            titleVisibility: .visible
+        ) {
+            Button("确认重置", role: .destructive) {
+                resetDictationScores()
+            }
+            Button("取消", role: .cancel) {}
+        } message: {
+            Text("将清空所有默写与测验成绩记录及进行中的测验进度，词集和题目内容会保留。此操作无法撤销。")
+        }
         .fileImporter(
             isPresented: $isImporterPresented,
             allowedContentTypes: [.paperClipBackup, .package, .folder],
@@ -150,6 +175,31 @@ private struct DataBackupSettingsView: View {
             }
         case .failure(let error):
             alert = AppAlert(title: "选择备份失败", error: error)
+        }
+    }
+
+    @MainActor
+    private func resetDictationScores() {
+        guard !isResettingDictationScores else { return }
+        isResettingDictationScores = true
+        defer { isResettingDictationScores = false }
+
+        do {
+            let sessions = try modelContext.fetch(FetchDescriptor<VocabularyStudySession>())
+            let drafts = try modelContext.fetch(FetchDescriptor<VocabularyTestDraft>())
+            for session in sessions {
+                modelContext.delete(session)
+            }
+            for draft in drafts {
+                modelContext.delete(draft)
+            }
+            try modelContext.save()
+            alert = AppAlert(
+                title: "已重置默写成绩",
+                message: "已清空 \(sessions.count) 条成绩记录和 \(drafts.count) 条进行中的测验进度，词集与题目内容已保留。"
+            )
+        } catch {
+            alert = AppAlert(title: "重置默写成绩失败", error: error)
         }
     }
 }

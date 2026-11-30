@@ -3,10 +3,10 @@ import SwiftUI
 // MARK: - 日记日历侧边栏
 
 struct DiaryCalendarView: View {
-    let selection: DiaryListItem?
-    let newEntryDate: Date?
+    let selectedDate: Date
+    let dataRevision: Int
     @Binding var alert: AppAlert?
-    let onSelectDate: (Date, UUID?) -> Void
+    let onSelectDate: (Date) -> Void
 
     @State private var displayedMonth: Date = Calendar.current.startOfMonth(for: Date())
 
@@ -21,7 +21,7 @@ struct DiaryCalendarView: View {
     }
 
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 8) {
             HStack(spacing: 0) {
                 Button { shiftMonth(by: -1) } label: {
                     Image(systemName: "chevron.left")
@@ -38,9 +38,11 @@ struct DiaryCalendarView: View {
 
                 Spacer()
 
-                if !isCurrentMonth {
+                if !isCurrentMonth || !cal.isDateInToday(selectedDate) {
                     Button("今天") {
-                        displayedMonth = cal.startOfMonth(for: Date())
+                        let today = cal.startOfDay(for: Date())
+                        displayedMonth = cal.startOfMonth(for: today)
+                        onSelectDate(today)
                     }
                     .font(.caption)
                     .foregroundStyle(Color.accentColor)
@@ -64,12 +66,37 @@ struct DiaryCalendarView: View {
 
             DiaryCalendarMonthGrid(
                 displayedMonth: displayedMonth,
-                selection: selection,
-                newEntryDate: newEntryDate,
+                selectedDate: selectedDate,
+                dataRevision: dataRevision,
                 alert: $alert,
                 onSelectDate: onSelectDate
             )
             .id(displayedMonth)
+
+            HStack(spacing: 14) {
+                HStack(spacing: 5) {
+                    Circle()
+                        .fill(Color.accentColor)
+                        .frame(width: 6, height: 6)
+                    Text("有学习时间")
+                }
+                HStack(spacing: 5) {
+                    Circle()
+                        .strokeBorder(Color.secondary, lineWidth: 1)
+                        .frame(width: 6, height: 6)
+                    Text("含日记")
+                }
+                Spacer()
+            }
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+            .padding(.top, 2)
+        }
+        .onChange(of: selectedDate) { _, newDate in
+            let month = cal.startOfMonth(for: newDate)
+            if !cal.isDate(displayedMonth, equalTo: month, toGranularity: .month) {
+                displayedMonth = month
+            }
         }
     }
 

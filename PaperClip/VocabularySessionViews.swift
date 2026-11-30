@@ -35,6 +35,8 @@ struct VocabularyTestView: View {
     @State var drawingAutoSaveAction = DebouncedAction()
     @State var isConfirmingEmptyAnswer = false
     @State var isConfirmingTestExit = false
+    @State var isConfirmingDiscardTest = false
+    @State var corruptedDraftID: UUID?
     @State var alert: AppAlert?
 
     init(

@@ -1,25 +1,21 @@
 extension VocabularyTestView {
-    func finishSessionIfReady() {
-        guard !didRecordSession else { return }
-        guard let batch = activeBatch, batch.status == .graded,
-              let session = sessionSnapshot else { return }
-        guard completedQuestionIDs(in: batches).count == session.questions.count else {
-            saveTestDraft()
-            return
-        }
-        commitToScheduler(kind: handwritingTestKind.sessionKind)
+    @discardableResult
+    func finishSessionIfReady() -> Bool {
+        guard !didRecordSession, let session = sessionSnapshot else { return false }
+        let completedCount = completedQuestionIDs(in: batches).count
+        guard completedCount > 0 else { return true }
+        return saveTestResults(isComplete: completedCount == session.questions.count)
     }
 
-    func commitToScheduler(kind: String) {
-        guard !didRecordSession else { return }
-        guard let session = sessionSnapshot else { return }
+    private func saveTestResults(isComplete: Bool) -> Bool {
+        guard !didRecordSession, let session = sessionSnapshot else { return false }
         do {
-            activeDurationTracker.pause()
+            if isComplete { activeDurationTracker.pause() }
             let didCommit = try VocabularyTestSessionCommitTransaction.commitAndSave(
                 deck: deck,
                 batches: batches,
                 handwritingTestKind: handwritingTestKind,
-                kind: kind,
+                kind: handwritingTestKind.sessionKind,
                 testSelectionDescription: nil,
                 sessionID: session.sessionID,
                 questionIDByCardID: Dictionary(uniqueKeysWithValues: session.questions.map { ($0.cardID, $0.id) }),
@@ -38,21 +34,21 @@ extension VocabularyTestView {
                         ].joined(separator: "\u{0}")
                     },
                     batchCount: batches.count,
-                    resultVersion: max(1, session.resultVersion)
+                    resultVersion: max(1, session.resultVersion),
+                    isComplete: isComplete
                 ),
                 modelContext: modelContext
             ) { batch, drawingIndex in
                 encodedDrawingData(for: batch, drawingIndex: drawingIndex)
             }
-            guard didCommit else {
-                activeDurationTracker.resume()
-                return
+            if didCommit && isComplete {
+                didRecordSession = true
+                isPreparingNextBatch = false
             }
-            didRecordSession = true
-            isPreparingNextBatch = false
+            return didCommit
         } catch {
-            activeDurationTracker.resume()
             alert = AppAlert(title: "无法记录测验结果", error: error)
+            return false
         }
     }
 }

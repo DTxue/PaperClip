@@ -113,7 +113,7 @@ extension VocabularyTestView {
                 id: batch.id,
                 startIndex: batch.startIndex,
                 cardIDs: batch.cards.map(\.id),
-                drawingsData: batch.drawings.map(DrawingDataSupport.data(from:)),
+                drawingsData: batch.drawings.indices.map { encodedDrawingData(for: batch, drawingIndex: $0) },
                 status: batch.status.rawValue,
                 gradingAttempts: batch.submissionVersion,
                 drawingLayouts: batch.drawingLayouts,
@@ -143,9 +143,46 @@ extension VocabularyTestView {
     }
 
     func saveProgressAndExit() {
-        VocabularyTestExitSaveFlow.saveThenExit(save: saveTestDraft) {
+        VocabularyTestExitSaveFlow.saveThenExit(save: { saveTestDraft() && finishSessionIfReady() }) {
             activeDurationTracker.pause()
             dismiss()
+        }
+    }
+
+    @MainActor
+    func discardCurrentTestAndExit() {
+        dismissAnswerAdvanceUndo()
+        drawingAutoSaveAction.cancel()
+        cancelGradingTasks()
+        activeDurationTracker.pause()
+        isConfirmingEmptyAnswer = false
+        isConfirmingTestExit = false
+        isConfirmingDiscardTest = false
+
+        if let sessionID = sessionSnapshot?.sessionID {
+            if !didRecordSession, !completedQuestionIDs(in: batches).isEmpty {
+                guard saveTestDraft(), finishSessionIfReady() else { return }
+            }
+            do {
+                try VocabularyTestDraftPersistence.discard(sessionID: sessionID, modelContext: modelContext)
+            } catch {
+                alert = AppAlert(title: "无法放弃本场测验", error: error)
+                return
+            }
+        }
+        startNewTestSession()
+        dismiss()
+    }
+
+    @MainActor
+    func quarantineCorruptedDraft() {
+        guard let draftID = corruptedDraftID else { return }
+        do {
+            try VocabularyTestDraftPersistence.quarantineCorruptedDraft(id: draftID, modelContext: modelContext)
+            corruptedDraftID = nil
+            startNewTestSession()
+        } catch {
+            alert = AppAlert(title: "无法隔离损坏草稿", error: error)
         }
     }
 
@@ -157,14 +194,16 @@ extension VocabularyTestView {
                   session.deckID == deck.id,
                   session.testKind == handwritingTestKind,
                   session.version == VocabularyTestSessionSnapshot.currentVersion else {
-                alert = AppAlert(
-                    title: "无法恢复旧版默写草稿",
-                    message: "原草稿仍保留在本机。请先保存整库备份，再联系支持处理。"
-                )
+                corruptedDraftID = draft.id
+                return
+            }
+            if let recorded = try modelContext.fetchVocabularyStudySession(id: session.sessionID),
+               recorded.completionEvidence?.isComplete != false {
+                try VocabularyTestDraftPersistence.discard(sessionID: session.sessionID, modelContext: modelContext)
                 return
             }
             guard let activeDrawing = try? PKDrawing(data: draft.currentDrawingData) else {
-                alert = AppAlert(title: "无法读取当前笔迹", message: "原草稿仍保留，请勿覆盖或删除。")
+                corruptedDraftID = draft.id
                 return
             }
             let questionByCardID = Dictionary(uniqueKeysWithValues: session.questions.map { ($0.cardID, $0) })
@@ -212,10 +251,11 @@ extension VocabularyTestView {
                 return restoredBatch
             }
             guard batches.count == draft.batches.count else {
-                alert = AppAlert(title: "无法恢复默写", message: "保存的题目快照不完整，原草稿仍保留。")
+                corruptedDraftID = draft.id
                 batches = []
                 return
             }
+            corruptedDraftID = nil
             sessionSnapshot = session
             activeDurationTracker.restore(accumulatedDuration: session.activeDuration)
             selectedBatchPercent = session.selectedBatchPercent
@@ -233,7 +273,18 @@ extension VocabularyTestView {
             }
             replaceCurrentDrawing(with: activeDrawing, layout: session.currentCanvasLayout)
             let complete = completedQuestionIDs(in: batches).count >= session.questions.count
-            isPreparingNextBatch = !complete && batches.last?.status == .graded
+            if complete {
+                isPreparingNextBatch = false
+                isCheckingBatch = false
+                activeDurationTracker.pause()
+                if !batches.indices.contains(currentBatchIndex) || batches[currentBatchIndex].status != .graded,
+                   let lastGradedIndex = batches.lastIndex(where: { $0.status == .graded }) {
+                    currentBatchIndex = lastGradedIndex
+                }
+            } else {
+                isPreparingNextBatch = batches.last?.status == .graded
+            }
+            finishSessionIfReady()
         } catch {
             alert = AppAlert(title: "无法恢复默写进度", error: error)
         }

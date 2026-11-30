@@ -2,61 +2,137 @@ import SwiftData
 import SwiftUI
 
 extension HomeDiaryDetailView {
-    func refreshTodayEntry(calendar: Calendar = .current, now: Date = .now) {
+    func refreshSelectedDayData(calendar: Calendar = .current) {
         do {
-            todayEntry = try modelContext.fetchDiaryEntry(containing: now, calendar: calendar)
+            dailyRecords = try modelContext.fetchStudyTimeRecords(on: selectedDate, calendar: calendar)
+            dayDiaryEntry = try modelContext.fetchDiaryEntry(containing: selectedDate, calendar: calendar)
         } catch {
-            todayEntry = nil
-            alert = AppAlert(title: "无法读取今日日记", error: error)
+            dailyRecords = []
+            dayDiaryEntry = nil
+            alert = AppAlert(title: "无法读取当日学习记录", error: error)
         }
     }
 
-    func loadTodayDraftIfNeeded(calendar: Calendar = .current, now: Date = .now) {
-        let today = calendar.startOfDay(for: now)
-        guard loadedDate != today else { return }
-
-        diaryDraft.replace(with: todayEntry)
-        loadedDate = today
+    func startTimerOnToday() {
+        let today = Calendar.current.startOfDay(for: .now)
+        if !Calendar.current.isDate(selectedDate, inSameDayAs: today) {
+            selectedDate = today
+        }
+        timerStore.start()
     }
 
-    func saveToday() {
-        guard diaryDraft.hasInput else { return }
-
-        if let entry = todayEntry {
-            guard diaryDraft.differs(from: entry) else { return }
-
-            diaryDraft.apply(to: entry)
-            entry.updatedAt = .now
-            saveTodayEntry(entry)
-            return
+    func finishTimerForRecording() {
+        guard let completed = timerStore.finishForRecording() else { return }
+        let targetDay = Calendar.current.startOfDay(for: completed.startedAt)
+        if !Calendar.current.isDate(selectedDate, inSameDayAs: targetDay) {
+            selectedDate = targetDay
         }
+        activeSheet = .timerFinish(completed)
+    }
 
-        let entry = DiaryEntry(date: .now)
-        diaryDraft.apply(to: entry)
+    func saveTimerCompletion(
+        session: CompletedStudyTimerSession,
+        subject: StudyTimeSubject,
+        activity: String
+    ) -> Bool {
+        let targetDate = Calendar.current.startOfDay(for: session.startedAt)
+        do {
+            try modelContext.addStudyTimeRecord(
+                date: targetDate,
+                subject: subject,
+                durationMinutes: session.durationMinutes,
+                activity: activity,
+                entryMethod: .timer,
+                durationSeconds: session.elapsedSeconds,
+                startedAt: session.startedAt,
+                endedAt: session.endedAt
+            )
+            timerStore.clearAfterSave()
+            selectedDate = targetDate
+            refreshSelectedDayData()
+            dataRevision += 1
+            return true
+        } catch {
+            alert = AppAlert(title: "无法保存计时记录", error: error)
+            return false
+        }
+    }
+
+    func saveManualStudyTime(
+        date: Date,
+        subject: StudyTimeSubject,
+        minutes: Int,
+        activity: String
+    ) -> Bool {
+        do {
+            try modelContext.addStudyTimeRecord(
+                date: date,
+                subject: subject,
+                durationMinutes: minutes,
+                activity: activity,
+                entryMethod: .manual
+            )
+            refreshSelectedDayData()
+            dataRevision += 1
+            return true
+        } catch {
+            alert = AppAlert(title: "无法保存学习时间", error: error)
+            return false
+        }
+    }
+
+    func updateStudyTime(
+        recordID: UUID,
+        subject: StudyTimeSubject,
+        minutes: Int,
+        activity: String
+    ) -> Bool {
+        do {
+            guard let record = try modelContext.fetchStudyTimeRecord(id: recordID) else {
+                refreshSelectedDayData()
+                return true
+            }
+            try modelContext.updateStudyTimeRecord(
+                record,
+                subject: subject,
+                durationMinutes: minutes,
+                activity: activity
+            )
+            refreshSelectedDayData()
+            dataRevision += 1
+            return true
+        } catch {
+            alert = AppAlert(title: "无法更新学习记录", error: error)
+            return false
+        }
+    }
+
+    func deleteStudyTimeRecord(id: UUID) {
+        do {
+            guard let record = try modelContext.fetchStudyTimeRecord(id: id) else {
+                refreshSelectedDayData()
+                return
+            }
+            try modelContext.deleteStudyTimeRecord(record)
+            refreshSelectedDayData()
+            dataRevision += 1
+        } catch {
+            alert = AppAlert(title: "无法删除学习记录", error: error)
+        }
+    }
+
+    func saveNewDiaryEntry() {
+        guard newDiaryDraft.hasInput else { return }
+
+        let entry = DiaryEntry(date: selectedDate)
+        newDiaryDraft.apply(to: entry)
         entry.updatedAt = .now
         modelContext.insert(entry)
-        saveTodayEntry(entry)
-    }
-
-    func saveTodayEntry(_ entry: DiaryEntry) {
         do {
             try modelContext.saveOrRollbackIfNeeded()
-            todayEntry = entry
-        } catch {
-            alert = AppAlert(title: "无法保存今日日记", error: error)
-        }
-    }
-
-    func saveNewEntry(for date: Date) {
-        guard diaryDraft.hasInput else { return }
-
-        let entry = DiaryEntry(date: date)
-        diaryDraft.apply(to: entry)
-        modelContext.insert(entry)
-        do {
-            try modelContext.saveOrRollbackIfNeeded()
-            newEntryDate = nil
-            selection = .entry(entry)
+            isShowingNewDiarySheet = false
+            refreshSelectedDayData()
+            dataRevision += 1
         } catch {
             alert = AppAlert(title: "无法保存日记", error: error)
         }

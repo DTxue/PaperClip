@@ -50,6 +50,18 @@ struct VocabularyTestAIReportResponse: Codable, Equatable {
     struct Claim: Codable, Equatable {
         let text: String
         let evidenceIDs: [String]
+        let classifications: [ClassifiedError]?
+
+        init(text: String, evidenceIDs: [String], classifications: [ClassifiedError]? = nil) {
+            self.text = text
+            self.evidenceIDs = evidenceIDs
+            self.classifications = classifications
+        }
+    }
+
+    struct ClassifiedError: Codable, Equatable {
+        let type: String
+        let evidenceID: String
     }
 
     enum Kind: String, Codable, CaseIterable { case currentPerformance, trend, repeatedErrors, nextPractice }
@@ -85,7 +97,7 @@ enum VocabularyTestAIReportValidator {
                   guard let session = sessionsByID[evidence.sessionID] else { return false }
                   return evidence.questionNumber > 0 && evidence.questionNumber <= session.questionCount
               }) else { throw VocabularyTestAIReportValidationError.invalidRequest }
-        guard response.schemaVersion == 1 else { throw VocabularyTestAIReportValidationError.schemaVersion }
+        guard response.schemaVersion == 2 else { throw VocabularyTestAIReportValidationError.schemaVersion }
         guard response.promptVersion == request.promptVersion else {
             throw VocabularyTestAIReportValidationError.promptVersionMismatch
         }
@@ -137,11 +149,92 @@ struct VocabularyTestAIReportClient {
 
 enum VocabularyTestAIReportCacheKey {
     static func make(request: VocabularyTestAIReportRequest) -> String {
+        make(request: request, prefix: "dictation-report:v2", promptVersion: request.promptVersion)
+    }
+
+    static func makeLegacy(request: VocabularyTestAIReportRequest) -> String {
+        make(request: request, prefix: "dictation-report:v1", promptVersion: "dictation-completed-report-v1")
+    }
+
+    private static func make(
+        request: VocabularyTestAIReportRequest,
+        prefix: String,
+        promptVersion: String
+    ) -> String {
         let sessionKeys = request.sessions
             .sorted { $0.id.uuidString < $1.id.uuidString }
             .map { "\($0.id.uuidString):\($0.resultVersion ?? request.resultVersion)" }
             .joined(separator: ",")
         let answerTextMode = request.evidence.contains { $0.observed != nil || $0.expected != nil }
-        return "dictation-report:v1:\(request.deckID.uuidString):\(request.testKind.rawValue):\(request.promptVersion):\(sessionKeys):text=\(answerTextMode)"
+        return "\(prefix):\(request.deckID.uuidString):\(request.testKind.rawValue):\(promptVersion):\(sessionKeys):text=\(answerTextMode)"
+    }
+}
+
+enum VocabularyTestAIReportCacheSelection {
+    static func select(
+        _ entries: [VocabularyStudySessionAICacheEntry],
+        currentKey: String,
+        legacyKey: String
+    ) -> VocabularyStudySessionAICacheEntry? {
+        entries.first { $0.key == currentKey } ?? entries.first { $0.key == legacyKey }
+    }
+
+    static func validatedCurrentResponse(
+        from entry: VocabularyStudySessionAICacheEntry,
+        currentKey: String,
+        request: VocabularyTestAIReportRequest
+    ) -> VocabularyTestAIReportResponse? {
+        guard entry.key == currentKey,
+              let response = try? JSONDecoder().decode(
+                  VocabularyTestAIReportResponse.self,
+                  from: Data(entry.responseJSON.utf8)
+              ),
+              (try? VocabularyTestAIReportValidator.validate(response, for: request)) != nil else { return nil }
+        return response
+    }
+}
+
+@MainActor
+enum VocabularyTestAIReportResponseCache {
+    static var values: [String: VocabularyTestAIReportResponse] = [:]
+    private static var tasks: [String: (UUID, Task<VocabularyTestAIReportResponse, Error>)] = [:]
+
+    static func evaluate(
+        key: String,
+        forceRefresh: Bool,
+        operation: @escaping @MainActor () async throws -> VocabularyTestAIReportResponse
+    ) async throws -> VocabularyTestAIReportResponse {
+        if !forceRefresh, let cached = values[key] { return cached }
+        if !forceRefresh, let task = tasks[key]?.1 { return try await task.value }
+        let token = UUID()
+        let task = Task { try await operation() }
+        tasks[key] = (token, task)
+        defer { if tasks[key]?.0 == token { tasks[key] = nil } }
+        let result = try await task.value
+        if tasks[key]?.0 == token { values[key] = result }
+        return result
+    }
+}
+
+enum LearningReportAIErrorMapper {
+    static func errorTypes(
+        in response: VocabularyTestAIReportResponse,
+        request: VocabularyTestAIReportRequest,
+        reportSessionID: UUID,
+        incorrectQuestionNumberByCardID: [UUID: Int]
+    ) -> [LearningReportErrorType]? {
+        guard response.schemaVersion == 2,
+              request.sessions.last?.id == reportSessionID else { return nil }
+        let evidenceByID = Dictionary(uniqueKeysWithValues: request.evidence.map { ($0.id, $0) })
+        var result: Set<LearningReportErrorType> = []
+        for classification in response.sections.flatMap(\.claims).flatMap({ $0.classifications ?? [] }) {
+            guard let evidence = evidenceByID[classification.evidenceID],
+                  evidence.sessionID == reportSessionID,
+                  evidence.category == .singleSessionError,
+                  incorrectQuestionNumberByCardID[evidence.cardID] == evidence.questionNumber else { continue }
+            guard let type = LearningReportErrorType(rawValue: classification.type) else { continue }
+            result.insert(type)
+        }
+        return result.sorted { $0.rawValue < $1.rawValue }
     }
 }

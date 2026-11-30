@@ -1,46 +1,5 @@
 import SwiftUI
 
-struct VocabularyHomeOverview: View {
-    let folderCount: Int
-    let deckCounts: [(String, Int)]
-    let snapshot: VocabularyHomeSnapshot
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("学习概况")
-                .font(.title2.bold())
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 14)], spacing: 14) {
-                VocabularyMetricTile(
-                    value: "\(folderCount)",
-                    label: "文件夹",
-                    icon: "folder.fill",
-                    color: Color.yellow
-                )
-                ForEach(deckCounts, id: \.0) { item in
-                    VocabularyMetricTile(
-                        value: "\(item.1)",
-                        label: item.0,
-                        icon: "books.vertical.fill",
-                        color: Color.accentColor
-                    )
-                }
-                VocabularyMetricTile(
-                    value: "\(snapshot.totalCardCount)",
-                    label: "学习条目",
-                    icon: "books.vertical.fill",
-                    color: Color.indigo
-                )
-                VocabularyMetricTile(
-                    value: "\(snapshot.masteryCandidateCount)",
-                    label: "未测或待巩固",
-                    icon: "clock.fill",
-                    color: Color.orange
-                )
-            }
-        }
-    }
-}
-
 struct VocabularyHomeFolderGrid: View {
     let folders: [VocabularyFolderRowData]
     let decks: [VocabularyDeckRowData]

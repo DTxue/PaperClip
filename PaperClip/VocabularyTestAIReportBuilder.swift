@@ -209,7 +209,7 @@ enum VocabularyTestAIReportBuilder {
     ) -> Bool {
         guard source.deckID == deckID, source.kind == kind,
               let proof = source.completionEvidence,
-              proof.version == 1, proof.testKind == kind.rawValue,
+              proof.version == 1, proof.isComplete != false, proof.testKind == kind.rawValue,
               proof.batchCount > 0, proof.resultVersion > 0,
               source.totalCount > 0, source.correctCount >= 0, source.correctCount <= source.totalCount,
               proof.frozenCardIDs.count == source.totalCount,

@@ -51,8 +51,9 @@ extension VocabularyTestView {
                         if didRecordSession {
                             startNewTestSession()
                         } else if sessionIsComplete {
-                            commitToScheduler(kind: handwritingTestKind.sessionKind)
+                            if saveTestDraft() { finishSessionIfReady() }
                         } else {
+                            guard saveTestDraft(), finishSessionIfReady() else { return }
                             selectedBatchPercent = nil
                             isPreparingNextBatch = true
                         }

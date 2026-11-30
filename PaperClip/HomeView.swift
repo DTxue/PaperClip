@@ -9,42 +9,33 @@ enum DiaryListItem: Hashable {
 struct HomeView: View {
     @Environment(\.modelContext) var modelContext
 
-    @AppStorage("diaryAIModel") var diaryAIModelRaw = AIAnswerModel.doubao.rawValue
-
-    @State var todayEntry: DiaryEntry?
+    @State var selectedDate: Date = Calendar.current.startOfDay(for: .now)
+    @State var dataRevision = 0
+    @State var weeklySnapshot: WeeklyStudyTimeSnapshot = .empty
     @State var knowledgeItems: [KnowledgeItemListRowData] = []
     @State var sidebarTab: HomeSidebarTab = .diary
-    @State var selection: DiaryListItem? = .today
     @State var selectedSubject = ""
     @State var selectedKnowledgeItem: KnowledgeItemListRowData? = nil
-
-    @State var diaryDraft = DiaryEntryEditableContent()
-    @State var loadedDate: Date? = nil
-    @State var newEntryDate: Date? = nil
     @State var alert: AppAlert?
 
     var body: some View {
         PaperClipNavigationSplitView {
             HomeSidebarView(
                 sidebarTab: $sidebarTab,
-                selection: $selection,
+                selectedDate: $selectedDate,
                 selectedSubject: $selectedSubject,
-                newEntryDate: $newEntryDate,
                 alert: $alert,
-                diaryAIModelRaw: diaryAIModelRaw,
+                dataRevision: dataRevision,
+                weeklySnapshot: weeklySnapshot,
                 knowledgeSnapshot: knowledgeSnapshot,
                 onDateSelected: handleDateSelected
             )
-            .onChange(of: selection) { _, _ in newEntryDate = nil }
         } detail: {
             switch sidebarTab {
             case .diary:
                 HomeDiaryDetailView(
-                    todayEntry: $todayEntry,
-                    selection: $selection,
-                    diaryDraft: $diaryDraft,
-                    loadedDate: $loadedDate,
-                    newEntryDate: $newEntryDate,
+                    selectedDate: $selectedDate,
+                    dataRevision: $dataRevision,
                     alert: $alert
                 )
             case .knowledge:
@@ -59,6 +50,9 @@ struct HomeView: View {
             KnowledgeItemSheetLoader(itemID: item.id)
         }
         .appAlert($alert)
+        .task(id: dataRevision) {
+            refreshWeeklySnapshot()
+        }
         .task(id: sidebarTab) {
             if sidebarTab == .knowledge {
                 refreshKnowledgeItems()

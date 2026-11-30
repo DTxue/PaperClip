@@ -34,6 +34,22 @@ run_swift_test DictationAIPromptCatalogTests \
     PaperClip/DictationAIPromptCatalog.swift \
     Tests/DictationAIPromptCatalogTests.swift
 
+run_swift_test LearningReportSummaryTests \
+    PaperClip/VocabularyStudySessionCompletionEvidence.swift \
+    PaperClip/LearningReportSummary.swift \
+    Tests/LearningReportSummaryTests.swift
+
+run_swift_test LearningReportDeliveryCoordinatorTests \
+    PaperClip/VocabularyStudySessionCompletionEvidence.swift \
+    PaperClip/LearningReportSummary.swift \
+    PaperClip/LearningReportFolderAuthorization.swift \
+    PaperClip/LearningReportDeliveryCoordinator.swift \
+    Tests/LearningReportDeliveryCoordinatorTests.swift
+
+run_swift_test LearningReportFolderAuthorizationTests \
+    PaperClip/LearningReportFolderAuthorization.swift \
+    Tests/LearningReportFolderAuthorizationTests.swift
+
 run_swift_test VocabularyAIPromptsTests \
     PaperClip/AIResponseJSONValueExtractor.swift \
     PaperClip/AIResponseJSONSanitizer.swift \
@@ -75,6 +91,8 @@ run_swift_test ImageEncodingPlanTests \
 
 run_swift_test PaperClipDataBackupServiceTests \
     PaperClip/AppStorageDirectory.swift \
+    PaperClip/LearningReportFolderAuthorization.swift \
+    PaperClip/LearningReportDeliveryCoordinator.swift \
     Tests/PaperClipDataBackupServiceTests.swift \
     -lsqlite3
 
@@ -145,6 +163,10 @@ run_swift_test PaperClipSchemaMigrationTests \
     PaperClip/Persistence/Compatibility/WritingPromptModel.swift \
     PaperClip/Persistence/Compatibility/WritingDraftModel.swift \
     PaperClip/Persistence/Compatibility/WritingReviewModel.swift \
+    PaperClip/LearningReportSummary.swift \
+    PaperClip/LearningReportFolderAuthorization.swift \
+    PaperClip/LearningReportDeliveryCoordinator.swift \
+    PaperClip/LearningReportPublication.swift \
     PaperClip/PaperClipSchema.swift \
     Tests/PaperClipSchemaMigrationTests.swift \
     -lsqlite3
@@ -358,6 +380,7 @@ run_swift_test VocabularyPersistenceTests \
     PaperClip/VocabularyStudySessionCompletionEvidence.swift \
     PaperClip/VocabularyStudySessionAICacheEntry.swift \
     PaperClip/DictationAIPromptCatalog.swift \
+    PaperClip/LearningReportSummary.swift \
     PaperClip/VocabularyTestAIReportContract.swift \
     PaperClip/VocabularyStudyModels.swift \
     PaperClip/VocabularyStudySessionDraft.swift \
@@ -392,6 +415,10 @@ run_swift_test VocabularyTextImporterTests \
 
 run_swift_test StatisticsSnapshotTests \
     PaperClip/ModelContextHelpers.swift \
+    PaperClip/LearningReportFolderAuthorization.swift \
+    PaperClip/LearningReportDeliveryCoordinator.swift \
+    PaperClip/LearningReportSummary.swift \
+    PaperClip/LearningReportPublication.swift \
     PaperClip/VocabularyJSONStorage.swift \
     PaperClip/VocabularyModels.swift \
     PaperClip/VocabularyCardDerivedProperties.swift \
@@ -407,6 +434,8 @@ run_swift_test StatisticsSnapshotTests \
     Tests/StatisticsSnapshotTests.swift
 
 run_swift_test VocabularyTestAIReportBuilderTests \
+    PaperClip/LearningReportSummary.swift \
+    PaperClip/VocabularyStudySessionAICacheEntry.swift \
     PaperClip/VocabularyErrorPattern.swift \
     PaperClip/VocabularyStudySessionItem.swift \
     PaperClip/VocabularyTestMastery.swift \
@@ -417,8 +446,11 @@ run_swift_test VocabularyTestAIReportBuilderTests \
     Tests/VocabularyTestAIReportBuilderTests.swift
 
 run_swift_test VocabularyTestAIReportContractTests \
+    PaperClip/VocabularyStudySessionCompletionEvidence.swift \
+    PaperClip/LearningReportSummary.swift \
     PaperClip/VocabularyStudySessionItem.swift \
     PaperClip/VocabularyTestMastery.swift \
+    PaperClip/VocabularyStudySessionAICacheEntry.swift \
     PaperClip/DictationAIPromptCatalog.swift \
     PaperClip/VocabularyTestAIReportContract.swift \
     Tests/VocabularyTestAIReportContractTests.swift
@@ -434,3 +466,13 @@ run_swift_test VocabularyTestSessionCommitBoundaryTests \
 run_swift_test VocabularyAnswerAdvanceUndoTests \
     PaperClip/VocabularyAnsweringActionTitle.swift \
     Tests/VocabularyAnswerAdvanceUndoTests.swift
+
+# Redo collection, storage and generation regressions.
+run_swift_test RedoMistakeLibraryTests PaperClip/RedoMistakeLibrary.swift Tests/RedoMistakeLibraryTests.swift
+run_swift_test RedoCollectionMarkupTests PaperClip/RedoCollection/RedoCollectionModels.swift PaperClip/RedoCollection/RedoCollectionMarkup.swift Tests/RedoCollectionMarkupTests.swift
+run_swift_test RedoCollectionVisualValidationTests PaperClip/RedoCollection/RedoCollectionVisualModels.swift Tests/RedoCollectionVisualValidationTests.swift
+run_swift_test RedoCollectionParametricGeometryTests PaperClip/RedoCollection/RedoCollectionVisualModels.swift PaperClip/RedoCollection/RedoCollectionParametricGeometry.swift Tests/RedoCollectionParametricGeometryTests.swift
+run_swift_test RedoCollectionGeometryFitterTests PaperClip/RedoCollection/RedoCollectionVisualModels.swift PaperClip/RedoCollection/RedoCollectionParametricGeometry.swift PaperClip/RedoCollection/RedoCollectionDiagramGeometryFitter.swift Tests/RedoCollectionGeometryFitterTests.swift
+python3 Tests/check_redo_math_roots.py
+python3 Tests/check_redo_derivative_practice.py
+node Tests/check-redo-collection-renderer.cjs

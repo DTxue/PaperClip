@@ -5,9 +5,12 @@ import SwiftData
 
 struct DiaryEntryDetailPane: View {
     let entry: DiaryEntry
+    let isEmbedded: Bool
+    let onChanged: () -> Void
     let onDelete: () -> Void
 
     @Environment(\.modelContext) var modelContext
+    @Environment(\.paperClipAppPalette) var palette
     @State var phase: DiaryDetailPhase = .readOnly
     @State var editContent = DiaryEntryEditableContent()
     @State var showDeleteConfirm = false
@@ -17,8 +20,15 @@ struct DiaryEntryDetailPane: View {
     @State var batchAnalysisTaskSlot = DiaryTaskSlot()
     @State var alert: AppAlert?
 
-    init(entry: DiaryEntry, onDelete: @escaping () -> Void) {
+    init(
+        entry: DiaryEntry,
+        isEmbedded: Bool = false,
+        onChanged: @escaping () -> Void = {},
+        onDelete: @escaping () -> Void
+    ) {
         self.entry = entry
+        self.isEmbedded = isEmbedded
+        self.onChanged = onChanged
         self.onDelete = onDelete
     }
 
@@ -26,10 +36,26 @@ struct DiaryEntryDetailPane: View {
         let knowledgeSnapshot = DiaryKnowledgeSnapshot(items: entry.items)
 
         Group {
-            switch phase {
-            case .readOnly: readOnlyView(knowledgeSnapshot)
-            case .editing: editView
-            case .drafting: draftingView(knowledgeSnapshot)
+            if isEmbedded {
+                embeddedDiaryCard(knowledgeSnapshot)
+                    .sheet(isPresented: embeddedSheetBinding) {
+                        NavigationStack {
+                            switch phase {
+                            case .readOnly:
+                                EmptyView()
+                            case .editing:
+                                editView
+                            case .drafting:
+                                draftingView(knowledgeSnapshot)
+                            }
+                        }
+                    }
+            } else {
+                switch phase {
+                case .readOnly: readOnlyView(knowledgeSnapshot)
+                case .editing: editView
+                case .drafting: draftingView(knowledgeSnapshot)
+                }
             }
         }
         .confirmationDialog(
@@ -49,7 +75,9 @@ struct DiaryEntryDetailPane: View {
         ) {
             Button("清除", role: .destructive) {
                 if deleteKnowledgeItems(where: { _ in true }) {
-                    _ = saveDiaryChanges(alertTitle: "无法清除知识点")
+                    if saveDiaryChanges(alertTitle: "无法清除知识点") {
+                        onChanged()
+                    }
                 }
             }
             Button("取消", role: .cancel) {}
@@ -61,5 +89,18 @@ struct DiaryEntryDetailPane: View {
             batchAnalysisTaskSlot.cancel()
         }
         .appAlert($alert)
+    }
+
+    private var embeddedSheetBinding: Binding<Bool> {
+        Binding(
+            get: { phase != .readOnly },
+            set: { isPresented in
+                if !isPresented {
+                    extractionTaskSlot.cancel()
+                    batchAnalysisTaskSlot.cancel()
+                    phase = .readOnly
+                }
+            }
+        )
     }
 }

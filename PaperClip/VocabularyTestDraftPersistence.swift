@@ -46,4 +46,27 @@ enum VocabularyTestDraftPersistence {
         }
         try modelContext.saveOrRollbackIfNeeded()
     }
+
+    @MainActor
+    static func discard(sessionID: UUID, modelContext: ModelContext) throws {
+        let descriptor = FetchDescriptor<VocabularyTestDraft>(
+            predicate: #Predicate<VocabularyTestDraft> { $0.id == sessionID }
+        )
+        for draft in try modelContext.fetch(descriptor) {
+            modelContext.delete(draft)
+        }
+        try modelContext.saveOrRollbackIfNeeded()
+    }
+
+    @MainActor
+    static func quarantineCorruptedDraft(id: UUID, modelContext: ModelContext) throws {
+        let descriptor = FetchDescriptor<VocabularyTestDraft>(
+            predicate: #Predicate<VocabularyTestDraft> { $0.id == id }
+        )
+        for draft in try modelContext.fetch(descriptor) {
+            draft.mode = "\(draft.mode).corrupted.\(UUID().uuidString.prefix(8))"
+            draft.updatedAt = .now
+        }
+        try modelContext.saveOrRollbackIfNeeded()
+    }
 }

@@ -5,26 +5,36 @@ import UIKit
 enum AppSection: Int {
     case home
     case dictation
+    case mistakes
     case statistics
     case settings
 }
 
 struct RootView: View {
     @State private var section: AppSection = .home
+    @State private var studyTimerStore = StudyTimerStore()
 
     var body: some View {
         Group {
             if UIDevice.current.userInterfaceIdiom == .phone {
-                IPhoneEnglishRootView()
+                TabView {
+                    Tab("ENG", systemImage: "character.book.closed") {
+                        IPhoneEnglishRootView()
+                    }
+                    Tab("错题库", systemImage: "text.book.closed") {
+                        RedoMistakeLibraryView()
+                    }
+                }
             } else {
                 iPadRootView
+                    .environment(studyTimerStore)
             }
         }
     }
 
     private var iPadRootView: some View {
         TabView(selection: $section) {
-            Tab("日记", systemImage: "book.fill", value: .home) {
+            Tab("主页", systemImage: "house.fill", value: .home) {
                 HomeView()
             }
 
@@ -32,6 +42,10 @@ struct RootView: View {
                 NavigationStack {
                     VocabularyDictationHomeView()
                 }
+            }
+
+            Tab("错题库", systemImage: "text.book.closed", value: .mistakes) {
+                RedoMistakeLibraryView()
             }
 
             Tab("统计", systemImage: "chart.bar", value: .statistics) {

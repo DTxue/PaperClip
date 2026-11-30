@@ -3,7 +3,7 @@ import SQLite3
 
 @main
 enum PaperClipDataBackupServiceTests {
-    static func main() throws {
+    static func main() async throws {
         try testCreateBackupCopiesApplicationSupportAndMetadata()
         try testSQLiteSnapshotCapturesWALAndOmitsSidecars()
         try testCreatingAnotherBackupKeepsPreviousBackup()
@@ -15,10 +15,13 @@ enum PaperClipDataBackupServiceTests {
         try testInvalidNewRestoreDoesNotDiscardPendingRestore()
         try testRestoreReplacesApplicationSupportAndKeepsSafeguard()
         try testRestoreInstallationFailureRollsBackLiveData()
+        try await testRestoreClearsOnlyReportQueueBeforeInstall()
+        try testRestoreSanitizationFailureLeavesLiveDataUntouched()
         try testInterruptedRestoreRecoversLiveDirectory()
         try testInvalidBackupIsRejected()
+        try testReportQueueProbeRejectsSQLiteErrors()
 
-        print("PaperClipDataBackupServiceTests: 52 passed")
+        print("PaperClipDataBackupServiceTests: 55 passed")
     }
 
     private static func testCreateBackupCopiesApplicationSupportAndMetadata() throws {
@@ -204,6 +207,14 @@ enum PaperClipDataBackupServiceTests {
         try writeLegacyMetadata(to: backup)
 
         expect(PaperClipDataBackupService.isValidBackup(at: backup), "accepts healthy v1 backup")
+        let restoredSupport = root.appendingPathComponent("Restored", isDirectory: true)
+        try PaperClipDataBackupService.restore(
+            from: backup,
+            to: restoredSupport,
+            safeguardRoot: root.appendingPathComponent("Safeguards", isDirectory: true),
+            now: Date(timeIntervalSince1970: 1_804_291_200)
+        )
+        expect(fileExists(restoredSupport.appendingPathComponent("default.store")), "restores a historical backup without an outbox table")
         try Data("broken".utf8).write(to: support.appendingPathComponent("default.store"))
         expect(!PaperClipDataBackupService.isValidBackup(at: backup), "rejects corrupt v1 database")
     }
@@ -296,6 +307,118 @@ enum PaperClipDataBackupServiceTests {
         }
     }
 
+    private static func testRestoreClearsOnlyReportQueueBeforeInstall() async throws {
+        let root = try makeTemporaryDirectory(named: "restore-report-queue")
+        let appSupport = root.appendingPathComponent("ApplicationSupport", isDirectory: true)
+        let sourceSupport = root.appendingPathComponent("BackupSource", isDirectory: true)
+        try FileManager.default.createDirectory(at: appSupport, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: sourceSupport, withIntermediateDirectories: true)
+        let sourceStore = try makeSQLiteStore(at: sourceSupport.appendingPathComponent("default.store"))
+        try executeSQL("CREATE TABLE ZLEARNINGREPORTPUBLICATION (ZACTIVITYID TEXT, ZTARGETREVISION INTEGER, ZWRITTENREVISION INTEGER)", at: sourceStore)
+        try executeSQL("INSERT INTO ZLEARNINGREPORTPUBLICATION VALUES ('old-report', 1, 0)", at: sourceStore)
+        try executeSQL("INSERT INTO ZLEARNINGREPORTPUBLICATION VALUES ('already-written', 1, 1)", at: sourceStore)
+        try executeSQL("CREATE TABLE learning_sessions (score INTEGER)", at: sourceStore)
+        try executeSQL("INSERT INTO learning_sessions VALUES (7)", at: sourceStore)
+        let backup = try PaperClipDataBackupService.createBackup(
+            applicationSupport: sourceSupport,
+            temporaryDirectory: root.appendingPathComponent("BackupTemporary", isDirectory: true),
+            persistentStoreURL: sourceStore,
+            now: Date(timeIntervalSince1970: 1_804_291_200)
+        )
+        let liveStore = try makeSQLiteStore(at: appSupport.appendingPathComponent("default.store"))
+        let fakeICloudFile = root.appendingPathComponent("fake-iCloud-report.txt")
+        try Data("revision=2".utf8).write(to: fakeICloudFile)
+
+        try PaperClipDataBackupService.restore(
+            from: backup,
+            to: appSupport,
+            safeguardRoot: root.appendingPathComponent("Safeguards", isDirectory: true),
+            now: Date(timeIntervalSince1970: 1_804_291_200)
+        )
+
+        let restoredStore = appSupport.appendingPathComponent("default.store")
+        expect(sqliteInt(at: restoredStore, sql: "SELECT COUNT(*) FROM ZLEARNINGREPORTPUBLICATION") == 0, "clears restored report queue")
+        expect(sqliteInt(at: restoredStore, sql: "SELECT score FROM learning_sessions") == 7, "preserves learning history")
+        expect(sqliteInt(at: backup.appendingPathComponent("ApplicationSupport/default.store"), sql: "SELECT COUNT(*) FROM ZLEARNINGREPORTPUBLICATION") == 2, "does not mutate backup")
+        let iCloudContents = try String(contentsOf: fakeICloudFile, encoding: .utf8)
+        expect(iCloudContents == "revision=2", "keeps newer iCloud report unchanged")
+        expect(fileExists(liveStore), "restores live store")
+
+        let report = LearningReportDeliverySnapshot(
+            activityID: UUID(), accountScope: "A", filename: "fake-iCloud-report.txt",
+            targetRevision: 1, writtenRevision: 0, totalCount: 1, text: "must not overwrite"
+        )
+        let writeCounter = ReportWriteCounter()
+        let authorization = LearningReportFolderAuthorizationState(
+            targetID: UUID(uuidString: "00000000-0000-0000-0000-0000000000C1")!,
+            generation: UUID(uuidString: "00000000-0000-0000-0000-0000000000C2")!,
+            bookmarkData: Data("selected".utf8),
+            resourceIdentifier: "resource-C",
+            accountFingerprint: "account-A"
+        )
+        let coordinator = LearningReportDeliveryCoordinator(dependencies: .init(
+            currentAuthorization: { authorization },
+            locateDirectory: { state in
+                LearningReportScopedDirectory(url: root, authorization: state, stopAccessing: { _ in })
+            },
+            pendingReports: { _ in
+                sqliteInt(at: restoredStore, sql: "SELECT COUNT(*) FROM ZLEARNINGREPORTPUBLICATION") == 0 ? [] : [report]
+            },
+            currentReport: { _, _ in nil },
+            write: { _, _, _ in await writeCounter.recordWrite(); return true },
+            confirm: { _, _ in .confirmed }
+        ))
+        await coordinator.trigger()
+        let writeCount = await writeCounter.value
+        let preservedICloudContents = try String(contentsOf: fakeICloudFile, encoding: .utf8)
+        expect(writeCount == 0 && preservedICloudContents == "revision=2", "restored queue does not publish over newer file")
+    }
+
+    private static func testReportQueueProbeRejectsSQLiteErrors() throws {
+        let tableExists = try PaperClipDataBackupService.reportQueueTableExists(forSQLiteStepResult: SQLITE_ROW)
+        let tableMissing = try PaperClipDataBackupService.reportQueueTableExists(forSQLiteStepResult: SQLITE_DONE)
+        expect(tableExists, "recognizes an existing queue table")
+        expect(!tableMissing, "treats only a missing row as a legacy store")
+        do {
+            _ = try PaperClipDataBackupService.reportQueueTableExists(forSQLiteStepResult: SQLITE_ERROR)
+            fatalError("expected SQLite probe failure")
+        } catch PaperClipBackupError.databaseSnapshotFailed {
+            expect(true, "aborts restore for SQLite probe errors")
+        }
+    }
+
+    private static func testRestoreSanitizationFailureLeavesLiveDataUntouched() throws {
+        let root = try makeTemporaryDirectory(named: "restore-sanitize-failure")
+        let appSupport = root.appendingPathComponent("ApplicationSupport", isDirectory: true)
+        let sourceSupport = root.appendingPathComponent("BackupSource", isDirectory: true)
+        try FileManager.default.createDirectory(at: appSupport, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: sourceSupport, withIntermediateDirectories: true)
+        try Data("keep-live".utf8).write(to: appSupport.appendingPathComponent("live.marker"))
+        let store = try makeSQLiteStore(at: sourceSupport.appendingPathComponent("default.store"))
+        let backup = try PaperClipDataBackupService.createBackup(
+            applicationSupport: sourceSupport,
+            temporaryDirectory: root.appendingPathComponent("BackupTemporary", isDirectory: true),
+            persistentStoreURL: store,
+            now: Date(timeIntervalSince1970: 1_804_291_200)
+        )
+
+        do {
+            try PaperClipDataBackupService.restore(
+                from: backup,
+                to: appSupport,
+                safeguardRoot: root.appendingPathComponent("Safeguards", isDirectory: true),
+                now: Date(timeIntervalSince1970: 1_804_291_200),
+                sanitizeRestoredSupport: { _ in throw TestError.installation }
+            )
+            fatalError("Expected restore sanitization failure")
+        } catch TestError.installation {
+            let liveContents = try String(contentsOf: appSupport.appendingPathComponent("live.marker"), encoding: .utf8)
+            let liveItems = try FileManager.default.contentsOfDirectory(atPath: appSupport.path)
+            expect(liveContents == "keep-live", "keeps live data when sanitization fails")
+            expect(liveItems.count == 1, "does not partially install backup")
+        }
+    }
+
     private static func testInterruptedRestoreRecoversLiveDirectory() throws {
         let root = try makeTemporaryDirectory(named: "interrupted-restore")
         let appSupport = root.appendingPathComponent("ApplicationSupport", isDirectory: true)
@@ -359,6 +482,24 @@ enum PaperClipDataBackupServiceTests {
             sqlite3_free(errorMessage)
             throw TestError.sqlite(message)
         }
+    }
+
+    private static func executeSQL(_ sql: String, at url: URL) throws {
+        var database: OpaquePointer?
+        guard sqlite3_open(url.path, &database) == SQLITE_OK, let database else { throw TestError.sqlite("Cannot open store") }
+        defer { sqlite3_close(database) }
+        try executeSQL(sql, in: database)
+    }
+
+    private static func sqliteInt(at url: URL, sql: String) -> Int? {
+        var database: OpaquePointer?
+        guard sqlite3_open(url.path, &database) == SQLITE_OK, let database else { return nil }
+        defer { sqlite3_close(database) }
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(database, sql, -1, &statement, nil) == SQLITE_OK, let statement else { return nil }
+        defer { sqlite3_finalize(statement) }
+        guard sqlite3_step(statement) == SQLITE_ROW else { return nil }
+        return Int(sqlite3_column_int(statement, 0))
     }
 
     @discardableResult
@@ -429,6 +570,11 @@ enum PaperClipDataBackupServiceTests {
             fatalError(message, file: file, line: line)
         }
     }
+}
+
+private actor ReportWriteCounter {
+    private(set) var value = 0
+    func recordWrite() { value += 1 }
 }
 
 private enum TestError: Error {

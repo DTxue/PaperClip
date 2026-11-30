@@ -93,6 +93,16 @@ extension VocabularyTestView {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
                 .disabled(!showsPendingReview && (available == 0 || selectedBatchPercent == nil))
+
+                if sessionSnapshot != nil {
+                    Button(role: .destructive) {
+                        isConfirmingDiscardTest = true
+                    } label: {
+                        Label("放弃本场测验", systemImage: "trash")
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .controlSize(.large)
+                }
             }
         }
         .controlSize(.large)

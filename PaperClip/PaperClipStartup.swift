@@ -25,5 +25,6 @@ enum PaperClipStartup {
         }
 
         VocabularyMaintenance.backfillMemoryStateDeckIDs(in: container)
+        LearningReportPublisher.publishPending(in: container)
     }
 }

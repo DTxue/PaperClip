@@ -24,6 +24,7 @@ extension DiaryEntryDetailPane {
         }
         if didChange {
             guard saveDiaryChanges(alertTitle: "无法保存知识点") else { return }
+            onChanged()
         }
         phase = .readOnly
     }
@@ -46,12 +47,14 @@ extension DiaryEntryDetailPane {
         }
 
         guard saveDiaryChanges(alertTitle: "无法保存日记") else { return }
+        onChanged()
         phase = .readOnly
     }
 
     func deleteEntry() {
         modelContext.delete(entry)
         guard saveDiaryChanges(alertTitle: "无法删除日记") else { return }
+        onChanged()
         onDelete()
     }
 

@@ -7,7 +7,9 @@ enum PaperClipMigrationPlan: SchemaMigrationPlan {
         PaperClipSchemaV3.self,
         PaperClipSchemaV4.self,
         PaperClipSchemaV5.self,
-        PaperClipSchemaV6.self
+        PaperClipSchemaV6.self,
+        PaperClipSchemaV7.self,
+        PaperClipSchemaV8.self
     ]
 
     static let stages: [MigrationStage] = [
@@ -97,6 +99,14 @@ enum PaperClipMigrationPlan: SchemaMigrationPlan {
                 try context.save()
             },
             didMigrate: nil
+        ),
+        .lightweight(
+            fromVersion: PaperClipSchemaV6.self,
+            toVersion: PaperClipSchemaV7.self
+        ),
+        .lightweight(
+            fromVersion: PaperClipSchemaV7.self,
+            toVersion: PaperClipSchemaV8.self
         )
     ]
 }

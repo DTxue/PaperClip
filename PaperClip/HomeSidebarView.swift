@@ -6,20 +6,20 @@ enum HomeSidebarTab: String {
 
 struct HomeSidebarView: View {
     @Binding var sidebarTab: HomeSidebarTab
-    @Binding var selection: DiaryListItem?
+    @Binding var selectedDate: Date
     @Binding var selectedSubject: String
-    @Binding var newEntryDate: Date?
     @Binding var alert: AppAlert?
 
-    let diaryAIModelRaw: String
+    let dataRevision: Int
+    let weeklySnapshot: WeeklyStudyTimeSnapshot
     let knowledgeSnapshot: HomeKnowledgeSnapshot
-    let onDateSelected: (Date, UUID?) -> Void
+    let onDateSelected: (Date) -> Void
 
     var body: some View {
-        List(selection: $selection) {
+        List {
             Section {
                 Picker("内容", selection: $sidebarTab) {
-                    Text("日记").tag(HomeSidebarTab.diary)
+                    Text("时间与日记").tag(HomeSidebarTab.diary)
                     Text("知识库").tag(HomeSidebarTab.knowledge)
                 }
                 .pickerStyle(.segmented)
@@ -29,14 +29,21 @@ struct HomeSidebarView: View {
             if sidebarTab == .diary {
                 Section {
                     DiaryCalendarView(
-                        selection: selection,
-                        newEntryDate: newEntryDate,
+                        selectedDate: selectedDate,
+                        dataRevision: dataRevision,
                         alert: $alert,
                         onSelectDate: onDateSelected
                     )
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets(top: 4, leading: 6, bottom: 4, trailing: 6))
                     .listRowSeparator(.hidden)
+                }
+
+                Section {
+                    HomeWeeklyStudySummaryCard(snapshot: weeklySnapshot)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets(top: 4, leading: 6, bottom: 8, trailing: 6))
+                        .listRowSeparator(.hidden)
                 }
             } else {
                 HomeKnowledgeSidebarRows(
@@ -47,14 +54,14 @@ struct HomeSidebarView: View {
         }
         .listStyle(.sidebar)
         .paperClipSidebarColumn(sidebarTitle)
+        .navigationSplitViewColumnWidth(min: 240, ideal: 270)
         .toolbar {
             ToolbarItem(placement: .principal) {
                 HStack(spacing: 6) {
                     if sidebarTab == .diary {
-                        Image(diaryModelIconName)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 20, height: 20)
+                        Image(systemName: "house.fill")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Color.accentColor)
                     }
                     Text(sidebarTitle)
                         .font(.headline)
@@ -64,11 +71,6 @@ struct HomeSidebarView: View {
     }
 
     private var sidebarTitle: String {
-        sidebarTab == .diary ? "日记" : "知识库"
-    }
-
-    private var diaryModelIconName: String {
-        let model = AIAnswerModel(rawValue: diaryAIModelRaw) ?? .doubao
-        return model == .doubao ? "doubao-icon" : "deepseek-icon"
+        sidebarTab == .diary ? "主页" : "知识库"
     }
 }

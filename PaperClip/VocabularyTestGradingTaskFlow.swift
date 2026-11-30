@@ -81,8 +81,9 @@ extension VocabularyTestView {
                     batches[batchIndex].status = .graded
                     batches[batchIndex].errorMessage = nil
                     if var session = sessionSnapshot { session.resultVersion += 1; sessionSnapshot = session }
-                    finishSessionIfReady()
-                    _ = saveTestDraft()
+                    if saveTestDraft() {
+                        finishSessionIfReady()
+                    }
                     clearGradingTask(batchID: batches[batchIndex].id, taskID: context.taskID)
                 },
                 finishFailure: { batchIndex, images, errorMessage, context in

@@ -18,8 +18,12 @@ enum VocabularyStudySessionTransaction {
             items: items
         ).makeSession() else { return false }
 
-        modelContext.insert(session)
-        try modelContext.saveOrRollbackIfNeeded()
+        try LearningReportQueue.commit(
+            summary: nil,
+            session: session,
+            in: modelContext,
+            save: { try modelContext.saveIfNeeded() }
+        )
         return true
     }
 

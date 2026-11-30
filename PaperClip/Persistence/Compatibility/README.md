@@ -11,9 +11,9 @@
 | WritingPrompt、WritingDraft、WritingReview | 识别旧作文存储并执行既有 V4→V5 迁移 |
 | VocabularyTestDraft 与序列化载荷 | V5 仍保留旧草稿数据；当前测验不创建或恢复它们，用户删除所属词集时仍处理关联记录 |
 
-错题库已永久退役。升级到 V6 前，应用会先生成整库安全备份；迁移会删除错题数据库实体，启动清理会删除 `Cards`、`Exports` 和 `MistakeAttachments` 专属目录。词汇、日记和知识库实体继续保留。
+错题库已永久退役。升级到 V6 前，应用会先生成整库安全备份；迁移会删除错题数据库实体，启动清理会删除 `Cards`、`Exports` 和 `MistakeAttachments` 专属目录。V7 只增加本地学习报告发布队列。词汇、日记和知识库实体继续保留。
 
-`PaperClipLegacySchemas.swift` 和 `PaperClipMigrationPlan.swift` 保存历史 schema 与升级步骤；现行 V6 和容器创建留在 `PaperClipSchema.swift`。
+`PaperClipLegacySchemas.swift` 和 `PaperClipMigrationPlan.swift` 保存历史 schema 与升级步骤；现行 V7 和容器创建留在 `PaperClipSchema.swift`。
 
 旧日记 AI 结果和知识点 `aiExamPattern` 仍属于现有模型存储结构，继续保留以免影响这些领域的数据。错题数据由 V6 定向迁移删除。
 

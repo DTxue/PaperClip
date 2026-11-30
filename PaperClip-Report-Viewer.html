@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>PaperClip 测验记录</title>
+<style>
+  :root { color-scheme: light dark; font: 16px/1.6 system-ui, sans-serif; }
+  body { max-width: 70rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+  h1, h2, h3, p { margin-top: 0; }
+  h1 { font-size: clamp(1.85rem, 5vw, 2.75rem); margin-bottom: .6rem; }
+  h2 { margin-bottom: .4rem; }
+  #drop { border: 1px dashed GrayText; border-radius: 1rem; padding: 1.25rem; }
+  #drop[data-dragging] { outline: 2px solid Highlight; }
+  #drop p { margin-bottom: .6rem; }
+  #files { max-width: 100%; }
+  #picker, #report { margin-top: 1.5rem; }
+  #sessions { font: inherit; max-width: 100%; margin-left: .4rem; }
+  .muted, dt { color: GrayText; }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: .75rem; }
+  .metrics div, .question { border: 1px solid color-mix(in srgb, CanvasText 23%, Canvas); border-radius: .75rem; padding: .85rem 1rem; }
+  dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .metrics dd { font-size: 1.35rem; font-weight: 650; }
+  .meta { display: grid; gap: .35rem 1rem; grid-template-columns: max-content minmax(0, 1fr); }
+  .question { margin-block: .65rem; }
+  .question h3 { font-size: 1rem; margin-bottom: .4rem; }
+  .question dl { margin-block: 0 .4rem; }
+  button { font: inherit; cursor: pointer; }
+  #errors { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main>
+  <h1>PaperClip 测验记录</h1>
+  <section id="drop" aria-label="导入测验文件">
+    <p><label for="files">选择或拖入 PaperClip 测验 JSON</label></p>
+    <input id="files" type="file" accept=".json,application/json" multiple>
+    <div class="muted">文件仅在当前浏览器中读取。</div>
+  </section>
+  <p id="status" role="status"></p>
+  <ul id="errors" hidden></ul>
+  <div id="picker" hidden><label for="sessions">测验场次</label><select id="sessions"></select></div>
+  <section id="report" aria-label="测验详情" hidden></section>
+</main>
+<script>
+'use strict';
+
+const files = document.getElementById('files');
+const drop = document.getElementById('drop');
+const status = document.getElementById('status');
+const errors = document.getElementById('errors');
+const picker = document.getElementById('picker');
+const sessions = document.getElementById('sessions');
+const report = document.getElementById('report');
+const records = new Map();
+
+const types = new Map([
+  ['spelling', '默写'], ['englishDefinition', '英文释义手写']
+]);
+const judgements = new Map([
+  ['correct', '正确'], ['incorrect', '错误'], ['unanswered', '未作答'],
+  ['recognitionFailed', '识别失败']
+]);
+const aiLabels = new Map([
+  ['missingCharacter', '漏写字符'], ['extraCharacter', '多写字符'],
+  ['characterSubstitution', '字符替换'], ['orderError', '顺序错误']
+]);
+const numberFormat = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 });
+const dateFormat = new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium', timeStyle: 'medium' });
+
+function node(tag, content, className) {
+  const element = document.createElement(tag);
+  if (content !== undefined) element.textContent = content;
+  if (className) element.className = className;
+  return element;
+}
+
+function readReport(text) {
+  let data;
+  try {
+    data = JSON.parse(text.replace(/^\uFEFF/, ''));
+  } catch {
+    throw new Error('JSON 格式错误。');
+  }
+  if (!data || data.activity !== 'vocabularyTest') throw new Error('请选择词汇测验报告。');
+  if (![1, 2].includes(data.version)) throw new Error('此报告版本暂不支持。');
+  if (typeof data.activityID !== 'string' || !data.activityID.trim() ||
+      typeof data.deckName !== 'string' || typeof data.completedAt !== 'string' ||
+      !Number.isFinite(Date.parse(data.completedAt)) ||
+      ![data.totalCount, data.correctCount, data.incorrectCount].every(
+        count => Number.isSafeInteger(count) && count >= 0
+      ) || data.correctCount + data.incorrectCount !== data.totalCount) {
+    throw new Error('测验编号、完成时间或成绩字段无效。');
+  }
+  if (data.version === 2) {
+    const questions = data.testRecord?.questions;
+    if (!Array.isArray(questions) || questions.length !== data.totalCount ||
+        questions.some(question => !question ||
+          !['id', 'cardID', 'prompt', 'expectedAnswer', 'recognizedText', 'judgement', 'comment', 'drawingData']
+            .every(key => typeof question[key] === 'string') ||
+          typeof question.isCorrect !== 'boolean')) {
+      throw new Error('逐题记录缺失或与总题数不符。');
+    }
+  }
+  return data;
+}
+
+function date(value) {
+  return typeof value === 'string' && Number.isFinite(Date.parse(value))
+    ? dateFormat.format(new Date(value))
+    : '—';
+}
+
+function details(entries, className = 'meta') {
+  const list = node('dl', undefined, className);
+  for (const [label, value] of entries) {
+    const pair = [node('dt', label), node('dd', value)];
+    if (className === 'metrics') {
+      const item = node('div');
+      item.append(...pair);
+      list.append(item);
+    } else {
+      list.append(...pair);
+    }
+  }
+  return list;
+}
+
+function downloadDrawing(question, index, feedback) {
+  try {
+    const bytes = Uint8Array.from(atob(question.drawingData), character => character.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
+    const link = node('a');
+    link.href = url;
+    link.download = 'question-' + (index + 1) + '.pkdrawing';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    feedback.textContent = '';
+  } catch {
+    feedback.textContent = '笔迹数据无法解码。';
+  }
+}
+
+function render() {
+  const selected = records.get(sessions.value);
+  report.hidden = !selected;
+  report.replaceChildren();
+  if (!selected) return;
+
+  const { data } = selected;
+  const test = data.testRecord;
+  const duration = data.durationSeconds ?? test?.duration;
+  const accuracy = data.totalCount ? numberFormat.format(data.correctCount / data.totalCount * 100) + '%' : '—';
+  const ai = Array.isArray(data.aiErrorTypes)
+    ? data.aiErrorTypes.map(type => aiLabels.get(type) ?? String(type)).join('、') || '未识别到错因'
+    : '尚未生成';
+
+  report.append(
+    node('h2', data.deckName || '未命名词集'),
+    node('p', '完成于 ' + date(data.completedAt), 'muted'),
+    details([
+      ['总题数', data.totalCount], ['正确', data.correctCount], ['错误', data.incorrectCount], ['正确率', accuracy]
+    ], 'metrics'),
+    details([
+      ['测验编号', data.activityID],
+      ['测验类型', types.get(test?.kind) ?? test?.kind ?? '—'],
+      ...(Number.isSafeInteger(test?.plannedQuestionCount)
+        ? [['测验进度', data.totalCount + ' / ' + test.plannedQuestionCount + ' 题' + (test.isComplete === false ? '（进行中）' : '')]]
+        : []),
+      ['开始时间', date(test?.startedAt)],
+      ['用时', Number.isFinite(duration) ? numberFormat.format(duration) + ' 秒' : '—'],
+      ...(test?.selectionDescription ? [['选题范围', test.selectionDescription]] : []),
+      ['AI 错因', ai]
+    ])
+  );
+
+  if (data.version === 1) {
+    report.append(node('p', '这是一份历史摘要，文件没有逐题记录。', 'muted'));
+    return;
+  }
+
+  if (Array.isArray(test.stages) && test.stages.length) {
+    report.append(node('h3', '阶段统计'));
+    const stages = node('ol');
+    for (const stage of test.stages) {
+      if (!stage || !Number.isSafeInteger(stage.totalCount) || !Number.isSafeInteger(stage.correctCount)) continue;
+      stages.append(node('li', date(stage.completedAt) + ' · 正确 ' + stage.correctCount + ' / ' + stage.totalCount + ' 题'));
+    }
+    report.append(stages);
+  }
+
+  report.append(node('h3', '逐题记录'));
+  test.questions.forEach((question, index) => {
+    const item = node('article', undefined, 'question');
+    const judgement = judgements.get(question.judgement) ?? question.judgement;
+    item.append(
+      node('h3', '第 ' + (index + 1) + ' 题 · ' + judgement),
+      details([
+        ['题面', question.prompt], ['标准答案', question.expectedAnswer],
+        ['识别结果', question.recognizedText || '—'], ['批改说明', question.comment || '—']
+      ])
+    );
+    if (question.drawingData) {
+      const button = node('button', '下载原始 PencilKit 笔迹');
+      const feedback = node('span');
+      feedback.setAttribute('role', 'status');
+      button.type = 'button';
+      button.addEventListener('click', () => downloadDrawing(question, index, feedback));
+      item.append(button, feedback);
+    }
+    report.append(item);
+  });
+}
+
+async function importFiles(selectedFiles) {
+  const batch = Array.from(selectedFiles);
+  if (!batch.length) return;
+  files.disabled = true;
+  status.textContent = '正在读取文件…';
+  errors.replaceChildren();
+  errors.hidden = true;
+  let lastID;
+  try {
+    for (const file of batch) {
+      try {
+        const data = readReport(await file.text());
+        records.set(data.activityID, { data, name: file.name });
+        lastID = data.activityID;
+      } catch (error) {
+        errors.append(node('li', file.name + ' · ' + error.message));
+      }
+    }
+    const selection = lastID ?? sessions.value;
+    sessions.replaceChildren();
+    const sorted = [...records.values()].sort((a, b) => Date.parse(b.data.completedAt) - Date.parse(a.data.completedAt));
+    for (const { data, name } of sorted) {
+      const option = node('option', date(data.completedAt) + ' · ' + (data.deckName || name));
+      option.value = data.activityID;
+      sessions.append(option);
+    }
+    if (selection) sessions.value = selection;
+    picker.hidden = records.size === 0;
+    errors.hidden = errors.childElementCount === 0;
+    status.textContent = '已读取 ' + records.size + ' 场测验。';
+    render();
+  } finally {
+    files.disabled = false;
+  }
+}
+
+files.addEventListener('change', () => {
+  const selected = Array.from(files.files);
+  files.value = '';
+  if (!files.disabled) void importFiles(selected);
+});
+sessions.addEventListener('change', render);
+drop.addEventListener('dragover', event => {
+  event.preventDefault();
+  drop.setAttribute('data-dragging', '');
+});
+drop.addEventListener('dragleave', event => {
+  if (!drop.contains(event.relatedTarget)) drop.removeAttribute('data-dragging');
+});
+drop.addEventListener('drop', event => {
+  event.preventDefault();
+  drop.removeAttribute('data-dragging');
+  if (!files.disabled) void importFiles(event.dataTransfer.files);
+});
+</script>
+</body>
+</html>

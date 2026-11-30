@@ -56,13 +56,6 @@ struct VocabularyHomeView: View {
                     }
                     .frame(maxWidth: .infinity, minHeight: 360)
                 } else {
-                    VocabularyHomeOverview(
-                        folderCount: boardFolders.count,
-                        deckCounts: board.kinds.map { kind in
-                            (kind.collectionName, boardDecks.filter { $0.kind == kind }.count)
-                        },
-                        snapshot: snapshot
-                    )
                     VocabularyHomeFolderGrid(
                         folders: boardFolders,
                         decks: boardDecks,

@@ -19,29 +19,22 @@ extension HomeView {
         }
     }
 
-    func handleDateSelected(_ date: Date, entryID: UUID?) {
-        switch HomeDiarySelectionDecision.decision(for: date, entryID: entryID) {
-        case .today:
-            selection = .today
-            newEntryDate = nil
-        case .existing(let entryID):
-            guard let entry = fetchDiaryEntry(id: entryID) else { return }
-
-            selection = .entry(entry)
-            newEntryDate = nil
-        case .new(let start):
-            diaryDraft.reset()
-            newEntryDate = start
-            selection = nil
+    func refreshWeeklySnapshot(calendar: Calendar = .current, now: Date = .now) {
+        let interval = StudyTimeCalendarWeek.weekInterval(containing: now, calendar: calendar)
+        do {
+            let records = try modelContext.fetchStudyTimeRecords(in: interval)
+            weeklySnapshot = WeeklyStudyTimeSnapshot(
+                weekInterval: interval,
+                records: records,
+                calendar: calendar
+            )
+        } catch {
+            weeklySnapshot = WeeklyStudyTimeSnapshot(weekInterval: interval, items: [], calendar: calendar)
+            alert = AppAlert(title: "无法读取本周学习统计", error: error)
         }
     }
 
-    private func fetchDiaryEntry(id: UUID) -> DiaryEntry? {
-        do {
-            return try modelContext.fetchDiaryEntry(id: id)
-        } catch {
-            alert = AppAlert(title: "无法读取日记", error: error)
-            return nil
-        }
+    func handleDateSelected(_ date: Date) {
+        selectedDate = Calendar.current.startOfDay(for: date)
     }
 }

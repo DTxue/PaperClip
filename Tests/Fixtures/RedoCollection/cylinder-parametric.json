@@ -1,0 +1,45 @@
+{
+  "type": "geometry",
+  "construction": {
+    "version": 1,
+    "coordinateSystem": "imageNormalized1000",
+    "complete": true,
+    "panels": [
+      {
+        "label": "①",
+        "shapes": [{
+          "id": "container", "type": "cylinderCuboid",
+          "cx": 200, "cylinderTopY": 600, "radiusX": 105, "radiusY": 65,
+          "cylinderHeight": 230, "boxWidth": 90, "boxHeight": 360,
+          "depthX": 35, "depthY": 55, "cylinderFilled": true, "liquidY": 510
+        }],
+        "texts": [{"x": 200, "y": 950, "text": "①"}],
+        "dimensions": []
+      },
+      {
+        "label": "②",
+        "shapes": [{
+          "id": "upright", "type": "steppedProfile",
+          "levels": [230, 600, 830], "intervals": [[440, 535], [395, 580]], "liquidY": 500
+        }],
+        "texts": [{"x": 485, "y": 950, "text": "②"}],
+        "dimensions": [
+          {"shape": "upright", "from": "liquidRight", "to": "level1Right", "axis": "y", "offset": 20, "label": "3"},
+          {"shape": "upright", "from": "level1Right", "to": "bottomRight", "axis": "y", "offset": 20, "label": "5"}
+        ]
+      },
+      {
+        "label": "③",
+        "shapes": [{
+          "id": "inverted", "type": "steppedProfile",
+          "levels": [240, 440, 830], "intervals": [[720, 910], [775, 865]], "liquidY": 310
+        }],
+        "texts": [{"x": 815, "y": 950, "text": "③"}],
+        "dimensions": [
+          {"shape": "inverted", "from": "liquidRight", "to": "level1Right", "axis": "y", "offset": 20, "label": "3"},
+          {"shape": "inverted", "from": "level1Right", "to": "bottomRight", "axis": "y", "offset": 25, "label": "9"}
+        ]
+      }
+    ]
+  }
+}

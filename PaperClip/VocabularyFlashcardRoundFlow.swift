@@ -1,3 +1,5 @@
+import Foundation
+
 extension VocabularyFlashcardView {
     func finishRound() {
         if nextRound.isEmpty {

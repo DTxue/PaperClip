@@ -1,0 +1,17 @@
+{
+  "source": "/Users/xdt/Desktop/Projects/Redo",
+  "commit": "c05b3847648d6c320e52407dcb046450d369d56e",
+  "note": "Includes uncommitted working-tree updates; hashes identify the exact source reviewed.",
+  "sha256": {
+    "Redo/DerivativePractice.swift": "5b780afa6df3a4a97057aa524d6cb54d3ac401f2127237e05403f7620ecb0b3a",
+    "Redo/DiagramGeometryFitter.swift": "e3cac4508d4fb701ef5fecf9e5b6477188e839ee7326285a43baf4233495cb00",
+    "Redo/MathMarkdownView.swift": "4fcffa36db1f1cf9ff73123772af8f87a6560979dc671753e8c4e2d239260b5b",
+    "Redo/Models.swift": "4a86bf5b308738c329526c3364b4474badfed961a6abc2064cca7fcd201d18b3",
+    "Redo/ParametricGeometry.swift": "715a568ddb299c4f9d8c33dfaf077e08126208ad6e94b36d7e53f39f1e6cbb88",
+    "Redo/QuestionMarkup.swift": "2d4db361124014de96b55483ce2964e48eea19bed53d73f491ed28ed42bebfdb",
+    "Redo/RedoApp.swift": "4e6e46c6e02f76adabbef11264f6150b86209080ba708d4a325bc26b52870803",
+    "Redo/Services.swift": "02a534106f20fc5bb034a12bde770c159d67387c47204562a2ed5c279e4c25f4",
+    "Redo/Views.swift": "6a451a0131d23ef9617537b9f711416bb9c84967d392d3db387ad3a77a4799e0",
+    "Redo/Visuals.swift": "6efccbabca34e2d41f85816e27c335287fd4d0e14ee2834564a9967bf97ff60a"
+  }
+}

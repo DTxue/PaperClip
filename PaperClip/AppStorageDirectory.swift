@@ -216,7 +216,8 @@ enum PaperClipDataBackupService {
         to applicationSupport: URL,
         safeguardRoot: URL,
         now: Date,
-        installRestoredSupport: ((URL, URL) throws -> Void)? = nil
+        installRestoredSupport: ((URL, URL) throws -> Void)? = nil,
+        sanitizeRestoredSupport: (URL) throws -> Void = clearRestoredLearningReportQueue
     ) throws {
         let fileManager = FileManager.default
         try validateBackup(at: backupURL)
@@ -232,6 +233,12 @@ enum PaperClipDataBackupService {
             .appendingPathComponent("PaperClipPreRestore-\(backupTimestamp(for: now))-\(UUID().uuidString)", isDirectory: true)
 
         try fileManager.copyItem(at: sourceSupport, to: restoreTemp)
+        do {
+            try sanitizeRestoredSupport(restoreTemp)
+        } catch {
+            try? fileManager.removeItem(at: restoreTemp)
+            throw error
+        }
         let hadLiveData = fileManager.fileExists(atPath: applicationSupport.path)
         if hadLiveData {
             try fileManager.copyItem(at: applicationSupport, to: safeguard)
@@ -259,6 +266,53 @@ enum PaperClipDataBackupService {
                 }
             }
             throw error
+        }
+    }
+
+    private static func clearRestoredLearningReportQueue(in supportURL: URL) throws {
+        let storeURL = supportURL.appendingPathComponent("default.store")
+        guard FileManager.default.fileExists(atPath: storeURL.path) else { return }
+        var database: OpaquePointer?
+        guard sqlite3_open_v2(storeURL.path, &database, SQLITE_OPEN_READWRITE | SQLITE_OPEN_FULLMUTEX, nil) == SQLITE_OK,
+              let database else {
+            let reason = sqliteErrorMessage(database)
+            if let database { sqlite3_close(database) }
+            throw PaperClipBackupError.databaseSnapshotFailed(reason)
+        }
+        defer { sqlite3_close(database) }
+
+        var statement: OpaquePointer?
+        guard sqlite3_prepare_v2(
+            database,
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND lower(name) = lower('ZLEARNINGREPORTPUBLICATION') LIMIT 1",
+            -1,
+            &statement,
+            nil
+        ) == SQLITE_OK, let statement else {
+            throw PaperClipBackupError.databaseSnapshotFailed(sqliteErrorMessage(database))
+        }
+        defer { sqlite3_finalize(statement) }
+        let tableProbeResult = sqlite3_step(statement)
+        guard try reportQueueTableExists(forSQLiteStepResult: tableProbeResult) else { return }
+
+        guard sqlite3_exec(database, "BEGIN IMMEDIATE", nil, nil, nil) == SQLITE_OK else {
+            throw PaperClipBackupError.databaseSnapshotFailed(sqliteErrorMessage(database))
+        }
+        guard sqlite3_exec(database, "DELETE FROM ZLEARNINGREPORTPUBLICATION", nil, nil, nil) == SQLITE_OK else {
+            _ = sqlite3_exec(database, "ROLLBACK", nil, nil, nil)
+            throw PaperClipBackupError.databaseSnapshotFailed(sqliteErrorMessage(database))
+        }
+        guard sqlite3_exec(database, "COMMIT", nil, nil, nil) == SQLITE_OK else {
+            _ = sqlite3_exec(database, "ROLLBACK", nil, nil, nil)
+            throw PaperClipBackupError.databaseSnapshotFailed(sqliteErrorMessage(database))
+        }
+    }
+
+    static func reportQueueTableExists(forSQLiteStepResult result: Int32) throws -> Bool {
+        switch result {
+        case SQLITE_ROW: return true
+        case SQLITE_DONE: return false
+        default: throw PaperClipBackupError.databaseSnapshotFailed("无法检查恢复数据库中的报告队列。")
         }
     }
 

@@ -1,0 +1,20 @@
+{
+  "markdown": ":::redo-question type=fill_blank version=1\n:::stem\n8. 图①是一个玻璃密封容器,底部是圆柱体,上面是长方体,内装$450\\ \\mathrm{cm}^3$的液体.当容器正放时,容器内液面的高度为$8\\ \\mathrm{cm}$(如图②);倒放时,容器内液面的高度为$12\\ \\mathrm{cm}$(如图③).则该玻璃密封容器底面的半径为______$\\mathrm{cm}$.($\\pi$取3)\n{{visual:visual_1}}\n:::\n:::end-redo-question",
+  "visuals": [
+    {
+      "id": "visual_1",
+      "type": "originalImage",
+      "crop": {
+        "x": 0.15,
+        "y": 0.6,
+        "width": 0.8,
+        "height": 0.4
+      },
+      "subfigureLabels": [
+        "①",
+        "②",
+        "③"
+      ]
+    }
+  ]
+}

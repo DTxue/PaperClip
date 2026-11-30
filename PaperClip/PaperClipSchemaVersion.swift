@@ -22,3 +22,9 @@ enum PaperClipSchemaV5 {}
 
 /// Permanently retires the mistake library and removes its persisted entities.
 enum PaperClipSchemaV6 {}
+
+/// Adds the local-only learning report publication outbox.
+enum PaperClipSchemaV7 {}
+
+/// Adds manual and timer-recorded study time logs for the Home view.
+enum PaperClipSchemaV8 {}

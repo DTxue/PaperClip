@@ -15,6 +15,7 @@ enum VocabularyTestSessionCommitter {
         activeDuration: TimeInterval? = nil,
         completionEvidence: VocabularyStudySessionCompletionEvidence? = nil,
         modelContext: ModelContext,
+        existingSession: VocabularyStudySession? = nil,
         drawingData: (VocabularyTestBatch, Int) -> Data
     ) throws -> Bool {
         let finalAnswers = finalJudgedAnswers(in: batches)
@@ -22,13 +23,15 @@ enum VocabularyTestSessionCommitter {
         guard questionCount > 0 else { return false }
         if let completionEvidence {
             let judgedCardIDs = Set(finalAnswers.map { $0.card.id })
+            let frozenCardIDs = Set(completionEvidence.frozenCardIDs)
             guard completionEvidence.testKind == (handwritingTestKind == .spelling ? VocabularyFormalTestKind.spelling.rawValue : VocabularyFormalTestKind.englishDefinition.rawValue),
                   completionEvidence.version == 1,
                   completionEvidence.batchCount == batches.count,
-                  completionEvidence.frozenCardIDs.count == questionCount,
-                  completionEvidence.questionFingerprints.count == questionCount,
-                  Set(completionEvidence.frozenCardIDs).count == questionCount,
-                  judgedCardIDs == Set(completionEvidence.frozenCardIDs) else { return false }
+                  completionEvidence.questionFingerprints.count == completionEvidence.frozenCardIDs.count,
+                  frozenCardIDs.count == completionEvidence.frozenCardIDs.count,
+                  completionEvidence.isComplete == false
+                    ? judgedCardIDs.isStrictSubset(of: frozenCardIDs)
+                    : judgedCardIDs == frozenCardIDs else { return false }
         }
 
         let endedAt = Date.now
@@ -36,18 +39,54 @@ enum VocabularyTestSessionCommitter {
         var sessionItems: [VocabularyStudySessionItem] = []
         sessionItems.reserveCapacity(questionCount)
 
+        let existingItems = existingSession?.items ?? []
+        let priorDecisions = Dictionary(existingItems.map { ($0.cardID, $0.isCorrect) }, uniquingKeysWith: { first, _ in first })
+        let currentDecisions = Dictionary(uniqueKeysWithValues: finalAnswers.map { ($0.card.id, $0.item.isCorrect) })
+        guard priorDecisions.allSatisfy({ currentDecisions[$0.key] == $0.value }) else { return false }
+
+        var recordedEvidence = completionEvidence
+        let addedAnswers = finalAnswers.filter { priorDecisions[$0.card.id] == nil }
+        if !addedAnswers.isEmpty {
+            var stages = existingSession?.completionEvidence?.stages ?? []
+            stages.append(VocabularyTestStage(
+                completedAt: endedAt,
+                totalCount: addedAnswers.count,
+                correctCount: addedAnswers.filter { $0.item.isCorrect }.count,
+                duration: max(0, sessionDuration - stages.reduce(0) { $0 + $1.duration })
+            ))
+            recordedEvidence?.stages = stages
+        } else {
+            recordedEvidence?.stages = existingSession?.completionEvidence?.stages
+        }
+
+        let existingItemsByID = Dictionary(existingItems.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let existingAttemptIDs = existingItems.compactMap(\.handwritingAttemptID)
+        let attempts: [VocabularyHandwritingAttempt]
+        if existingAttemptIDs.isEmpty {
+            attempts = []
+        } else {
+            attempts = try modelContext.fetch(FetchDescriptor<VocabularyHandwritingAttempt>(
+                predicate: #Predicate { existingAttemptIDs.contains($0.id) }
+            ))
+        }
+        let attemptsByID = Dictionary(uniqueKeysWithValues: attempts.map { ($0.id, $0) })
+
         for answer in finalAnswers {
             let questionID = questionIDByCardID[answer.card.id] ?? UUID()
             let isCorrect = answer.item.isCorrect
-            modelContext.insert(
-                VocabularyHandwritingAttempt(
+            let data = drawingData(answer.batch, answer.localIndex)
+            if let attempt = attemptsByID[questionID] {
+                if attempt.drawingData != data { attempt.drawingData = data }
+                attempt.isCorrect = isCorrect
+            } else {
+                modelContext.insert(VocabularyHandwritingAttempt(
                     id: questionID,
                     cardID: answer.card.id,
                     deckID: deck.id,
-                    drawingData: drawingData(answer.batch, answer.localIndex),
+                    drawingData: data,
                     isCorrect: isCorrect
-                )
-            )
+                ))
+            }
             sessionItems.append(
                 VocabularyStudySessionItemFactory.makeHandwritingTestAnswer(
                     card: answer.card,
@@ -67,6 +106,7 @@ enum VocabularyTestSessionCommitter {
                     handwritingAttemptID: questionID
                 )
             )
+            sessionItems[sessionItems.count - 1].correctionAttemptIDs = existingItemsByID[questionID]?.correctionAttemptIDs
         }
 
         guard let session = VocabularyStudySessionDraft(
@@ -78,9 +118,17 @@ enum VocabularyTestSessionCommitter {
             items: sessionItems,
             testSelectionDescription: testSelectionDescription,
             duration: sessionDuration,
-            completionEvidence: completionEvidence
+            completionEvidence: recordedEvidence
         ).makeSession() else { return false }
-        modelContext.insert(session)
+        if let existingSession {
+            existingSession.endedAt = session.endedAt
+            existingSession.duration = session.duration
+            existingSession.totalCount = session.totalCount
+            existingSession.correctCount = session.correctCount
+            existingSession.itemsJSON = session.itemsJSON
+        } else {
+            modelContext.insert(session)
+        }
         return true
     }
 
@@ -108,12 +156,14 @@ enum VocabularyTestSessionCommitter {
 
     private static func finalJudgedAnswers(in batches: [VocabularyTestBatch]) -> [FinalJudgedAnswer] {
         var latestByCardID: [UUID: FinalJudgedAnswer] = [:]
-        for batch in batches where batch.status == .graded {
+        for batch in batches where batch.result != nil {
             let itemByIndex = VocabularyTestBatchProjection.gradingItemsByIndex(for: batch)
             for localIndex in batch.cards.indices {
                 guard let item = itemByIndex[localIndex + 1],
                       let judgement = formalJudgement(for: item),
-                      judgement == .correct || judgement == .incorrect else { continue }
+                      judgement == .correct || (judgement == .incorrect
+                          && (!item.recognizedText.isEmpty || item.comment == "人工复核错误"))
+                else { continue }
                 let answer = FinalJudgedAnswer(
                     questionNumber: batch.questionNumbers.indices.contains(localIndex)
                         ? batch.questionNumbers[localIndex]

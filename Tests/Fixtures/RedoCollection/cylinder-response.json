@@ -1,0 +1,604 @@
+{
+  "type": "geometry",
+  "schema": {
+    "version": 1,
+    "type": "geometry",
+    "coordinateSystem": "imageNormalized1000",
+    "elements": [
+      {
+        "type": "point",
+        "id": "p1_1",
+        "x": 60,
+        "y": 500,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p1_2",
+        "x": 310,
+        "y": 450,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p1_3",
+        "x": 310,
+        "y": 700,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p1_4",
+        "x": 185,
+        "y": 790,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p1_5",
+        "x": 60,
+        "y": 720,
+        "label": ""
+      },
+      {
+        "type": "ellipseArc",
+        "center": "p1_ellipse_bottom_center",
+        "radiusX": 125,
+        "radiusY": 45,
+        "startAngle": 0,
+        "endAngle": 180
+      },
+      {
+        "type": "point",
+        "id": "p1_ellipse_bottom_center",
+        "x": 185,
+        "y": 720,
+        "label": ""
+      },
+      {
+        "type": "ellipse",
+        "center": "p1_ellipse_top_center",
+        "radiusX": 125,
+        "radiusY": 45,
+        "filled": false
+      },
+      {
+        "type": "point",
+        "id": "p1_ellipse_top_center",
+        "x": 185,
+        "y": 525,
+        "label": ""
+      },
+      {
+        "type": "segment",
+        "from": "p1_1",
+        "to": "p1_5"
+      },
+      {
+        "type": "segment",
+        "from": "p1_2",
+        "to": "p1_3"
+      },
+      {
+        "type": "polygon",
+        "points": [
+          "p1_1",
+          "p1_2",
+          "p1_3",
+          "p1_4",
+          "p1_5"
+        ],
+        "filled": true
+      },
+      {
+        "type": "point",
+        "id": "p1_6",
+        "x": 110,
+        "y": 180,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p1_7",
+        "x": 255,
+        "y": 90,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p1_8",
+        "x": 260,
+        "y": 360,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p1_9",
+        "x": 235,
+        "y": 550,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p1_10",
+        "x": 110,
+        "y": 550,
+        "label": ""
+      },
+      {
+        "type": "segment",
+        "from": "p1_6",
+        "to": "p1_7"
+      },
+      {
+        "type": "segment",
+        "from": "p1_7",
+        "to": "p1_8"
+      },
+      {
+        "type": "segment",
+        "from": "p1_8",
+        "to": "p1_9"
+      },
+      {
+        "type": "segment",
+        "from": "p1_9",
+        "to": "p1_10"
+      },
+      {
+        "type": "segment",
+        "from": "p1_10",
+        "to": "p1_6"
+      },
+      {
+        "type": "polygon",
+        "points": [
+          "p1_10",
+          "p1_9",
+          "p1_8",
+          "p1_7",
+          "p1_6"
+        ],
+        "filled": false
+      },
+      {
+        "type": "text",
+        "x": 180,
+        "y": 900,
+        "text": "①"
+      },
+      {
+        "type": "point",
+        "id": "p2_1",
+        "x": 380,
+        "y": 510,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p2_2",
+        "x": 435,
+        "y": 510,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p2_3",
+        "x": 435,
+        "y": 395,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p2_4",
+        "x": 540,
+        "y": 395,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p2_5",
+        "x": 540,
+        "y": 500,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p2_6",
+        "x": 615,
+        "y": 500,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p2_7",
+        "x": 615,
+        "y": 735,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p2_8",
+        "x": 380,
+        "y": 735,
+        "label": ""
+      },
+      {
+        "type": "polygon",
+        "points": [
+          "p2_1",
+          "p2_2",
+          "p2_3",
+          "p2_4",
+          "p2_5",
+          "p2_6",
+          "p2_7",
+          "p2_8"
+        ],
+        "filled": true
+      },
+      {
+        "type": "point",
+        "id": "p2_9",
+        "x": 435,
+        "y": 110,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p2_10",
+        "x": 540,
+        "y": 110,
+        "label": ""
+      },
+      {
+        "type": "segment",
+        "from": "p2_3",
+        "to": "p2_9"
+      },
+      {
+        "type": "segment",
+        "from": "p2_9",
+        "to": "p2_10"
+      },
+      {
+        "type": "segment",
+        "from": "p2_10",
+        "to": "p2_4"
+      },
+      {
+        "type": "segment",
+        "from": "p2_6",
+        "to": "p2_6",
+        "label": ""
+      },
+      {
+        "type": "segment",
+        "from": "p2_6",
+        "to": "p2_7"
+      },
+      {
+        "type": "text",
+        "x": 560,
+        "y": 450,
+        "text": "3"
+      },
+      {
+        "type": "segment",
+        "from": "p2_5",
+        "to": "p2_4"
+      },
+      {
+        "type": "segment",
+        "from": "p2_5",
+        "to": "p2_6"
+      },
+      {
+        "type": "arrow",
+        "from": "p2_arrow1_top",
+        "to": "p2_arrow1_bottom"
+      },
+      {
+        "type": "point",
+        "id": "p2_arrow1_top",
+        "x": 560,
+        "y": 280,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p2_arrow1_bottom",
+        "x": 560,
+        "y": 380,
+        "label": ""
+      },
+      {
+        "type": "text",
+        "x": 625,
+        "y": 620,
+        "text": "5"
+      },
+      {
+        "type": "arrow",
+        "from": "p2_arrow2_top",
+        "to": "p2_arrow2_bottom"
+      },
+      {
+        "type": "point",
+        "id": "p2_arrow2_top",
+        "x": 620,
+        "y": 510,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p2_arrow2_bottom",
+        "x": 620,
+        "y": 720,
+        "label": ""
+      },
+      {
+        "type": "text",
+        "x": 500,
+        "y": 900,
+        "text": "②"
+      },
+      {
+        "type": "point",
+        "id": "p3_1",
+        "x": 705,
+        "y": 120,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p3_2",
+        "x": 930,
+        "y": 120,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p3_3",
+        "x": 930,
+        "y": 210,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p3_4",
+        "x": 705,
+        "y": 210,
+        "label": ""
+      },
+      {
+        "type": "polygon",
+        "points": [
+          "p3_1",
+          "p3_2",
+          "p3_3",
+          "p3_4"
+        ],
+        "filled": false
+      },
+      {
+        "type": "point",
+        "id": "p3_5",
+        "x": 705,
+        "y": 345,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p3_6",
+        "x": 765,
+        "y": 345,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p3_7",
+        "x": 765,
+        "y": 745,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p3_8",
+        "x": 875,
+        "y": 745,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p3_9",
+        "x": 875,
+        "y": 350,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p3_10",
+        "x": 930,
+        "y": 350,
+        "label": ""
+      },
+      {
+        "type": "polygon",
+        "points": [
+          "p3_4",
+          "p3_5",
+          "p3_6",
+          "p3_7",
+          "p3_8",
+          "p3_9",
+          "p3_10",
+          "p3_3"
+        ],
+        "filled": true
+      },
+      {
+        "type": "text",
+        "x": 945,
+        "y": 270,
+        "text": "3"
+      },
+      {
+        "type": "arrow",
+        "from": "p3_arrow1_top",
+        "to": "p3_arrow1_bottom"
+      },
+      {
+        "type": "point",
+        "id": "p3_arrow1_top",
+        "x": 945,
+        "y": 140,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p3_arrow1_bottom",
+        "x": 945,
+        "y": 200,
+        "label": ""
+      },
+      {
+        "type": "arrow",
+        "from": "p3_arrow2_top",
+        "to": "p3_arrow2_bottom"
+      },
+      {
+        "type": "point",
+        "id": "p3_arrow2_top",
+        "x": 945,
+        "y": 360,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p3_arrow2_bottom",
+        "x": 945,
+        "y": 420,
+        "label": ""
+      },
+      {
+        "type": "text",
+        "x": 890,
+        "y": 540,
+        "text": "9"
+      },
+      {
+        "type": "arrow",
+        "from": "p3_arrow3_top",
+        "to": "p3_arrow3_bottom"
+      },
+      {
+        "type": "point",
+        "id": "p3_arrow3_top",
+        "x": 885,
+        "y": 370,
+        "label": ""
+      },
+      {
+        "type": "point",
+        "id": "p3_arrow3_bottom",
+        "x": 885,
+        "y": 730,
+        "label": ""
+      },
+      {
+        "type": "text",
+        "x": 840,
+        "y": 900,
+        "text": "③"
+      }
+    ],
+    "relations": [],
+    "coverage": {
+      "complete": true,
+      "panels": [
+        {
+          "label": "①",
+          "elementIndices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20
+          ]
+        },
+        {
+          "label": "②",
+          "elementIndices": [
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43
+          ]
+        },
+        {
+          "label": "③",
+          "elementIndices": [
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60,
+            61,
+            62,
+            63,
+            64,
+            65
+          ]
+        }
+      ]
+    }
+  }
+}

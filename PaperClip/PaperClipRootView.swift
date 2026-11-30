@@ -1,7 +1,10 @@
 import SwiftUI
+import SwiftData
 
 struct AppRootView: View {
     @Environment(\.colorScheme) private var systemColorScheme
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.modelContext) private var modelContext
 
     @State private var startupError: AppAlert?
     @AppStorage("appColorScheme") private var appColorScheme = "system"
@@ -51,6 +54,13 @@ struct AppRootView: View {
             .toolbarBackground(appPalette.panelBackgroundColor, for: .tabBar)
             .toolbarBackground(.visible, for: .tabBar)
             .paperClipColorScheme(resolvedColorScheme)
+            .onChange(of: scenePhase) { _, phase in
+                guard phase == .active else { return }
+                LearningReportPublisher.publishPending(in: modelContext.container)
+            }
+            .onReceive(NotificationCenter.default.publisher(for: NSNotification.Name.NSUbiquityIdentityDidChange)) { _ in
+                LearningReportPublisher.publishPending(in: modelContext.container)
+            }
     }
 }
 

@@ -19,36 +19,29 @@ struct DiaryCalendarWeekdayHeader: View {
 
 struct DiaryCalendarMonthGrid: View {
     let displayedMonth: Date
-    let selection: DiaryListItem?
-    let newEntryDate: Date?
+    let selectedDate: Date
+    let dataRevision: Int
     @Binding var alert: AppAlert?
-    let onSelectDate: (Date, UUID?) -> Void
+    let onSelectDate: (Date) -> Void
 
     @Environment(\.modelContext) private var modelContext
-    @State private var entryIDByDate: [Date: UUID] = [:]
+    @State private var diaryDates: Set<Date> = []
+    @State private var studyTimeDates: Set<Date> = []
 
     private let cal = Calendar.current
 
     init(
         displayedMonth: Date,
-        selection: DiaryListItem?,
-        newEntryDate: Date?,
+        selectedDate: Date,
+        dataRevision: Int,
         alert: Binding<AppAlert?>,
-        onSelectDate: @escaping (Date, UUID?) -> Void
+        onSelectDate: @escaping (Date) -> Void
     ) {
         self.displayedMonth = displayedMonth
-        self.selection = selection
-        self.newEntryDate = newEntryDate
+        self.selectedDate = selectedDate
+        self.dataRevision = dataRevision
         _alert = alert
         self.onSelectDate = onSelectDate
-    }
-
-    private var selectedDate: Date? {
-        switch selection {
-        case .today:        return cal.startOfDay(for: Date())
-        case .entry(let e): return cal.startOfDay(for: e.date)
-        case nil:           return newEntryDate
-        }
     }
 
     private var calendarDays: [Date?] {
@@ -57,8 +50,6 @@ struct DiaryCalendarMonthGrid: View {
 
     var body: some View {
         let days = calendarDays
-        let entryIDs = entryIDByDate
-        let currentSelectedDate = selectedDate
         let now = Date()
 
         LazyVGrid(columns: diaryCalendarColumns, spacing: 2) {
@@ -69,31 +60,42 @@ struct DiaryCalendarMonthGrid: View {
                     DiaryDateCell(
                         date: date,
                         isToday: cal.isDateInToday(date),
-                        isSelected: currentSelectedDate.map { cal.isDate($0, inSameDayAs: date) } ?? false,
-                        hasEntry: entryIDs[start] != nil,
+                        isSelected: cal.isDate(selectedDate, inSameDayAs: date),
+                        hasStudyTime: studyTimeDates.contains(start),
+                        hasDiary: diaryDates.contains(start),
                         isFuture: date > now
-                    ) { onSelectDate(date, entryIDs[start]) }
+                    ) { onSelectDate(start) }
                 } else {
-                    Color.clear.frame(height: 34)
+                    Color.clear.frame(height: 35)
                 }
             }
         }
-        .task(id: displayedMonth) {
-            refreshEntries()
+        .task(id: CalendarRefreshKey(month: displayedMonth, revision: dataRevision)) {
+            refreshMonthMarkers()
         }
     }
 
-    private func refreshEntries() {
+    private func refreshMonthMarkers() {
         do {
             let entries = try modelContext.fetchDiaryEntries(
                 inMonthContaining: displayedMonth,
                 calendar: cal,
                 propertiesToFetch: DiaryCalendarEntryRowData.propertiesToFetch
             ).map(DiaryCalendarEntryRowData.init)
-            entryIDByDate = DiaryCalendarSupport.entryIDByDate(from: entries, calendar: cal)
+            diaryDates = Set(entries.map { cal.startOfDay(for: $0.date) })
+            studyTimeDates = try modelContext.fetchStudyTimeRecordDays(
+                inMonthContaining: displayedMonth,
+                calendar: cal
+            )
         } catch {
-            entryIDByDate = [:]
-            alert = AppAlert(title: "无法读取日历日记", error: error)
+            diaryDates = []
+            studyTimeDates = []
+            alert = AppAlert(title: "无法读取日历记录", error: error)
         }
     }
+}
+
+private struct CalendarRefreshKey: Equatable {
+    let month: Date
+    let revision: Int
 }

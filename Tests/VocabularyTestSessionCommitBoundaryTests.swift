@@ -5,8 +5,9 @@ struct VocabularyTestSessionCommitBoundaryTests {
         try testExistingSessionSkipsSecondInsert()
         try testQueryFailureDoesNotMutate()
         try testSaveFailureRollsBackAndAllowsRetry()
+        try testReportPreparationFailureKeepsDraftAndRemovesPartialRows()
         try testEmptyCommitKeepsDraft()
-        print("VocabularyTestSessionCommitBoundaryTests: 5 passed")
+        print("VocabularyTestSessionCommitBoundaryTests: 6 passed")
     }
 
     private static func testInsertAndDeleteSaveAsOneCommit() throws {
@@ -70,6 +71,35 @@ struct VocabularyTestSessionCommitBoundaryTests {
             delete: { draftExists = false }, save: {}, rollback: {}
         )
         expect(didRetry && savedSession && !draftExists)
+    }
+
+    private static func testReportPreparationFailureKeepsDraftAndRemovesPartialRows() throws {
+        var draftExists = true
+        var sessionRows = 0
+        var reportRows = 0
+        do {
+            _ = try commit(
+                existing: false,
+                persist: {
+                    sessionRows += 1
+                    reportRows += 1
+                    throw TestFailure.injected
+                },
+                delete: { draftExists = false },
+                save: {},
+                rollback: { sessionRows = 0; reportRows = 0 }
+            )
+            fatalError("expected report preparation failure")
+        } catch TestFailure.injected {}
+        expect(draftExists && sessionRows == 0 && reportRows == 0)
+
+        var activityRows = 1
+        let duplicate = try commit(
+            existing: true,
+            persist: { activityRows += 1; return true },
+            delete: {}, save: {}, rollback: {}
+        )
+        expect(duplicate && activityRows == 1)
     }
 
     private static func testEmptyCommitKeepsDraft() throws {

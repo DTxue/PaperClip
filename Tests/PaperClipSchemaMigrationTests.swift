@@ -10,7 +10,7 @@ enum PaperClipSchemaMigrationTests {
 
         let container = try PaperClipStore.makeContainer(at: storeURL)
         try verifyEveryV1Model(in: container.mainContext)
-        verifyRetiredModelsAreAbsentFromV6()
+        verifyRetiredModelsAreAbsentFromV7()
         let externalDataDirectory = storeURL.deletingLastPathComponent()
             .appendingPathComponent(".default_SUPPORT", isDirectory: true)
             .appendingPathComponent("_EXTERNAL_DATA", isDirectory: true)
@@ -23,15 +23,99 @@ enum PaperClipSchemaMigrationTests {
             "migration removes retired mistake, PDF/exam, and writing sidecars"
         )
 
-        try verifyV2ToV6Migration()
-        try verifyV6CompatibilityRoundTrip()
+        try verifyV2ToV7Migration()
+        try verifyV6ToV7Migration()
+        try verifyV7CompatibilityRoundTrip()
+        try verifyRealV7BackupRestoreDropsPublicationEligibility()
 
-        print("PaperClipSchemaMigrationTests: active V1 data preserved; retired entities removed; V6 ready")
+        print("PaperClipSchemaMigrationTests: active V1 data preserved; retired entities removed; V7 ready")
     }
 
-    private static func verifyV6CompatibilityRoundTrip() throws {
+    private static func verifyRealV7BackupRestoreDropsPublicationEligibility() throws {
+        let root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("PaperClipRealV7Restore-\(UUID().uuidString)", isDirectory: true)
+        let sourceSupport = root.appendingPathComponent("SourceSupport", isDirectory: true)
+        let liveSupport = root.appendingPathComponent("LiveSupport", isDirectory: true)
+        let backupTemp = root.appendingPathComponent("BackupTemp", isDirectory: true)
+        try FileManager.default.createDirectory(at: sourceSupport, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: liveSupport, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let deckID = UUID()
+        let sessionID = UUID()
+        let completedAt = Date(timeIntervalSince1970: 1_800_000_000)
+        let oldSummary = LearningReportSummary(
+            activityID: sessionID, activity: .vocabularyTest, completedAt: completedAt,
+            deckName: "真实 V7 恢复测试", totalCount: 2, correctCount: 1, incorrectCount: 1
+        )
+        let backup: URL
+        do {
+            let sourceContainer = try PaperClipStore.makeContainer(at: sourceSupport.appendingPathComponent("default.store"))
+            let context = sourceContainer.mainContext
+            context.insert(VocabularyDeck(id: deckID, title: "真实 V7 恢复测试"))
+            context.insert(VocabularyStudySession(
+                id: sessionID, deckID: deckID, kind: "vocabularyTest", startedAt: completedAt,
+                endedAt: completedAt.addingTimeInterval(61), duration: 61, totalCount: 2, correctCount: 1,
+                items: [
+                    VocabularyStudySessionItem(cardID: UUID(), prompt: "private prompt", expectedAnswer: "private answer", isCorrect: true),
+                    VocabularyStudySessionItem(cardID: UUID(), prompt: "private prompt 2", expectedAnswer: "private answer 2", isCorrect: false)
+                ]
+            ))
+            let pending = try LearningReportPublication(summary: oldSummary, accountScope: "folder-v1:old")
+            context.insert(pending)
+            let confirmedSummary = LearningReportSummary(
+                activityID: UUID(), activity: .flashcard, completedAt: completedAt,
+                deckName: "真实 V7 恢复测试", totalCount: 3, correctCount: 2, incorrectCount: 1
+            )
+            let confirmed = try LearningReportPublication(summary: confirmedSummary, accountScope: nil)
+            confirmed.writtenRevision = confirmed.targetRevision
+            context.insert(confirmed)
+            try context.save()
+        }
+        backup = try PaperClipDataBackupService.createBackup(
+            applicationSupport: sourceSupport, temporaryDirectory: backupTemp,
+            persistentStoreURL: sourceSupport.appendingPathComponent("default.store"), now: completedAt
+        )
+        do {
+            let liveContainer = try PaperClipStore.makeContainer(at: liveSupport.appendingPathComponent("default.store"))
+            liveContainer.mainContext.insert(VocabularyDeck(title: "live marker"))
+            try liveContainer.mainContext.save()
+        }
+        let fakeCloudFile = root.appendingPathComponent("cloud-report.txt")
+        try Data("revision=2".utf8).write(to: fakeCloudFile)
+
+        try PaperClipDataBackupService.restore(
+            from: backup, to: liveSupport, safeguardRoot: root.appendingPathComponent("Safeguards", isDirectory: true), now: completedAt
+        )
+        do {
+            let restored = try PaperClipStore.makeContainer(at: liveSupport.appendingPathComponent("default.store"))
+            let sessions = try restored.mainContext.fetch(FetchDescriptor<VocabularyStudySession>())
+            let session = try only(VocabularyStudySession.self, in: restored.mainContext)
+            expect(sessions.count == 1 && session.id == sessionID, "real restored V7 study session remains readable")
+            expect(session.totalCount == 2 && session.correctCount == 1 && session.items.count == 2, "real restored V7 test score remains readable")
+            expect(session.items.first?.expectedAnswer == "private answer", "restore preserves private learning history locally")
+            let restoredReports = try restored.mainContext.fetch(FetchDescriptor<LearningReportPublication>())
+            expect(restoredReports.isEmpty, "real restored V7 pending and confirmed rows are cleared")
+        }
+        let backupContainer = try PaperClipStore.makeContainer(at: backup.appendingPathComponent("ApplicationSupport/default.store"))
+        let reportsInBackup = try backupContainer.mainContext.fetch(FetchDescriptor<LearningReportPublication>())
+        expect(reportsInBackup.count == 2, "real V7 backup remains unchanged")
+        let cloudContents = try String(contentsOf: fakeCloudFile, encoding: .utf8)
+        expect(cloudContents == "revision=2", "restore leaves newer cloud file unchanged")
+
+        let afterRestore = try PaperClipStore.makeContainer(at: liveSupport.appendingPathComponent("default.store"))
+        let freshID = UUID()
+        let freshSummary = LearningReportSummary(
+            activityID: freshID, activity: .wordBank, completedAt: completedAt.addingTimeInterval(100),
+            deckName: "新活动", totalCount: 1, correctCount: 1, incorrectCount: 0
+        )
+        try LearningReportQueue.enqueue(freshSummary, in: afterRestore.mainContext)
+        let freshPublication = try only(LearningReportPublication.self, in: afterRestore.mainContext)
+        expect(freshPublication.activityID == freshID, "new activity can enqueue after restore")
+    }
+
+    private static func verifyV7CompatibilityRoundTrip() throws {
         let directory = FileManager.default.temporaryDirectory
-            .appendingPathComponent("PaperClipV6Compatibility-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("PaperClipV7Compatibility-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: directory) }
         let storeURL = directory.appendingPathComponent("default.store")
@@ -52,6 +136,35 @@ enum PaperClipSchemaMigrationTests {
             knowledge.aiExamPattern = "历史考点分析"
             context.insert(knowledge)
             context.insert(VocabularyDeck(id: deckID, title: "保留草稿的词集"))
+            let initialSummary = LearningReportSummary(
+                activityID: UUID(uuidString: "00000000-0000-0000-0000-000000000055")!,
+                activity: .wordBank,
+                completedAt: .now,
+                deckName: "保留草稿的词集",
+                totalCount: 1,
+                correctCount: 1,
+                incorrectCount: 0
+            )
+            try LearningReportQueue.enqueue(
+                initialSummary,
+                in: context
+            )
+            let retrySummary = LearningReportSummary(
+                activityID: initialSummary.activityID, activity: .wordBank, completedAt: initialSummary.completedAt,
+                deckName: initialSummary.deckName, totalCount: 2, correctCount: 1, incorrectCount: 1
+            )
+            try LearningReportQueue.enqueue(retrySummary, in: context)
+            let pendingReport = try only(LearningReportPublication.self, in: context)
+            expect(pendingReport.targetRevision == 2 && pendingReport.summary?.totalCount == 2, "retry updates one pending activity row")
+            pendingReport.writtenRevision = pendingReport.targetRevision
+            try LearningReportQueue.enqueue(
+                LearningReportSummary(
+                    activityID: retrySummary.activityID, activity: .wordBank, completedAt: retrySummary.completedAt,
+                    deckName: retrySummary.deckName, totalCount: 3, correctCount: 2, incorrectCount: 1
+                ),
+                in: context
+            )
+            expect(pendingReport.targetRevision == 2, "duplicate enqueue does not revise a published row")
             context.insert(VocabularyTestDraft(
                 deckID: deckID,
                 mode: "考试",
@@ -70,7 +183,7 @@ enum PaperClipSchemaMigrationTests {
 
         let reopened = try PaperClipStore.makeContainer(at: storeURL)
         let diary = try only(DiaryEntry.self, in: reopened.mainContext)
-        expect(diary.learned == "现行日记", "reopening V6 preserves current diary content")
+        expect(diary.learned == "现行日记", "reopening V7 preserves current diary content")
         expect(diary.aiLearned == "历史学习整理", "cleanup preserves hidden learned analysis")
         expect(diary.aiConfused == "历史困惑整理", "cleanup preserves hidden confused analysis")
         expect(diary.aiInspired == "历史灵感整理" && diary.aiState == "done", "cleanup preserves legacy diary result state")
@@ -80,9 +193,11 @@ enum PaperClipSchemaMigrationTests {
         let draft = try only(VocabularyTestDraft.self, in: reopened.mainContext)
         expect(draft.deckID == deckID && draft.mode == "考试", "retired mode values remain readable in stored drafts")
         expect(draft.currentQuestionIndex == 1 && draft.currentDrawingData == drawing, "relocated compatibility model preserves external drawing data")
+        let reports = try reopened.mainContext.fetch(FetchDescriptor<LearningReportPublication>())
+        expect(reports.count == 1 && reports[0].targetRevision == 2 && reports[0].writtenRevision == 2, "V7 reopens the same revised report row")
     }
 
-    private static func verifyV2ToV6Migration() throws {
+    private static func verifyV2ToV7Migration() throws {
         let directory = FileManager.default.temporaryDirectory
             .appendingPathComponent("PaperClipV2ToV6Tests-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -106,8 +221,31 @@ enum PaperClipSchemaMigrationTests {
         }
 
         let migratedContainer = try PaperClipStore.makeContainer(at: storeURL)
-        try verifyRetiredModelsAreAbsentFromV6()
+        verifyRetiredModelsAreAbsentFromV7()
         _ = migratedContainer.mainContext
+    }
+
+    private static func verifyV6ToV7Migration() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("PaperClipV6ToV7Tests-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let storeURL = directory.appendingPathComponent("default.store")
+        let deckID = UUID()
+        do {
+            let schema = Schema(versionedSchema: PaperClipSchemaV6.self)
+            let configuration = ModelConfiguration("PaperClip", schema: schema, url: storeURL)
+            let container = try ModelContainer(for: schema, configurations: [configuration])
+            container.mainContext.insert(VocabularyDeck(id: deckID, title: "V6 保留数据"))
+            try container.mainContext.save()
+        }
+        let migrated = try PaperClipStore.makeContainer(at: storeURL)
+        let deck = try migrated.mainContext.fetch(
+            FetchDescriptor<VocabularyDeck>(predicate: #Predicate { $0.id == deckID })
+        ).first
+        expect(deck?.title == "V6 保留数据", "V6 to V7 migration keeps existing vocabulary data")
+        let migratedReports = try migrated.mainContext.fetch(FetchDescriptor<LearningReportPublication>())
+        expect(migratedReports.isEmpty, "migration does not backfill historical activities")
     }
 
     private static func copiedLegacyStoreURL() throws -> URL {
@@ -191,8 +329,8 @@ enum PaperClipSchemaMigrationTests {
 
     }
 
-    private static func verifyRetiredModelsAreAbsentFromV6() {
-        let currentModelIDs = Set(PaperClipSchemaV6.models.map(ObjectIdentifier.init))
+    private static func verifyRetiredModelsAreAbsentFromV7() {
+        let currentModelIDs = Set(PaperClipSchemaV7.models.map(ObjectIdentifier.init))
         let retiredModelIDs = [
             ObjectIdentifier(PaperClipSchemaV1.PDFDocumentItem.self),
             ObjectIdentifier(PaperClipSchemaV1.HandwritingLayer.self),
@@ -211,7 +349,7 @@ enum PaperClipSchemaMigrationTests {
         ]
         expect(
             retiredModelIDs.allSatisfy { !currentModelIDs.contains($0) },
-            "V6 excludes every retired entity, including all mistake-library models"
+            "V7 excludes every retired entity, including all mistake-library models"
         )
     }
 

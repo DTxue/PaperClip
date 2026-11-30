@@ -7,6 +7,28 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		DE330000000000000000A002 /* RedoMistakeBatchPractice.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE330000000000000000B002; };
+		DE330000000000000000A001 /* RedoDerivativePracticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE330000000000000000B001; };
+		DE330000000000000000A000 /* RedoDerivativeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE330000000000000000B000; };
+		DE340000000000000000A001 /* RedoCollectionDrawingEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE340000000000000000B001; };
+		DE320000000000000000C001 /* JSXGraph in Resources */ = {isa = PBXBuildFile; fileRef = DE320000000000000000C002; };
+		DE320000000000000000A00E /* RedoMistakeDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE320000000000000000B00E /* RedoMistakeDetailView.swift */; };
+		DE320000000000000000A00D /* RedoCollectionVisualView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE320000000000000000B00D /* RedoCollectionVisualView.swift */; };
+		DE320000000000000000A00C /* RedoCollectionVisualModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE320000000000000000B00C /* RedoCollectionVisualModels.swift */; };
+		DE320000000000000000A00B /* RedoCollectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE320000000000000000B00B /* RedoCollectionView.swift */; };
+		DE320000000000000000A00A /* RedoCollectionSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE320000000000000000B00A /* RedoCollectionSettingsView.swift */; };
+		DE320000000000000000A009 /* RedoCollectionParametricGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE320000000000000000B009 /* RedoCollectionParametricGeometry.swift */; };
+		DE320000000000000000A008 /* RedoCollectionModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE320000000000000000B008 /* RedoCollectionModels.swift */; };
+		DE320000000000000000A007 /* RedoCollectionMarkup.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE320000000000000000B007 /* RedoCollectionMarkup.swift */; };
+		DE320000000000000000A006 /* RedoCollectionImages.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE320000000000000000B006 /* RedoCollectionImages.swift */; };
+		DE320000000000000000A005 /* RedoCollectionEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE320000000000000000B005 /* RedoCollectionEditor.swift */; };
+		DE320000000000000000A004 /* RedoCollectionDiagramGeometryFitter.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE320000000000000000B004 /* RedoCollectionDiagramGeometryFitter.swift */; };
+		DE320000000000000000A003 /* RedoCollectionCropView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE320000000000000000B003 /* RedoCollectionCropView.swift */; };
+		DE320000000000000000A002 /* RedoCollectionConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE320000000000000000B002 /* RedoCollectionConfiguration.swift */; };
+		DE320000000000000000A001 /* AIServiceRedoCollection.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE320000000000000000B001 /* AIServiceRedoCollection.swift */; };
+		DE31000000000000000000A3 /* RedoMistakeMathView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE31000000000000000000B3 /* RedoMistakeMathView.swift */; };
+		DE31000000000000000000A2 /* RedoMistakeLibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE31000000000000000000B2 /* RedoMistakeLibraryView.swift */; };
+		DE31000000000000000000A1 /* RedoMistakeLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = DE31000000000000000000B1 /* RedoMistakeLibrary.swift */; };
 		E10000000000000000000009 /* VocabularyErrorPattern.swift in Sources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000009 /* VocabularyErrorPattern.swift */; };
 		E10000000000000000000008 /* VocabularyStudySessionAICacheEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000008 /* VocabularyStudySessionAICacheEntry.swift */; };
 		E10000000000000000000006 /* VocabularyTestAIReportViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E20000000000000000000006 /* VocabularyTestAIReportViews.swift */; };
@@ -20,6 +42,18 @@
 		D10000000000000000000002 /* VocabularyTestExitSaveFlow.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000002 /* VocabularyTestExitSaveFlow.swift */; };
 		D10000000000000000000001 /* VocabularyTestDraftPersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000001 /* VocabularyTestDraftPersistence.swift */; };
 		C10000000000000000000001 /* VocabularyTestAIReportContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000001 /* VocabularyTestAIReportContract.swift */; };
+		F10000000000000000000001 /* LearningReportPublication.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000001 /* LearningReportPublication.swift */; };
+		F10000000000000000000002 /* LearningReportSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000004 /* LearningReportSummary.swift */; };
+		F10000000000000000000003 /* LearningReportDeliveryCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000005 /* LearningReportDeliveryCoordinator.swift */; };
+		F10000000000000000000004 /* LearningReportFolderAuthorization.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000006 /* LearningReportFolderAuthorization.swift */; };
+		F10000000000000000000005 /* LearningReportFolderPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000007 /* LearningReportFolderPicker.swift */; };
+		57010000000000000000A001 /* StudyTimeModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57010000000000000000B001 /* StudyTimeModels.swift */; };
+		57010000000000000000A002 /* StudyTimeSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57010000000000000000B002 /* StudyTimeSnapshot.swift */; };
+		57010000000000000000A003 /* StudyTimePersistence.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57010000000000000000B003 /* StudyTimePersistence.swift */; };
+		57010000000000000000A004 /* StudyTimerStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57010000000000000000B004 /* StudyTimerStore.swift */; };
+		57010000000000000000A005 /* HomeWeeklyStudySummaryCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57010000000000000000B005 /* HomeWeeklyStudySummaryCard.swift */; };
+		57010000000000000000A006 /* HomeStudyTimeSectionViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57010000000000000000B006 /* HomeStudyTimeSectionViews.swift */; };
+		57010000000000000000A007 /* StudyTimeRecordSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57010000000000000000B007 /* StudyTimeRecordSheet.swift */; };
 		A10000000000000000000001 /* PaperClipApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* PaperClipApp.swift */; };
 		A10000000000000000000004 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* RootView.swift */; };
 		A10000000000000000000010 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000010 /* Assets.xcassets */; };
@@ -290,6 +324,28 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		DE340000000000000000B001 /* RedoCollectionDrawingEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedoCollection/RedoCollectionDrawingEditor.swift; sourceTree = "<group>"; };
+		DE330000000000000000B002 /* RedoMistakeBatchPractice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedoCollection/RedoMistakeBatchPractice.swift; sourceTree = "<group>"; };
+		DE330000000000000000B001 /* RedoDerivativePracticeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedoCollection/RedoDerivativePracticeView.swift; sourceTree = "<group>"; };
+		DE330000000000000000B000 /* RedoDerivativeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedoCollection/RedoDerivativeService.swift; sourceTree = "<group>"; };
+		DE320000000000000000C002 /* JSXGraph */ = {isa = PBXFileReference; lastKnownFileType = folder; path = RedoCollection/JSXGraph; sourceTree = "<group>"; };
+		DE320000000000000000B00E /* RedoMistakeDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedoCollection/RedoMistakeDetailView.swift; sourceTree = "<group>"; };
+		DE320000000000000000B00D /* RedoCollectionVisualView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedoCollection/RedoCollectionVisualView.swift; sourceTree = "<group>"; };
+		DE320000000000000000B00C /* RedoCollectionVisualModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedoCollection/RedoCollectionVisualModels.swift; sourceTree = "<group>"; };
+		DE320000000000000000B00B /* RedoCollectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedoCollection/RedoCollectionView.swift; sourceTree = "<group>"; };
+		DE320000000000000000B00A /* RedoCollectionSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedoCollection/RedoCollectionSettingsView.swift; sourceTree = "<group>"; };
+		DE320000000000000000B009 /* RedoCollectionParametricGeometry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedoCollection/RedoCollectionParametricGeometry.swift; sourceTree = "<group>"; };
+		DE320000000000000000B008 /* RedoCollectionModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedoCollection/RedoCollectionModels.swift; sourceTree = "<group>"; };
+		DE320000000000000000B007 /* RedoCollectionMarkup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedoCollection/RedoCollectionMarkup.swift; sourceTree = "<group>"; };
+		DE320000000000000000B006 /* RedoCollectionImages.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedoCollection/RedoCollectionImages.swift; sourceTree = "<group>"; };
+		DE320000000000000000B005 /* RedoCollectionEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedoCollection/RedoCollectionEditor.swift; sourceTree = "<group>"; };
+		DE320000000000000000B004 /* RedoCollectionDiagramGeometryFitter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedoCollection/RedoCollectionDiagramGeometryFitter.swift; sourceTree = "<group>"; };
+		DE320000000000000000B003 /* RedoCollectionCropView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedoCollection/RedoCollectionCropView.swift; sourceTree = "<group>"; };
+		DE320000000000000000B002 /* RedoCollectionConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedoCollection/RedoCollectionConfiguration.swift; sourceTree = "<group>"; };
+		DE320000000000000000B001 /* AIServiceRedoCollection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedoCollection/AIServiceRedoCollection.swift; sourceTree = "<group>"; };
+		DE31000000000000000000B3 /* RedoMistakeMathView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedoMistakeMathView.swift; sourceTree = "<group>"; };
+		DE31000000000000000000B2 /* RedoMistakeLibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedoMistakeLibraryView.swift; sourceTree = "<group>"; };
+		DE31000000000000000000B1 /* RedoMistakeLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RedoMistakeLibrary.swift; sourceTree = "<group>"; };
 		E20000000000000000000008 /* VocabularyStudySessionAICacheEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyStudySessionAICacheEntry.swift; sourceTree = "<group>"; };
 		E20000000000000000000006 /* VocabularyTestAIReportViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTestAIReportViews.swift; sourceTree = "<group>"; };
 		E20000000000000000000007 /* VocabularyHandwritingCorrectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyHandwritingCorrectionView.swift; sourceTree = "<group>"; };
@@ -304,6 +360,11 @@
 		D20000000000000000000001 /* VocabularyTestDraftPersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTestDraftPersistence.swift; sourceTree = "<group>"; };
 		C20000000000000000000001 /* VocabularyTestAIReportContract.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyTestAIReportContract.swift; sourceTree = "<group>"; };
 		A20000000000000000000001 /* PaperClipApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaperClipApp.swift; sourceTree = "<group>"; };
+		F20000000000000000000001 /* LearningReportPublication.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningReportPublication.swift; sourceTree = "<group>"; };
+		F20000000000000000000004 /* LearningReportSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningReportSummary.swift; sourceTree = "<group>"; };
+		F20000000000000000000005 /* LearningReportDeliveryCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningReportDeliveryCoordinator.swift; sourceTree = "<group>"; };
+		F20000000000000000000006 /* LearningReportFolderAuthorization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningReportFolderAuthorization.swift; sourceTree = "<group>"; };
+		F20000000000000000000007 /* LearningReportFolderPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningReportFolderPicker.swift; sourceTree = "<group>"; };
 		A20000000000000000000004 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		A20000000000000000000010 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		A20000000000000000000011 /* PaperClip.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PaperClip.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -571,6 +632,13 @@
 		D0DEC0DE0000000000000003 /* AIServiceVocabularyContextProcessing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIServiceVocabularyContextProcessing.swift; sourceTree = "<group>"; };
 		D0DEC0DE0000000000000004 /* VocabularyContextPracticeFlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyContextPracticeFlow.swift; sourceTree = "<group>"; };
 		D0DEC0DE0000000000000005 /* VocabularyContextPracticeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VocabularyContextPracticeView.swift; sourceTree = "<group>"; };
+		57010000000000000000B001 /* StudyTimeModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyTimeModels.swift; sourceTree = "<group>"; };
+		57010000000000000000B002 /* StudyTimeSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyTimeSnapshot.swift; sourceTree = "<group>"; };
+		57010000000000000000B003 /* StudyTimePersistence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyTimePersistence.swift; sourceTree = "<group>"; };
+		57010000000000000000B004 /* StudyTimerStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyTimerStore.swift; sourceTree = "<group>"; };
+		57010000000000000000B005 /* HomeWeeklyStudySummaryCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeWeeklyStudySummaryCard.swift; sourceTree = "<group>"; };
+		57010000000000000000B006 /* HomeStudyTimeSectionViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeStudyTimeSectionViews.swift; sourceTree = "<group>"; };
+		57010000000000000000B007 /* StudyTimeRecordSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudyTimeRecordSheet.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -595,8 +663,36 @@
 		A40000000000000000000002 /* PaperClip */ = {
 			isa = PBXGroup;
 			children = (
+				DE330000000000000000B002 /* RedoMistakeBatchPractice.swift */,
+				DE330000000000000000B001 /* RedoDerivativePracticeView.swift */,
+				DE330000000000000000B000 /* RedoDerivativeService.swift */,
+				DE320000000000000000C002 /* JSXGraph */,
+				DE320000000000000000B00E /* RedoMistakeDetailView.swift */,
+				DE340000000000000000B001 /* RedoCollectionDrawingEditor.swift */,
+				DE320000000000000000B00D /* RedoCollectionVisualView.swift */,
+				DE320000000000000000B00C /* RedoCollectionVisualModels.swift */,
+				DE320000000000000000B00B /* RedoCollectionView.swift */,
+				DE320000000000000000B00A /* RedoCollectionSettingsView.swift */,
+				DE320000000000000000B009 /* RedoCollectionParametricGeometry.swift */,
+				DE320000000000000000B008 /* RedoCollectionModels.swift */,
+				DE320000000000000000B007 /* RedoCollectionMarkup.swift */,
+				DE320000000000000000B006 /* RedoCollectionImages.swift */,
+				DE320000000000000000B005 /* RedoCollectionEditor.swift */,
+				DE320000000000000000B004 /* RedoCollectionDiagramGeometryFitter.swift */,
+				DE320000000000000000B003 /* RedoCollectionCropView.swift */,
+				DE320000000000000000B002 /* RedoCollectionConfiguration.swift */,
+				DE320000000000000000B001 /* AIServiceRedoCollection.swift */,
+				DE31000000000000000000B3 /* RedoMistakeMathView.swift */,
+				DE31000000000000000000B2 /* RedoMistakeLibraryView.swift */,
+				DE31000000000000000000B1 /* RedoMistakeLibrary.swift */,
+
 				C1EA00000000000000000003 /* Persistence */,
 				A20000000000000000000001 /* PaperClipApp.swift */,
+				F20000000000000000000001 /* LearningReportPublication.swift */,
+				F20000000000000000000004 /* LearningReportSummary.swift */,
+				F20000000000000000000005 /* LearningReportDeliveryCoordinator.swift */,
+				F20000000000000000000006 /* LearningReportFolderAuthorization.swift */,
+				F20000000000000000000007 /* LearningReportFolderPicker.swift */,
 				A20000000000000000001238 /* PaperClipSchemaVersion.swift */,
 				A20000000000000000001237 /* PaperClipSchema.swift */,
 				A20000000000000000001123 /* PaperClipModelContainerFactory.swift */,
@@ -638,6 +734,13 @@
 				A200000000000000000000FB7 /* HomeKnowledgeViews.swift */,
 				A200000000000000000000FB8 /* HomeDiaryDetailView.swift */,
 				A2000000000000000000112B /* HomeDiaryDetailFlow.swift */,
+				57010000000000000000B001 /* StudyTimeModels.swift */,
+				57010000000000000000B002 /* StudyTimeSnapshot.swift */,
+				57010000000000000000B003 /* StudyTimePersistence.swift */,
+				57010000000000000000B004 /* StudyTimerStore.swift */,
+				57010000000000000000B005 /* HomeWeeklyStudySummaryCard.swift */,
+				57010000000000000000B006 /* HomeStudyTimeSectionViews.swift */,
+				57010000000000000000B007 /* StudyTimeRecordSheet.swift */,
 				A20000000000000000000010 /* Assets.xcassets */,
 				A20000000000000000000012 /* KeychainService.swift */,
 				A20000000000000000000013 /* SettingsView.swift */,
@@ -962,6 +1065,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DE320000000000000000C001 /* JSXGraph in Resources */,
+
 				A10000000000000000000010 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -973,6 +1078,28 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				DE330000000000000000A002 /* RedoMistakeBatchPractice.swift in Sources */,
+				DE330000000000000000A001 /* RedoDerivativePracticeView.swift in Sources */,
+				DE330000000000000000A000 /* RedoDerivativeService.swift in Sources */,
+				DE320000000000000000A00E /* RedoMistakeDetailView.swift in Sources */,
+				DE340000000000000000A001 /* RedoCollectionDrawingEditor.swift in Sources */,
+				DE320000000000000000A00D /* RedoCollectionVisualView.swift in Sources */,
+				DE320000000000000000A00C /* RedoCollectionVisualModels.swift in Sources */,
+				DE320000000000000000A00B /* RedoCollectionView.swift in Sources */,
+				DE320000000000000000A00A /* RedoCollectionSettingsView.swift in Sources */,
+				DE320000000000000000A009 /* RedoCollectionParametricGeometry.swift in Sources */,
+				DE320000000000000000A008 /* RedoCollectionModels.swift in Sources */,
+				DE320000000000000000A007 /* RedoCollectionMarkup.swift in Sources */,
+				DE320000000000000000A006 /* RedoCollectionImages.swift in Sources */,
+				DE320000000000000000A005 /* RedoCollectionEditor.swift in Sources */,
+				DE320000000000000000A004 /* RedoCollectionDiagramGeometryFitter.swift in Sources */,
+				DE320000000000000000A003 /* RedoCollectionCropView.swift in Sources */,
+				DE320000000000000000A002 /* RedoCollectionConfiguration.swift in Sources */,
+				DE320000000000000000A001 /* AIServiceRedoCollection.swift in Sources */,
+				DE31000000000000000000A3 /* RedoMistakeMathView.swift in Sources */,
+				DE31000000000000000000A2 /* RedoMistakeLibraryView.swift in Sources */,
+				DE31000000000000000000A1 /* RedoMistakeLibrary.swift in Sources */,
+
 				C1EA0000000000000000010C /* PaperClipMigrationPlan.swift in Sources */,
 				C1EA0000000000000000010B /* PaperClipLegacySchemas.swift in Sources */,
 				C1EA0000000000000000010A /* MistakeLibraryV2Model.swift in Sources */,
@@ -1083,6 +1210,18 @@
 				A100000000000000000011A8 /* VocabularyStudySessionDraft.swift in Sources */,
 				A100000000000000000011BE /* VocabularyStudySessionItem.swift in Sources */,
 				C10000000000000000000001 /* VocabularyTestAIReportContract.swift in Sources */,
+				F10000000000000000000001 /* LearningReportPublication.swift in Sources */,
+				F10000000000000000000002 /* LearningReportSummary.swift in Sources */,
+				F10000000000000000000003 /* LearningReportDeliveryCoordinator.swift in Sources */,
+				F10000000000000000000004 /* LearningReportFolderAuthorization.swift in Sources */,
+				F10000000000000000000005 /* LearningReportFolderPicker.swift in Sources */,
+				57010000000000000000A001 /* StudyTimeModels.swift in Sources */,
+				57010000000000000000A002 /* StudyTimeSnapshot.swift in Sources */,
+				57010000000000000000A003 /* StudyTimePersistence.swift in Sources */,
+				57010000000000000000A004 /* StudyTimerStore.swift in Sources */,
+				57010000000000000000A005 /* HomeWeeklyStudySummaryCard.swift in Sources */,
+				57010000000000000000A006 /* HomeStudyTimeSectionViews.swift in Sources */,
+				57010000000000000000A007 /* StudyTimeRecordSheet.swift in Sources */,
 				D10000000000000000000001 /* VocabularyTestDraftPersistence.swift in Sources */,
 				D10000000000000000000002 /* VocabularyTestExitSaveFlow.swift in Sources */,
 				D10000000000000000000003 /* VocabularyTestSessionCommitBoundary.swift in Sources */,

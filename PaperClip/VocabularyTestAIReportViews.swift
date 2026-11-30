@@ -1,25 +1,6 @@
 import SwiftUI
 import SwiftData
 
-@MainActor
-private enum VocabularyTestAIReportResponseCache {
-    static var values: [String: VocabularyTestAIReportResponse] = [:]
-    static var tasks: [String: Task<VocabularyTestAIReportResponse, Error>] = [:]
-
-    static func evaluate(_ request: VocabularyTestAIReportRequest, key: String) async throws -> VocabularyTestAIReportResponse {
-        if let cached = values[key] { return cached }
-        if let task = tasks[key] { return try await task.value }
-        let task = Task {
-            try await VocabularyTestAIReportClient(transport: VocabularyAIReportTransport()).evaluate(request, maxAttempts: 2)
-        }
-        tasks[key] = task
-        defer { tasks[key] = nil }
-        let result = try await task.value
-        values[key] = result
-        return result
-    }
-}
-
 struct VocabularyTestAIReportLoader: View {
     @Environment(\.modelContext) private var modelContext
     let deckID: UUID
@@ -80,7 +61,8 @@ struct VocabularyTestAIReportLoader: View {
                             .foregroundStyle(.secondary)
                         Toggle("发送识别文字与标准答案", isOn: $includesAnswerText)
                         Button(isLoading ? "正在生成…" : response == nil ? "生成 AI 评估" : "重新生成 AI 评估") {
-                            Task { await evaluate() }
+                            let forceRefresh = response != nil
+                            Task { await evaluate(forceRefresh: forceRefresh) }
                         }
                         .disabled(isLoading)
                         if let errorMessage {
@@ -210,44 +192,105 @@ struct VocabularyTestAIReportLoader: View {
         }
     }
 
-    private func evaluate() async {
+    private func evaluate(forceRefresh: Bool = false) async {
         guard let nextRequest = VocabularyTestAIReportBuilder.request(
             deckID: deckID, kind: testKind, sources: sources, includeAnswerText: includesAnswerText
         ) else { return }
         request = nextRequest
         let cacheKey = VocabularyTestAIReportCacheKey.make(request: nextRequest)
-        if let cachedEntry = storedSessions.lazy.compactMap({ session in
-            session.aiReportCache.first(where: { $0.key == cacheKey })
-        }).first,
-           let cached = try? JSONDecoder().decode(VocabularyTestAIReportResponse.self, from: Data(cachedEntry.responseJSON.utf8)) {
-            response = cached
-            errorMessage = nil
-            VocabularyTestAIReportResponseCache.values[cacheKey] = cached
-            return
+        let legacyCacheKey = VocabularyTestAIReportCacheKey.makeLegacy(request: nextRequest)
+        let latestSession = nextRequest.sessions.last.flatMap { target in storedSessions.first { $0.id == target.id } }
+        if !forceRefresh,
+           let cachedEntry = latestSession.flatMap({ VocabularyTestAIReportCacheSelection.select(
+               $0.aiReportCache, currentKey: cacheKey, legacyKey: legacyCacheKey
+           ) }) {
+            if let cached = VocabularyTestAIReportCacheSelection.validatedCurrentResponse(
+                from: cachedEntry, currentKey: cacheKey, request: nextRequest
+            ) {
+                response = cached
+                errorMessage = nil
+                VocabularyTestAIReportResponseCache.values[cacheKey] = cached
+                persistValidatedExport(cached, request: nextRequest, cacheKey: cacheKey, session: latestSession)
+                return
+            }
+            if cachedEntry.key == legacyCacheKey,
+               let cached = try? JSONDecoder().decode(
+                   VocabularyTestAIReportResponse.self,
+                   from: Data(cachedEntry.responseJSON.utf8)
+               ) {
+                response = cached
+                errorMessage = nil
+                return
+            }
         }
         isLoading = true
         errorMessage = nil
         defer { isLoading = false }
         do {
-            let result = try await VocabularyTestAIReportResponseCache.evaluate(nextRequest, key: cacheKey)
+            let result = try await VocabularyTestAIReportResponseCache.evaluate(
+                key: cacheKey,
+                forceRefresh: forceRefresh,
+                operation: {
+                    try await VocabularyTestAIReportClient(transport: VocabularyAIReportTransport())
+                        .evaluate(nextRequest, maxAttempts: 2)
+                }
+            )
             response = result
             if let latestSessionID = nextRequest.sessions.last?.id,
                let session = storedSessions.first(where: { $0.id == latestSessionID }) {
-                let previousItemsJSON = session.itemsJSON
-                do {
-                    let data = try JSONEncoder().encode(result)
-                    session.storeAIReportJSON(String(decoding: data, as: UTF8.self), for: cacheKey)
-                    try modelContext.save()
-                }
-                catch {
-                    session.itemsJSON = previousItemsJSON
-                    errorMessage = "报告已生成，但本机缓存未保存"
-                }
+                persistValidatedExport(result, request: nextRequest, cacheKey: cacheKey, session: session)
             }
         } catch {
             response = nil
             errorMessage = error.localizedDescription
         }
+    }
+
+    private func persistValidatedExport(
+        _ result: VocabularyTestAIReportResponse,
+        request: VocabularyTestAIReportRequest,
+        cacheKey: String,
+        session suppliedSession: VocabularyStudySession? = nil
+    ) {
+        let targetID = throughSessionID
+        guard let latestSessionID = request.sessions.last?.id,
+              targetID == latestSessionID,
+              let session = suppliedSession ?? storedSessions.first(where: { $0.id == latestSessionID }) else { return }
+
+        do {
+            let data = try JSONEncoder().encode(result)
+            let responseJSON = String(decoding: data, as: UTF8.self)
+            let errorTypes = validatedErrorTypes(in: result, request: request, session: session) ?? []
+            let didChange = try VocabularyTestAIReportPersistence.persist(
+                responseJSON: responseJSON,
+                cacheKey: cacheKey,
+                aiErrorTypes: errorTypes,
+                sessionID: latestSessionID,
+                in: modelContext,
+                save: { try modelContext.save() }
+            )
+            if didChange { LearningReportPublisher.publishPending(in: modelContext.container) }
+        } catch {
+            errorMessage = "报告已生成，但本机缓存未保存"
+        }
+    }
+
+    private func validatedErrorTypes(
+        in response: VocabularyTestAIReportResponse,
+        request: VocabularyTestAIReportRequest,
+        session: VocabularyStudySession
+    ) -> [LearningReportErrorType]? {
+        let wrongQuestions = Dictionary(uniqueKeysWithValues: session.items.enumerated().compactMap { offset, item in
+            item.resolvedTestJudgement == .incorrect
+                ? (item.cardID, offset + 1)
+                : nil
+        })
+        return LearningReportAIErrorMapper.errorTypes(
+            in: response,
+            request: request,
+            reportSessionID: session.id,
+            incorrectQuestionNumberByCardID: wrongQuestions
+        )
     }
 
     private func sectionTitle(_ kind: VocabularyTestAIReportResponse.Kind) -> String {

@@ -20,6 +20,22 @@ extension PaperClipSchemaV6: VersionedSchema {
     ]
 }
 
+extension PaperClipSchemaV7: VersionedSchema {
+    static let versionIdentifier = Schema.Version(7, 0, 0)
+
+    static let models: [any PersistentModel.Type] = PaperClipSchemaV6.models + [
+        LearningReportPublication.self
+    ]
+}
+
+extension PaperClipSchemaV8: VersionedSchema {
+    static let versionIdentifier = Schema.Version(8, 0, 0)
+
+    static let models: [any PersistentModel.Type] = PaperClipSchemaV7.models + [
+        StudyTimeRecord.self
+    ]
+}
+
 enum PaperClipStore {
     static func makeContainer(
         at url: URL? = nil,
@@ -49,18 +65,20 @@ enum PaperClipStore {
         at url: URL?,
         isStoredInMemoryOnly: Bool
     ) throws -> ModelContainer {
-        let schema = Schema(versionedSchema: PaperClipSchemaV6.self)
+        let schema = Schema(versionedSchema: PaperClipSchemaV8.self)
         let configuration: ModelConfiguration
         if let url {
             configuration = ModelConfiguration(
                 "PaperClip",
                 schema: schema,
-                url: url
+                url: url,
+                cloudKitDatabase: .none
             )
         } else {
             configuration = ModelConfiguration(
                 schema: schema,
-                isStoredInMemoryOnly: isStoredInMemoryOnly
+                isStoredInMemoryOnly: isStoredInMemoryOnly,
+                cloudKitDatabase: .none
             )
         }
 
@@ -78,10 +96,11 @@ enum PaperClipStore {
             configuration = ModelConfiguration(
                 "PaperClip",
                 schema: schema,
-                url: url
+                url: url,
+                cloudKitDatabase: .none
             )
         } else {
-            configuration = ModelConfiguration(schema: schema)
+            configuration = ModelConfiguration(schema: schema, cloudKitDatabase: .none)
         }
         return try ModelContainer(for: schema, configurations: [configuration])
     }

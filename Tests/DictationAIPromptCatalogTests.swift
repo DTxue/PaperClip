@@ -6,7 +6,7 @@ struct DictationAIPromptCatalogTests {
         let markdown = try String(contentsOfFile: "Docs/Dictation-AI-Prompts.md", encoding: .utf8)
         expect(DictationAIPromptCatalog.handwritingVersion == "dictation-handwriting-v1")
         expect(DictationAIPromptCatalog.gridCharacterVersion == "dictation-grid-character-v1")
-        expect(DictationAIPromptCatalog.completedReportVersion == "dictation-completed-report-v1")
+        expect(DictationAIPromptCatalog.completedReportVersion == "dictation-completed-report-v2")
         expect(DictationAIPromptCatalog.handwritingTemplate == promptBlock(after: "## 整图笔迹转写", in: markdown))
         expect(DictationAIPromptCatalog.gridCharacterPrompt == promptBlock(after: "## 单格笔迹转写", in: markdown))
         expect(DictationAIPromptCatalog.completedReportPrompt == promptBlock(after: "## 完整测验报告", in: markdown))

@@ -4,7 +4,8 @@ struct DiaryDateCell: View {
     let date: Date
     let isToday: Bool
     let isSelected: Bool
-    let hasEntry: Bool
+    let hasStudyTime: Bool
+    let hasDiary: Bool
     let isFuture: Bool
     let action: () -> Void
 
@@ -20,12 +21,21 @@ struct DiaryDateCell: View {
                     .frame(width: 26, height: 26)
                     .background(cellBackground)
 
-                Circle()
-                    .fill(isSelected ? Color.white : Color.accentColor)
-                    .frame(width: 4, height: 4)
-                    .opacity(hasEntry ? 1 : 0)
+                HStack(spacing: 3) {
+                    if hasStudyTime {
+                        Circle()
+                            .fill(isSelected ? Color.white : Color.accentColor)
+                            .frame(width: 4.5, height: 4.5)
+                    }
+                    if hasDiary {
+                        Circle()
+                            .strokeBorder(isSelected ? Color.white.opacity(0.9) : Color.secondary, lineWidth: 1)
+                            .frame(width: 4.5, height: 4.5)
+                    }
+                }
+                .frame(height: 5)
             }
-            .frame(height: 34)
+            .frame(height: 35)
         }
         .buttonStyle(.plain)
         .disabled(isFuture)
